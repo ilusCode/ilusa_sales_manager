@@ -1,0 +1,33 @@
+header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0 1.5rem;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+}
+
+.marca {
+  color: var(--texto);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav a {
+  display: block;
+  padding: 1rem 0;
+  color: var(--texto-suave);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+
+  &.activo {
+    color: var(--acento);
+    border-color: var(--acento);
+  }
+}
+
+main {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}

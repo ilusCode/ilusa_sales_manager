@@ -1,0 +1,99 @@
+:root {
+  --fondo: #f5f6f8;
+  --superficie: #fff;
+  --borde: #d9dde3;
+  --texto: #1c2430;
+  --texto-suave: #5a6575;
+  --acento: #1f5fbf;
+  --alerta: #9a4a00;
+  --alerta-fondo: #fff0dc;
+  --error: #b3261e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--acento);
+}
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.panel {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+.vacio {
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.boton {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--acento);
+  border-radius: 6px;
+  background: var(--acento);
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+
+  &.secundario {
+    background: transparent;
+    color: var(--acento);
+  }
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #8b95a3;
+  border-radius: 6px;
+  background: var(--superficie);
+  color: inherit;
+  font: inherit;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--alerta-fondo);
+  color: var(--alerta);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
