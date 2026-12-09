@@ -1,0 +1,25 @@
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.25rem 2rem;
+  margin: 0;
+  padding: 1.5rem;
+}
+
+.ancho {
+  grid-column: 1 / -1;
+}
+
+dt {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.descripcion {
+  white-space: pre-line;
+}

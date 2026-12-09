@@ -1,0 +1,67 @@
+<p><a [routerLink]="volverA()">Volver</a></p>
+
+@if (noEncontrado()) {
+  <h1>Producto no encontrado</h1>
+  <p>No hay ningún producto con esta dirección en este navegador.</p>
+} @else {
+  <div class="encabezado">
+    <h1>{{ id() ? 'Modificar producto' : 'Agregar producto' }}</h1>
+  </div>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    @for (campo of campos; track campo.clave) {
+      <div class="campo" [class.ancho]="campo.clave === 'nombre'">
+        <label [for]="campo.clave">{{ campo.nombre }}</label>
+        @if (campo.paso) {
+          <input
+            type="number"
+            min="0"
+            [id]="campo.clave"
+            [step]="campo.paso"
+            [formControlName]="campo.clave"
+            [attr.aria-invalid]="!!error(campo.clave)"
+            [attr.aria-describedby]="campo.clave + '-error'"
+          />
+        } @else {
+          <input
+            type="text"
+            autocomplete="off"
+            [id]="campo.clave"
+            [attr.list]="campo.clave === 'categoria' ? 'categorias' : null"
+            [formControlName]="campo.clave"
+            [attr.aria-invalid]="!!error(campo.clave)"
+            [attr.aria-describedby]="campo.clave + '-error'"
+          />
+        }
+        <span class="error" [id]="campo.clave + '-error'">{{ error(campo.clave) }}</span>
+      </div>
+    }
+
+    <datalist id="categorias">
+      @for (c of categorias(); track c) {
+        <option [value]="c"></option>
+      }
+    </datalist>
+
+    <div class="campo ancho">
+      <label for="descripcion">Descripción (opcional)</label>
+      <textarea
+        id="descripcion"
+        rows="4"
+        formControlName="descripcion"
+        [attr.aria-invalid]="!!error('descripcion')"
+        aria-describedby="descripcion-error"
+      ></textarea>
+      <span class="error" id="descripcion-error">{{ error('descripcion') }}</span>
+    </div>
+
+    <p class="error ancho" role="alert">{{ errorGuardar() }}</p>
+
+    <div class="acciones ancho">
+      <button class="boton" type="submit">
+        {{ id() ? 'Guardar cambios' : 'Agregar producto' }}
+      </button>
+      <a class="boton secundario" [routerLink]="volverA()">Cancelar</a>
+    </div>
+  </form>
+}

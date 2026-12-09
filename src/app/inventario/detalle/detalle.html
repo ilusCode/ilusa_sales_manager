@@ -1,0 +1,57 @@
+<p><a routerLink="/inventario">Volver al inventario</a></p>
+
+@if (producto(); as p) {
+  <div class="encabezado">
+    <h1>{{ p.nombre }}</h1>
+    <a class="boton" [routerLink]="['/inventario', p.id, 'editar']">Modificar</a>
+  </div>
+
+  <div class="panel">
+    <dl>
+      <div>
+        <dt>SKU</dt>
+        <dd>{{ p.sku }}</dd>
+      </div>
+      <div>
+        <dt>Categoría</dt>
+        <dd>{{ p.categoria }}</dd>
+      </div>
+      <div>
+        <dt>Existencia</dt>
+        <dd>
+          {{ p.existencia | number }}
+          @if (existenciaBaja(p)) {
+            <span class="etiqueta">Baja</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Existencia mínima</dt>
+        <dd>{{ p.existenciaMinima | number }}</dd>
+      </div>
+      <div>
+        <dt>Costo</dt>
+        <dd>{{ p.costo | currency }}</dd>
+      </div>
+      <div>
+        <dt>Precio de venta</dt>
+        <dd>{{ p.precio | currency }}</dd>
+      </div>
+      <div class="ancho">
+        <dt>Descripción</dt>
+        <dd class="descripcion">{{ p.descripcion || 'Sin descripción' }}</dd>
+      </div>
+      <div>
+        <dt>Agregado</dt>
+        <dd>{{ p.creado | date: 'medium' }}</dd>
+      </div>
+      <div>
+        <dt>Última modificación</dt>
+        <dd>{{ p.modificado | date: 'medium' }}</dd>
+      </div>
+    </dl>
+  </div>
+} @else {
+  <h1>Producto no encontrado</h1>
+  <p>No hay ningún producto con esta dirección en este navegador.</p>
+}

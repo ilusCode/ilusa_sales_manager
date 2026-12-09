@@ -1,0 +1,83 @@
+<div class="encabezado">
+  <h1>Inventario</h1>
+  <a class="boton" routerLink="/inventario/nuevo">Agregar producto</a>
+</div>
+
+@if (productos().length === 0) {
+  <div class="panel vacio">
+    <p>Aún no hay productos. Agrega el primero para empezar tu inventario.</p>
+  </div>
+} @else {
+  <div class="filtros">
+    <input
+      #buscar
+      type="search"
+      aria-label="Buscar por nombre o SKU"
+      placeholder="Buscar por nombre o SKU"
+      [value]="busqueda()"
+      (input)="busqueda.set(buscar.value)"
+    />
+    <select #filtro aria-label="Categoría" (change)="categoria.set(filtro.value)">
+      <option value="" [selected]="!categoria()">Todas las categorías</option>
+      @for (c of categorias(); track c) {
+        <option [value]="c" [selected]="c === categoria()">{{ c }}</option>
+      }
+    </select>
+    <label>
+      <input
+        #bajos
+        type="checkbox"
+        [checked]="soloBajos()"
+        (change)="soloBajos.set(bajos.checked)"
+      />
+      Solo existencia baja
+    </label>
+  </div>
+
+  @if (filtrados().length === 0) {
+    <div class="panel vacio">
+      <p>Ningún producto coincide con los filtros.</p>
+      <button class="boton secundario" type="button" (click)="limpiar()">Quitar filtros</button>
+    </div>
+  } @else {
+    <div class="panel tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col">SKU</th>
+            <th scope="col">Categoría</th>
+            <th scope="col" class="numero">Precio</th>
+            <th scope="col" class="numero">Existencia</th>
+            <th scope="col"><span class="oculto">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of filtrados(); track p.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/inventario', p.id]">{{ p.nombre }}</a>
+              </td>
+              <td>{{ p.sku }}</td>
+              <td>{{ p.categoria }}</td>
+              <td class="numero">{{ p.precio | currency }}</td>
+              <td class="numero">
+                @if (existenciaBaja(p)) {
+                  <span class="etiqueta">Baja</span>
+                }
+                {{ p.existencia | number }}
+              </td>
+              <td class="numero">
+                <a
+                  [routerLink]="['/inventario', p.id, 'editar']"
+                  [attr.aria-label]="'Modificar ' + p.nombre"
+                  >Modificar</a
+                >
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
