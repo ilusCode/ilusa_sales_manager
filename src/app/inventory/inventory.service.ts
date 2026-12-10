@@ -1,0 +1,204 @@
+import { inject, Injectable } from '@angular/core';
+import { Store } from '../data/store.service';
+import { HistoryService } from '../history/history.service';
+import { compareData } from '../history/history-entry';
+import { ImagesService } from '../images/images.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { ProductInput, MAX_STOCK, Product, canDelete } from './product';
+import { nextSku } from './sku';
+
+interface SaleReference {
+  id: string;
+  folio: string;
+}
+
+interface ProductQuantity {
+  productId: string;
+  quantity: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class InventoryService {
+  private readonly store = inject(Store);
+  private readonly history = inject(HistoryService);
+  private readonly images = inject(ImagesService);
+  private readonly notifications = inject(NotificationsService);
+  readonly products = this.store.list('products');
+
+  get(id: string): Product | undefined {
+    return this.products().find((p) => p.id === id);
+  }
+
+  /**
+   * The SKU the category's next product will get. Does not reuse the ones from removed products.
+   */
+  nextSku(category: string): string {
+    return nextSku(category, this.usedSkus());
+  }
+
+  async add(data: ProductInput): Promise<Product> {
+    const product = await this.store.save(() => {
+      const now = new Date().toISOString();
+      const newProduct: Product = {
+        ...data,
+        sku: this.nextSku(data.category),
+        id: crypto.randomUUID(),
+        createdAt: now,
+        updatedAt: now,
+      };
+      this.put([...this.products(), newProduct]);
+      this.history.record({
+        type: 'add',
+        name: newProduct.name,
+        sku: newProduct.sku,
+        productId: newProduct.id,
+        changes: compareData(undefined, newProduct),
+      });
+      return newProduct;
+    });
+    this.notifications.show(`Se agregó el producto «${product.name}» con SKU ${product.sku}.`);
+    return product;
+  }
+
+  /** The SKU is kept even if the category changes, so the product can still be traced. */
+  async update(id: string, input: ProductInput): Promise<void> {
+    await this.store.save(() => {
+      const previous = this.get(id);
+      if (!previous) throw new Error('The product no longer exists.');
+      const data = { ...input, sku: previous.sku };
+      this.put(
+        this.products().map((p) =>
+          p.id === id ? { ...p, ...data, id, updatedAt: new Date().toISOString() } : p,
+        ),
+      );
+      const changes = compareData(previous, data);
+      if (changes.length) {
+        this.history.record({
+          type: 'update',
+          name: data.name,
+          sku: data.sku,
+          productId: id,
+          changes,
+        });
+      }
+    });
+    this.notifications.show(`Se modificó el producto «${input.name}».`);
+  }
+
+  async addStock(id: string, quantity: number): Promise<void> {
+    const { name, stock } = await this.store.save(() => {
+      const product = this.get(id);
+      if (!product) throw new Error('The product no longer exists.');
+      const stock = product.stock + quantity;
+      if (!Number.isInteger(quantity) || quantity <= 0 || stock > MAX_STOCK) {
+        throw new Error('The quantity is not valid.');
+      }
+      this.put(
+        this.products().map((p) =>
+          p.id === id ? { ...p, stock, updatedAt: new Date().toISOString() } : p,
+        ),
+      );
+      this.history.record({
+        type: 'stock',
+        name: product.name,
+        sku: product.sku,
+        productId: id,
+        changes: [{ field: 'stock', before: product.stock, after: stock }],
+      });
+      return { name: product.name, stock };
+    });
+    const units = quantity === 1 ? 'Se agregó 1 unidad' : `Se agregaron ${quantity} unidades`;
+    this.notifications.show(`${units} a «${name}». Ahora hay ${stock}.`);
+  }
+
+  /** Takes out what was sold; fails if anything falls short. Used inside `Store.save`. */
+  takeSold(sale: SaleReference, lines: ProductQuantity[]): void {
+    this.checkStock(lines);
+    this.moveStock('sale', sale, lines, -1);
+  }
+
+  /**
+   * Takes out what was added to a sale, and returns what was taken off it (negative quantities);
+   * skips returning the products that no longer exist. Used inside `Store.save`.
+   */
+  adjustSold(sale: SaleReference, lines: ProductQuantity[]): void {
+    this.checkStock(lines.filter((l) => !(l.quantity < 0)));
+    this.moveStock('saleUpdated', sale, lines, -1);
+  }
+
+  private checkStock(lines: ProductQuantity[]): void {
+    for (const { productId, quantity } of lines) {
+      const product = this.get(productId);
+      if (!product) throw new Error('A product no longer exists.');
+      if (!Number.isInteger(quantity) || quantity <= 0 || quantity > product.stock) {
+        throw new Error('The quantity is not valid.');
+      }
+    }
+  }
+
+  /**
+   * Returns the products of a canceled sale; skips the ones that no longer exist. Used inside
+   * `Store.save`.
+   */
+  returnSold(sale: SaleReference, lines: ProductQuantity[]): void {
+    this.moveStock('cancellation', sale, lines, 1);
+  }
+
+  private moveStock(
+    type: 'sale' | 'saleUpdated' | 'cancellation',
+    { id, folio }: SaleReference,
+    lines: ProductQuantity[],
+    direction: 1 | -1,
+  ): void {
+    const quantities = new Map(lines.map((l) => [l.productId, l.quantity * direction]));
+    const affected = this.products().filter((p) => quantities.has(p.id));
+    const updatedAt = new Date().toISOString();
+    this.put(
+      this.products().map((p) => {
+        const stock = Math.min(MAX_STOCK, p.stock + (quantities.get(p.id) ?? 0));
+        return quantities.has(p.id) ? { ...p, stock, updatedAt } : p;
+      }),
+    );
+    for (const p of affected) {
+      this.history.record({
+        type,
+        name: p.name,
+        sku: p.sku,
+        productId: p.id,
+        sale: { id, folio },
+        changes: [{ field: 'stock', before: p.stock, after: this.get(p.id)!.stock }],
+      });
+    }
+  }
+
+  async remove(id: string): Promise<void> {
+    const removed = await this.store.save(() => {
+      const product = this.get(id);
+      if (!product) return undefined;
+      if (!canDelete(product)) {
+        throw new Error('Only products with a stock of 0 can be removed.');
+      }
+      this.put(this.products().filter((p) => p.id !== id));
+      this.images.remove(id);
+      this.history.record({
+        type: 'remove',
+        name: product.name,
+        sku: product.sku,
+        productId: id,
+        changes: compareData(product),
+      });
+      return product;
+    });
+    if (removed) this.notifications.show(`Se eliminó el producto «${removed.name}».`);
+  }
+
+  private usedSkus(): string[] {
+    const current = this.products().map((p) => p.sku);
+    const previous = this.history.entries().map((m) => m.sku ?? '');
+    return [...current, ...previous];
+  }
+
+  private put(products: Product[]): void {
+    this.store.put('products', products);
+  }
+}

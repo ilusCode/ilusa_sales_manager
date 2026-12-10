@@ -1,0 +1,91 @@
+<p>
+  <a class="back" routerLink="/inventory"><app-icon name="back" />Volver al inventario</a>
+</p>
+
+@if (product(); as p) {
+  <div class="page-header">
+    <h1><app-product-name [name]="p.name" /></h1>
+    <div class="actions">
+      <button
+        class="icon-button bordered success"
+        type="button"
+        data-tooltip="Agregar existencias"
+        aria-label="Agregar existencias"
+        (click)="addStock.open(p)"
+      >
+        <app-icon name="add" />
+      </button>
+
+      <a
+        class="icon-button bordered"
+        data-tooltip="Modificar"
+        aria-label="Modificar"
+        [routerLink]="['/inventory', p.id, 'edit']"
+      >
+        <app-icon name="edit" />
+      </a>
+      <button
+        class="icon-button bordered danger"
+        type="button"
+        data-tooltip="Eliminar"
+        aria-label="Eliminar"
+        (click)="deleteProduct.open(p)"
+      >
+        <app-icon name="delete" />
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <app-gallery [images]="images.of(p.id)" [icon]="categories.icon(p.category)" [name]="p.name" />
+    <dl>
+      <div>
+        <dt>SKU</dt>
+        <dd>{{ p.sku }}</dd>
+      </div>
+      <div>
+        <dt>Categoría</dt>
+        <dd class="category"><app-icon [name]="categories.icon(p.category)" />{{ p.category }}</dd>
+      </div>
+      <div>
+        <dt>Existencia</dt>
+        <dd>
+          {{ p.stock | number }}
+          @if (lowStock(p)) {
+            <span class="badge">Baja</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Existencia mínima</dt>
+        <dd>{{ p.minStock | number }}</dd>
+      </div>
+      <div>
+        <dt>Costo</dt>
+        <dd>{{ p.cost | currency }}</dd>
+      </div>
+      <div>
+        <dt>Precio de venta</dt>
+        <dd>{{ p.price | currency }}</dd>
+      </div>
+      <div class="full-width">
+        <dt>Descripción</dt>
+        <dd class="description">{{ p.description || 'Sin descripción' }}</dd>
+      </div>
+      <div>
+        <dt>Agregado</dt>
+        <dd>{{ p.createdAt | date: 'medium' }}</dd>
+      </div>
+      <div>
+        <dt>Última modificación</dt>
+        <dd>{{ p.updatedAt | date: 'medium' }}</dd>
+      </div>
+    </dl>
+  </div>
+} @else if (!removed()) {
+  <h1>Producto no encontrado</h1>
+  <p>No hay ningún producto con esta dirección.</p>
+}
+
+<app-add-stock #addStock />
+<app-delete-product #deleteProduct (removed)="onDeleted()" />

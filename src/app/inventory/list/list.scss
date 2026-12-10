@@ -1,17 +1,17 @@
-.acciones {
+.actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
 
-.botones {
+.buttons {
   display: flex;
   justify-content: flex-end;
   gap: 0.25rem;
   margin: -0.25rem 0;
 }
 
-.ordenar {
+.sort {
   padding: 0;
   border: 0;
   background: none;
@@ -22,22 +22,33 @@
 
   &:hover,
   [aria-sort] & {
-    color: var(--acento);
+    color: var(--accent);
   }
 }
 
-.flecha {
+.sku {
+  white-space: nowrap;
+}
+
+.arrow {
   display: inline-block;
   width: 1em;
   font-size: 0.75em;
   text-align: center;
 }
 
-.producto {
-  --lado: 3rem;
+.product {
+  --side: 3rem;
 
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin: -0.25rem 0;
+}
+
+// This way they are not cut before 40 characters per line.
+@media (min-width: 36.01rem) {
+  app-product-name {
+    white-space: pre;
+  }
 }

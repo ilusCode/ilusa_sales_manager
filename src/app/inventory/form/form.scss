@@ -5,12 +5,12 @@ form {
   padding: 1.5rem;
 }
 
-.ancho {
+.full-width {
   grid-column: 1 / -1;
 }
 
-.imagenes {
-  --lado: 8rem;
+.images {
+  --side: 8rem;
 
   display: flex;
   flex-wrap: wrap;
@@ -18,32 +18,32 @@ form {
   margin-bottom: 0.5rem;
 }
 
-.opciones {
+.options {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 2.5rem;
 }
 
-.agregar-imagen {
+.add-image {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  width: var(--lado);
-  height: var(--lado);
+  width: var(--side);
+  height: var(--side);
   padding: 0.5rem;
-  border: 1px dashed var(--acento);
+  border: 1px dashed var(--accent);
   border-radius: 6px;
   background: transparent;
-  color: var(--acento);
+  color: var(--accent);
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--acento) 6%, transparent);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
   }
 
   &:disabled {
@@ -52,7 +52,7 @@ form {
   }
 }
 
-.titulo {
+.title {
   margin-bottom: 0.5rem;
   font-weight: 600;
 }
@@ -77,7 +77,7 @@ label {
   }
 }
 
-.con-boton {
+.with-button {
   display: flex;
   gap: 0.5rem;
 
@@ -86,17 +86,17 @@ label {
   }
 }
 
-.acciones {
+.actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
 
 [readonly] {
-  background: var(--fondo);
+  background: var(--background);
 }
 
-.nota {
-  color: var(--texto-suave);
+.note {
+  color: var(--text-muted);
   font-size: 0.875rem;
 }

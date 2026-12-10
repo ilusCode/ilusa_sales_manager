@@ -1,0 +1,45 @@
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { CategoriesService } from '../../categories/categories.service';
+import { Icon } from '../../icon';
+import { Gallery } from '../../images/gallery/gallery';
+import { ImagesService } from '../../images/images.service';
+import { ProductName } from '../../product-name';
+import { AddStock } from '../add-stock/add-stock';
+import { DeleteProduct } from '../delete-product/delete-product';
+import { InventoryService } from '../inventory.service';
+import { hasLowStock } from '../product';
+
+@Component({
+  selector: 'app-product-detail',
+  imports: [
+    AddStock,
+    CurrencyPipe,
+    DatePipe,
+    DecimalPipe,
+    DeleteProduct,
+    Gallery,
+    Icon,
+    ProductName,
+    RouterLink,
+  ],
+  templateUrl: './detail.html',
+  styleUrl: './detail.scss',
+})
+export class ProductDetail {
+  private readonly inventory = inject(InventoryService);
+  private readonly router = inject(Router);
+  protected readonly categories = inject(CategoriesService);
+  protected readonly images = inject(ImagesService);
+  readonly id = input.required<string>();
+  protected readonly product = computed(() => this.inventory.get(this.id()));
+  protected readonly lowStock = hasLowStock;
+  protected readonly removed = signal(false);
+
+  protected onDeleted(): void {
+    // Avoids showing "not found" while the list opens.
+    this.removed.set(true);
+    this.router.navigate(['/inventory'], { replaceUrl: true });
+  }
+}

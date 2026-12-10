@@ -1,0 +1,163 @@
+<div class="page-header">
+  <h1>Inventario</h1>
+  <div class="actions">
+    <button
+      class="icon-button bordered"
+      type="button"
+      data-tooltip="Descargar inventario"
+      aria-label="Descargar inventario"
+      [disabled]="filtered().length === 0"
+      (click)="downloadInventory.open()"
+    >
+      <app-icon name="download" />
+    </button>
+    <button
+      class="icon-button bordered"
+      type="button"
+      data-tooltip="Crear categoría"
+      aria-label="Crear categoría"
+      (click)="createCategory.open()"
+    >
+      <app-icon name="createCategory" />
+    </button>
+    <a
+      class="icon-button bordered primary"
+      data-tooltip="Agregar producto"
+      aria-label="Agregar producto"
+      routerLink="/inventory/new"
+      ><app-icon name="plus"
+    /></a>
+  </div>
+</div>
+
+<app-download-inventory
+  #downloadInventory
+  [products]="filtered()"
+  [filtered]="filtered().length < products().length"
+/>
+<app-create-category #createCategory />
+<app-add-stock #addStock />
+<app-delete-product #deleteProduct />
+
+@if (products().length === 0) {
+  <div class="panel empty">
+    <p>Aún no hay productos. Agrega el primero para empezar tu inventario.</p>
+  </div>
+} @else {
+  <div class="filters">
+    <input
+      #searchInput
+      type="search"
+      aria-label="Buscar por nombre o SKU"
+      placeholder="Buscar por nombre o SKU"
+      [value]="search()"
+      (input)="search.set(searchInput.value)"
+    />
+    <select #filter aria-label="Categoría" (change)="category.set(filter.value)">
+      <option value="" [selected]="!category()">Todas las categorías</option>
+      @for (c of categories(); track c) {
+        <option [value]="c" [selected]="c === category()">{{ c }}</option>
+      }
+    </select>
+    <label>
+      <input
+        #lowInput
+        type="checkbox"
+        [checked]="onlyLow()"
+        (change)="onlyLow.set(lowInput.checked)"
+      />
+      Solo existencia baja
+    </label>
+  </div>
+
+  @if (filtered().length === 0) {
+    <div class="panel empty">
+      <p>Ningún producto coincide con los filtros.</p>
+      <button class="button secondary" type="button" (click)="clearFilters()">
+        Quitar filtros
+      </button>
+    </div>
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            @for (c of columns; track c.key) {
+              <th scope="col" [class.number]="c.numeric" [attr.aria-sort]="sortDirection(c.key)">
+                <button class="sort" type="button" data-tooltip="Ordenar" (click)="sortBy(c.key)">
+                  {{ c.name }}
+                  <span class="arrow" aria-hidden="true">{{
+                    sortDirection(c.key) === 'ascending'
+                      ? '▲'
+                      : sortDirection(c.key) === 'descending'
+                        ? '▼'
+                        : '↕'
+                  }}</span>
+                </button>
+              </th>
+            }
+            <th scope="col" class="number">Funciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of paginator.visible(); track p.id) {
+            <tr appRowLink>
+              <td>
+                <a class="product name-link" [routerLink]="['/inventory', p.id]">
+                  <app-product-image [url]="images.url(p.id)" [icon]="categoryIcon(p.category)" />
+                  <app-product-name [name]="p.name" />
+                </a>
+              </td>
+              <td class="sku">{{ p.sku }}</td>
+              <td>
+                <span class="category">
+                  <app-icon [name]="categoryIcon(p.category)" />{{ p.category }}
+                </span>
+              </td>
+              <td class="number">{{ p.price | currency }}</td>
+              <td class="number">
+                @if (lowStock(p)) {
+                  <span class="badge">Baja</span>
+                }
+                {{ p.stock | number }}
+              </td>
+              <td class="number">
+                <div class="buttons">
+                  <button
+                    class="icon-button success"
+                    type="button"
+                    data-tooltip="Agregar existencias"
+                    [attr.aria-label]="'Agregar existencias a ' + p.name"
+                    (click)="addStock.open(p)"
+                  >
+                    <app-icon name="add" />
+                  </button>
+
+                  <a
+                    class="icon-button"
+                    data-tooltip="Modificar"
+                    [routerLink]="['/inventory', p.id, 'edit']"
+                    [attr.aria-label]="'Modificar ' + p.name"
+                  >
+                    <app-icon name="edit" />
+                  </a>
+                  <button
+                    class="icon-button danger"
+                    type="button"
+                    data-tooltip="Eliminar"
+                    [attr.aria-label]="'Eliminar ' + p.name"
+                    (click)="deleteProduct.open(p)"
+                  >
+                    <app-icon name="delete" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [paginator]="paginator" />
+  }
+}
