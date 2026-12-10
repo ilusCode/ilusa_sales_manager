@@ -33,11 +33,6 @@
     background: var(--background);
     color: var(--text-muted);
   }
-
-  &:has(app-icon) {
-    padding: 0.3rem;
-    vertical-align: middle;
-  }
 }
 
 .time {

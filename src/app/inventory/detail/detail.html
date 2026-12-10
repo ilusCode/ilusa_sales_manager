@@ -52,7 +52,13 @@
         <dd>
           {{ p.stock | number }}
           @if (lowStock(p)) {
-            <span class="badge">Baja</span>
+            <span
+              class="badge"
+              role="img"
+              data-tooltip="Existencia baja"
+              aria-label="Existencia baja"
+              ><app-icon name="alert"
+            /></span>
           }
         </dd>
       </div>

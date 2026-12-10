@@ -147,6 +147,11 @@ select {
   font-size: 0.8rem;
   white-space: nowrap;
 
+  &:has(app-icon) {
+    padding: 0.3rem;
+    vertical-align: middle;
+  }
+
   &.success {
     background: color-mix(in srgb, var(--success) 12%, transparent);
     color: var(--success);
