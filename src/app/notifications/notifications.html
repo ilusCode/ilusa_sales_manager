@@ -1,0 +1,15 @@
+<div class="list" role="log" aria-label="Notificaciones">
+  @for (n of service.visible(); track n.id) {
+    <div class="notification">
+      <p>{{ n.message }}</p>
+      <button
+        type="button"
+        data-tooltip="Cerrar"
+        aria-label="Cerrar notificación"
+        (click)="service.close(n.id)"
+      >
+        ×
+      </button>
+    </div>
+  }
+</div>
