@@ -6,7 +6,6 @@ import { Icon } from '../../icon';
 import { Gallery } from '../../images/gallery/gallery';
 import { ImagesService } from '../../images/images.service';
 import { ProductName } from '../../product-name';
-import { AddStock } from '../add-stock/add-stock';
 import { DeleteProduct } from '../delete-product/delete-product';
 import { InventoryService } from '../inventory.service';
 import { hasLowStock } from '../product';
@@ -14,7 +13,6 @@ import { hasLowStock } from '../product';
 @Component({
   selector: 'app-product-detail',
   imports: [
-    AddStock,
     CurrencyPipe,
     DatePipe,
     DecimalPipe,

@@ -37,7 +37,6 @@
   [filtered]="filtered().length < products().length"
 />
 <app-create-category #createCategory />
-<app-add-stock #addStock />
 <app-delete-product #deleteProduct />
 
 @if (products().length === 0) {
@@ -130,16 +129,6 @@
               </td>
               <td class="number">
                 <div class="buttons">
-                  <button
-                    class="icon-button success"
-                    type="button"
-                    data-tooltip="Agregar existencias"
-                    [attr.aria-label]="'Agregar existencias a ' + p.name"
-                    (click)="addStock.open(p)"
-                  >
-                    <app-icon name="add" />
-                  </button>
-
                   <a
                     class="icon-button"
                     data-tooltip="Modificar"

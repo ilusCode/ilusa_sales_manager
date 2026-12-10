@@ -3,6 +3,7 @@ import { ProductData } from '../inventory/product';
 export const ENTRY_TYPES = {
   add: 'Producto agregado',
   update: 'Producto modificado',
+  /** No longer used, but there may be some. */
   stock: 'Existencias agregadas',
   purchase: 'Entrada de mercancía',
   purchaseCanceled: 'Entrada cancelada',

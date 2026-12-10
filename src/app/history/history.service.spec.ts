@@ -26,7 +26,7 @@ describe('HistoryService', () => {
     const data = { ...mug, stock: 1 };
     const { id } = await inventory.add(data);
     await inventory.update(id, { ...data, price: 200 });
-    await inventory.addStock(id, 4);
+    await inventory.update(id, { ...data, price: 200, stock: 5 });
     await inventory.update(id, { ...data, price: 200, stock: 0 });
     await inventory.remove(id);
     await categories.add('Juguetes');
@@ -36,7 +36,7 @@ describe('HistoryService', () => {
     expect(entries.map((m) => m.type)).toEqual([
       'add',
       'update',
-      'stock',
+      'update',
       'update',
       'remove',
       'category',

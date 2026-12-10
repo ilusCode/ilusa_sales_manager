@@ -86,32 +86,6 @@ export class InventoryService {
     this.notifications.show(`Se modificó el producto «${input.name}».`);
   }
 
-  async addStock(id: string, quantity: number): Promise<void> {
-    const { name, stock } = await this.store.save(() => {
-      const product = this.get(id);
-      if (!product) throw new Error('The product no longer exists.');
-      const stock = product.stock + quantity;
-      if (!Number.isInteger(quantity) || quantity <= 0 || stock > MAX_STOCK) {
-        throw new Error('The quantity is not valid.');
-      }
-      this.put(
-        this.products().map((p) =>
-          p.id === id ? { ...p, stock, updatedAt: new Date().toISOString() } : p,
-        ),
-      );
-      this.history.record({
-        type: 'stock',
-        name: product.name,
-        sku: product.sku,
-        productId: id,
-        changes: [{ field: 'stock', before: product.stock, after: stock }],
-      });
-      return { name: product.name, stock };
-    });
-    const units = quantity === 1 ? 'Se agregó 1 unidad' : `Se agregaron ${quantity} unidades`;
-    this.notifications.show(`${units} a «${name}». Ahora hay ${stock}.`);
-  }
-
   /** Takes out what was sold; fails if anything falls short. Used inside `Store.save`. */
   takeSold(sale: SaleReference, lines: ProductQuantity[]): void {
     this.checkStock(lines);

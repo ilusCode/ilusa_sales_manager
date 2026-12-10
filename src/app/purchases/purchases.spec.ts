@@ -103,7 +103,7 @@ describe('PurchasesService', () => {
     });
     expect(purchases.missing(purchase)).toEqual(['Taza']);
     await expect(purchases.cancel(purchase.id)).rejects.toThrow();
-    await inventory.addStock(id, 1);
+    await inventory.update(id, { ...data, stock: 5, cost: 18 });
     await purchases.cancel(purchase.id);
     expect(inventory.get(id)).toMatchObject({ stock: 0, cost: 18 });
   });

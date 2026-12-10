@@ -11,7 +11,6 @@ import { ProductName } from '../../product-name';
 import { Pagination } from '../../pagination/pagination';
 import { Paginator } from '../../pagination/paginator';
 import { RowLink } from '../../row-link';
-import { AddStock } from '../add-stock/add-stock';
 import { DownloadInventory } from '../download-inventory/download-inventory';
 import { DeleteProduct } from '../delete-product/delete-product';
 import { InventoryTabs } from '../tabs/tabs';
@@ -23,7 +22,6 @@ type Column = 'name' | 'sku' | 'category' | 'price' | 'stock';
 @Component({
   selector: 'app-product-list',
   imports: [
-    AddStock,
     CreateCategory,
     CurrencyPipe,
     DecimalPipe,

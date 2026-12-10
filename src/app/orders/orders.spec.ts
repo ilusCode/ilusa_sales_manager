@@ -257,7 +257,7 @@ describe('OrdersService', () => {
     expect(sales.sales()).toEqual([]);
 
     await inventory.update(cup.id, { ...cup, price: 100, stock: 5, cost: 12 });
-    await inventory.addStock(plate.id, 2);
+    await inventory.update(plate.id, { ...plate, stock: 2 });
     const delivered = await orders.deliver(id, 'card');
     expect(delivered).toMatchObject({
       folio: 'V-0001',
@@ -297,7 +297,7 @@ describe('OrdersService', () => {
     expect(cash.get('2026-12-10')?.totals.payments.cash).toBe(15);
     expect(cash.get('2026-12-11')?.totals.payments).toEqual({ cash: 0, card: 0, transfer: 25 });
 
-    await TestBed.inject(InventoryService).addStock(cup.id, 2);
+    await TestBed.inject(InventoryService).update(cup.id, { ...cup, stock: 2 });
     await orders.recordDeposit(other.id, { amount: 10, paymentMethod: 'card' });
     const pending = await orders.deliver(other.id, 'pending');
     expect([pending.paymentMethod, balance(pending)]).toEqual(['pending', 30]);

@@ -51,17 +51,6 @@ describe('InventoryService', () => {
     expect(service.get(id)).toBeDefined();
   });
 
-  it('adds stock only with positive whole quantities', async () => {
-    const service = TestBed.inject(InventoryService);
-    const { id } = await service.add(data);
-    await service.addStock(id, 5);
-    expect(service.get(id)).toMatchObject({ stock: 13, price: data.price });
-    for (const quantity of [0, -1, 1.5, NaN]) {
-      await expect(service.addStock(id, quantity)).rejects.toThrow();
-    }
-    expect(service.get(id)?.stock).toBe(13);
-  });
-
   it('generates consecutive SKUs per category without reusing removed ones', async () => {
     const service = TestBed.inject(InventoryService);
     const empty = { ...data, stock: 0 };

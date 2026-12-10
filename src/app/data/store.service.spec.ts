@@ -26,7 +26,7 @@ describe('Store', () => {
     const { id } = await inventory.add(mug);
     await inventory.add(mug);
     const save = vi.spyOn(api, 'save');
-    await inventory.addStock(id, 1);
+    await inventory.update(id, { ...mug, stock: 6 });
     expect(save).toHaveBeenCalledTimes(1);
     const [, changes] = save.mock.calls[0];
     expect(Object.keys(changes)).toEqual(['products', 'history']);
@@ -38,14 +38,14 @@ describe('Store', () => {
     const inventory = TestBed.inject(InventoryService);
     const { id } = await inventory.add(mug);
     api.offline = true;
-    await expect(inventory.addStock(id, 1)).rejects.toThrow();
+    await expect(inventory.update(id, { ...mug, stock: 6 })).rejects.toThrow();
     expect(inventory.get(id)?.stock).toBe(5);
 
     const submission = new Submission();
-    expect(await submission.run(() => inventory.addStock(id, 1))).toBe(false);
+    expect(await submission.run(() => inventory.update(id, { ...mug, stock: 6 }))).toBe(false);
     expect(submission.error()).toContain('base de datos');
     api.offline = false;
-    expect(await submission.run(() => inventory.addStock(id, 1))).toBe(true);
+    expect(await submission.run(() => inventory.update(id, { ...mug, stock: 6 }))).toBe(true);
     expect([inventory.get(id)?.stock, submission.error()]).toEqual([6, '']);
   });
 
