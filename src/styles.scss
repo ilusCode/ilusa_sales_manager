@@ -7,6 +7,7 @@
   --acento: #1f5fbf;
   --alerta: #9a4a00;
   --alerta-fondo: #fff0dc;
+  --exito: #1b7a3d;
   --error: #b3261e;
 }
 
@@ -70,9 +71,30 @@ a {
   text-decoration: none;
   cursor: pointer;
 
+  &:has(app-icono) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
   &.secundario {
     background: transparent;
     color: var(--acento);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &.peligro {
+    border-color: var(--error);
+    background: var(--error);
+  }
+
+  &.secundario.peligro {
+    background: transparent;
+    color: var(--error);
   }
 }
 
@@ -88,6 +110,28 @@ textarea {
   font: inherit;
 }
 
+// Misma altura para todos los campos.
+input:not([type='checkbox'], [type='radio']),
+select {
+  height: 2.75rem;
+}
+
+// Sustituye la apariencia del sistema para que coincida con los demás campos.
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background: var(--superficie)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6575' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 0.6rem center / 1.1rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+::placeholder {
+  color: var(--texto-suave);
+  opacity: 1;
+}
+
 .etiqueta {
   display: inline-block;
   padding: 0.1rem 0.55rem;
@@ -96,4 +140,195 @@ textarea {
   color: var(--alerta);
   font-size: 0.8rem;
   white-space: nowrap;
+
+  &.exito {
+    background: color-mix(in srgb, var(--exito) 12%, transparent);
+    color: var(--exito);
+  }
+
+  &.info {
+    background: color-mix(in srgb, var(--acento) 12%, transparent);
+    color: var(--acento);
+  }
+}
+
+dialog {
+  width: min(26rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--texto);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+}
+
+dialog h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+// La X va en la esquina, sin encimarse al título.
+dialog:has(> .cerrar) > h2 {
+  padding-right: 2.5rem;
+}
+
+dialog > .cerrar {
+  position: absolute;
+  top: 1.2rem;
+  right: 1rem;
+}
+
+.boton-icono {
+  display: inline-flex;
+  padding: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--acento);
+  cursor: pointer;
+
+  &.borde {
+    padding: 0.7rem;
+    border-color: currentColor;
+  }
+
+  &.exito {
+    color: var(--exito);
+  }
+
+  &.peligro {
+    color: var(--error);
+  }
+
+  &.cerrar {
+    color: var(--texto-suave);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+
+.categoria {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  app-icono {
+    color: var(--texto-suave);
+  }
+}
+
+// Opciones de las que se elige una, como botones.
+.segmentos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  label {
+    position: relative;
+    flex: 1 1 auto;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    text-align: center;
+    cursor: pointer;
+
+    &:has(:checked) {
+      border-color: var(--acento);
+      background: color-mix(in srgb, var(--acento) 12%, transparent);
+      color: var(--acento);
+      box-shadow: inset 0 0 0 1px var(--acento);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--acento);
+      outline-offset: 2px;
+    }
+  }
+
+  // Cubre el botón para que se pueda pulsar, pero solo se ve el texto.
+  input {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+
+  [type='search'] {
+    flex: 1 1 16rem;
+    width: auto;
+  }
+
+  select {
+    flex: 0 1 14rem;
+  }
+
+  label {
+    white-space: nowrap;
+  }
+
+  [type='checkbox'],
+  [type='date'] {
+    width: auto;
+  }
+}
+
+.tabla {
+  position: relative; // Contiene el texto oculto para que no desborde la página.
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+td {
+  border-top: 1px solid var(--borde);
+}
+
+th {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.numero {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
