@@ -1,0 +1,135 @@
+<div class="page-header">
+  <h1>Clientes</h1>
+  <a
+    class="icon-button bordered primary"
+    data-tooltip="Nuevo cliente"
+    aria-label="Nuevo cliente"
+    routerLink="/customers/new"
+    ><app-icon name="plus"
+  /></a>
+</div>
+
+@if (customers().length === 0) {
+  <div class="panel empty">
+    <p>Aún no hay clientes. Agrega el primero con el botón <strong>+</strong>.</p>
+  </div>
+} @else {
+  <div class="filters">
+    <input
+      #searchInput
+      type="search"
+      aria-label="Buscar por nombre, teléfono o correo"
+      placeholder="Buscar por nombre, teléfono o correo"
+      [value]="search()"
+      (input)="search.set(searchInput.value)"
+    />
+  </div>
+
+  @if (filtered().length === 0) {
+    <div class="panel empty">
+      <p>Ningún cliente coincide con la búsqueda.</p>
+      <button class="button secondary" type="button" (click)="search.set('')">
+        Quitar búsqueda
+      </button>
+    </div>
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Teléfono</th>
+            <th scope="col">Correo</th>
+            <th scope="col">Dirección</th>
+            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of paginator.visible(); track c.id) {
+            <tr appRowLink>
+              <td class="name">
+                <div class="contact">
+                  <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true">
+                    <circle cx="20" cy="15.5" r="7" />
+                    <ellipse cx="20" cy="38" rx="14" ry="12.5" />
+                  </svg>
+                  <a class="name-link" [routerLink]="['/customers', c.id, 'edit']">{{ c.name }}</a>
+                </div>
+              </td>
+              <td class="nowrap">
+                @if (c.phone) {
+                  <a [href]="'tel:+52' + c.phone">{{ phoneText(c.phone) }}</a>
+                }
+              </td>
+              <td class="text">
+                @if (c.email) {
+                  <a [href]="'mailto:' + c.email">{{ c.email }}</a>
+                }
+              </td>
+              <td class="text">{{ c.address }}</td>
+              <td>
+                <div class="buttons">
+                  <a
+                    class="icon-button"
+                    data-tooltip="Modificar"
+                    [routerLink]="['/customers', c.id, 'edit']"
+                    [attr.aria-label]="'Modificar ' + c.name"
+                  >
+                    <app-icon name="edit" />
+                  </a>
+                  <button
+                    class="icon-button danger"
+                    type="button"
+                    data-tooltip="Eliminar"
+                    [attr.aria-label]="'Eliminar ' + c.name"
+                    (click)="confirm(c)"
+                  >
+                    <app-icon name="delete" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [paginator]="paginator" />
+  }
+}
+
+<dialog #dialog aria-labelledby="delete-customer-title" aria-describedby="delete-customer-text">
+  <h2 id="delete-customer-title">¿Eliminar este cliente?</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    autofocus
+    (click)="close()"
+  >
+    <app-icon name="close" />
+  </button>
+  <p id="delete-customer-text">
+    Se eliminará <strong>{{ toRemove()?.name }}</strong> con todos sus datos. Las ventas que ya se
+    le hicieron conservan su nombre. Esta acción no se puede deshacer.
+  </p>
+  @if (owes() > 0) {
+    <p class="debt">
+      Todavía debe <strong>{{ owes() | currency }}</strong>. Su deuda seguirá en «Pendientes de
+      pago».
+    </p>
+  }
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="actions">
+    <button
+      class="button danger"
+      type="button"
+      [disabled]="submission.inProgress()"
+      (click)="remove()"
+    >
+      Eliminar
+    </button>
+    <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+  </div>
+</dialog>

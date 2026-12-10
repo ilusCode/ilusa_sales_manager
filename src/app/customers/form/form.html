@@ -1,0 +1,81 @@
+<p>
+  <a class="back" [routerLink]="backLink()">
+    <app-icon name="back" />{{ from() === 'sale' ? 'Volver a la venta' : 'Volver a clientes' }}
+  </a>
+</p>
+
+@if (notFound()) {
+  <h1>Cliente no encontrado</h1>
+  <p>No hay ningún cliente con esta dirección.</p>
+} @else {
+  <div class="page-header">
+    <h1>{{ id() ? 'Modificar cliente' : 'Nuevo cliente' }}</h1>
+  </div>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="save()" autocomplete="off" novalidate>
+    <div class="full-width">
+      <label for="name">Nombre</label>
+      <input
+        id="name"
+        type="text"
+        autocomplete="off"
+        placeholder="Nombre y apellidos"
+        formControlName="name"
+        [attr.aria-invalid]="!!errors().name"
+        aria-describedby="name-error"
+      />
+      <span class="error" id="name-error">{{ errors().name }}</span>
+    </div>
+
+    <div>
+      <label for="phone">Teléfono (opcional)</label>
+      <input
+        id="phone"
+        type="tel"
+        autocomplete="off"
+        placeholder="10 dígitos"
+        formControlName="phone"
+        [attr.aria-invalid]="!!errors().phone"
+        aria-describedby="phone-error"
+      />
+      <span class="error" id="phone-error">{{ errors().phone }}</span>
+    </div>
+
+    <div>
+      <label for="email">Correo (opcional)</label>
+      <input
+        id="email"
+        type="email"
+        autocomplete="off"
+        placeholder="nombre@ejemplo.com"
+        formControlName="email"
+        [attr.aria-invalid]="!!errors().email"
+        aria-describedby="email-error"
+      />
+      <span class="error" id="email-error">{{ errors().email }}</span>
+    </div>
+
+    <div class="full-width">
+      <label for="address">Dirección (opcional)</label>
+      <textarea
+        id="address"
+        rows="3"
+        autocomplete="off"
+        placeholder="Calle, número, colonia, ciudad y código postal"
+        formControlName="address"
+        [attr.aria-invalid]="!!errors().address"
+        aria-describedby="address-error"
+      ></textarea>
+      <span class="error" id="address-error">{{ errors().address }}</span>
+    </div>
+
+    <p class="error full-width" role="alert">{{ saveError() }}</p>
+
+    <div class="actions full-width">
+      <button class="button" type="submit" [disabled]="submission.inProgress()">
+        {{ id() ? 'Guardar cambios' : 'Agregar cliente' }}
+      </button>
+      <a class="button secondary" [routerLink]="backLink()">Cancelar</a>
+    </div>
+  </form>
+}
