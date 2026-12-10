@@ -1,14 +1,15 @@
 import { formatCurrency, formatDate } from '@angular/common';
-import { computed, inject, Injectable, LOCALE_ID, signal } from '@angular/core';
+import { computed, inject, Injectable, LOCALE_ID } from '@angular/core';
 import { Store } from '../data/store.service';
+import { dayOf } from '../day';
 import { HistoryService } from '../history/history.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { toCents } from '../sales/sale';
+import { Today } from '../today.service';
 import {
   activeDays,
   CashCut,
   DayCut,
-  dayOf,
   dayTotals,
   Expense,
   ExpenseData,
@@ -28,8 +29,8 @@ export class CashService {
   private readonly sales = this.store.list('sales');
   private readonly cuts = this.store.list('cashCuts');
   readonly expenses = this.store.list('expenses');
-  private readonly _today = signal(dayOf(new Date()));
-  readonly today = this._today.asReadonly();
+  private readonly clock = inject(Today);
+  readonly today = this.clock.day;
   private closing = false;
   private started = false;
 
@@ -63,7 +64,7 @@ export class CashService {
   }
 
   private async check(): Promise<void> {
-    this._today.set(dayOf(new Date()));
+    this.clock.refresh();
     if (this.closing || !this.daysToClose().length) return;
     this.closing = true;
     try {

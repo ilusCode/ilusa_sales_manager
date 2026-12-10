@@ -1,4 +1,4 @@
-import { formatDate } from '@angular/common';
+import { dayOf } from '../day';
 import { balance, PaymentMethod, Sale, subtract, sum } from '../sales/sale';
 
 export interface ExpenseData {
@@ -54,10 +54,6 @@ type Movement = {
   paymentMethod: PaymentMethod;
   amount: number;
 };
-
-export function dayOf(date: string | Date): string {
-  return formatDate(date, 'yyyy-MM-dd', 'en-US');
-}
 
 /** The days with something to report, from oldest to newest. */
 export function activeDays(sales: Sale[], expenses: Expense[]): string[] {
