@@ -1,0 +1,41 @@
+<dialog #dialog aria-labelledby="receipt-title">
+  <h2 id="receipt-title">{{ ticket()?.title }}</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    (click)="close()"
+  >
+    <app-icon name="close" />
+  </button>
+  <div class="ticket" tabindex="0" role="group" aria-label="Contenido del comprobante">
+    @for (r of ticket()?.rows; track $index) {
+      <div [class.bold]="r.bold">{{ r.text }}</div>
+    }
+  </div>
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="actions">
+    <button
+      class="icon-button bordered"
+      type="button"
+      data-tooltip="Descargar PDF"
+      aria-label="Descargar PDF"
+      autofocus
+      (click)="download()"
+    >
+      <app-icon name="download" />
+    </button>
+    @if (canShareFiles) {
+      <button
+        class="icon-button bordered"
+        type="button"
+        data-tooltip="Compartir"
+        aria-label="Compartir"
+        (click)="share()"
+      >
+        <app-icon name="share" />
+      </button>
+    }
+  </div>
+</dialog>
