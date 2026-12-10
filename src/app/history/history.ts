@@ -45,7 +45,10 @@ export class HistoryPage {
       .filter((m) => {
         const day = formatDate(m.date, 'yyyy-MM-dd', this.locale);
         return (
-          (!text || normalize(`${m.name} ${m.sku ?? ''} ${m.sale?.folio ?? ''}`).includes(text)) &&
+          (!text ||
+            normalize(`${m.name} ${m.sku ?? ''} ${m.sale?.folio ?? ''} ${m.detail ?? ''}`).includes(
+              text,
+            )) &&
           (!type || m.type === type) &&
           (!from || day >= from) &&
           (!to || day <= to)

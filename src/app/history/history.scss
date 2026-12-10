@@ -17,6 +17,7 @@ td {
 
   &[data-type='add'],
   &[data-type='stock'],
+  &[data-type='purchase'],
   &[data-type='payment'],
   &[data-type='discountAdded'],
   &[data-type='discountEnabled'],
@@ -30,6 +31,8 @@ td {
   &[data-type='customerRemoved'],
   &[data-type='paymentRemoved'],
   &[data-type='expenseRemoved'],
+  &[data-type='purchaseCanceled'],
+  &[data-type='return'],
   &[data-type='cancellation'] {
     background: color-mix(in srgb, var(--error) 12%, transparent);
     color: var(--error);

@@ -4,6 +4,8 @@ export const ENTRY_TYPES = {
   add: 'Producto agregado',
   update: 'Producto modificado',
   stock: 'Existencias agregadas',
+  purchase: 'Entrada de mercancía',
+  purchaseCanceled: 'Entrada cancelada',
   remove: 'Producto eliminado',
   image: 'Imágenes modificadas',
   imageRemoved: 'Imágenes quitadas',
