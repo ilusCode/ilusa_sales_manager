@@ -12,6 +12,7 @@ export const COLLECTIONS = {
   images: 'id',
   expenses: 'id',
   cashCuts: 'id',
+  purchases: 'id',
 };
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
