@@ -8,7 +8,7 @@ export function reminderText(sales: Sale[], locale: string, today: string): stri
     dueDate
       ? `${dueDate < today ? 'venció' : 'vence'} el ${formatDate(dueDate, "d 'de' MMMM 'de' y", locale)}`
       : '';
-  const greeting = `Hola, ${sales[0].customer?.name ?? ''}. Te escribimos de Ilusia Ventas`;
+  const greeting = `Hola, ${sales[0].customer?.name ?? ''}. Te escribimos de Ilusia`;
   if (sales.length === 1) {
     const [sale] = sales;
     const detail = due(sale) && `, que ${due(sale)}`;

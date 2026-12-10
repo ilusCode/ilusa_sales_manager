@@ -10,7 +10,7 @@ export function deliveryReminder(order: Order, locale: string, now: string): str
   const left = orderBalance(order);
   const when = deliveryDate === today ? 'hoy' : 'mañana';
   return (
-    `Hola, ${customer.name}. Te escribimos de Ilusia Ventas para recordarte que ${when}, ` +
+    `Hola, ${customer.name}. Te escribimos de Ilusia para recordarte que ${when}, ` +
     `${formatDate(deliveryDate, "d 'de' MMMM", locale)}, ` +
     (deliveryTime ? `${atTime(deliveryTime, locale)}, ` : '') +
     `se entrega tu pedido ${folio}. ` +
@@ -24,7 +24,7 @@ export function orderMessage(order: Order, locale: string): string {
   const { customer, folio, lines, discount, total, deliveryDate, deliveryTime, readyAt } = order;
   const money = (amount: number) => formatCurrency(amount, locale, '$', 'MXN');
   const left = orderBalance(order);
-  const greeting = `Hola, ${customer.name}. Te escribimos de Ilusia Ventas`;
+  const greeting = `Hola, ${customer.name}. Te escribimos de Ilusia`;
   if (readyAt) {
     return (
       `${greeting}: tu pedido ${folio} ya está listo. ` +

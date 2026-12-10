@@ -70,7 +70,7 @@ describe('reminder', () => {
   it('says what is left to pay of one sale', () => {
     const payment = { id: 'p', date: '', amount: 40.5, paymentMethod: 'cash' } as const;
     expect(reminderText([sale({ payments: [payment] })], 'en-US', today)).toBe(
-      'Hola, Ana. Te escribimos de Ilusia Ventas para recordarte que falta por pagar $59.50 ' +
+      'Hola, Ana. Te escribimos de Ilusia para recordarte que falta por pagar $59.50 ' +
         'de tu compra V-0001. ¡Gracias!',
     );
     expect(reminderText([sale({ dueDate: '2026-12-09' })], 'en-US', today)).toContain(

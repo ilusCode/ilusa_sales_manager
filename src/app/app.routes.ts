@@ -28,12 +28,12 @@ export const routes: Routes = [
   },
   {
     path: 'history',
-    title: 'Historial | Ilusia Ventas',
+    title: 'Historial | Ilusia',
     loadComponent: () => import('./history/history').then((m) => m.HistoryPage),
   },
   {
     path: 'backups',
-    title: 'Respaldos | Ilusia Ventas',
+    title: 'Respaldos | Ilusia',
     loadComponent: () => import('./backups/backups').then((m) => m.BackupsPage),
   },
   { path: '**', redirectTo: 'inventory' },

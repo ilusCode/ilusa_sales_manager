@@ -3,12 +3,12 @@ import { Routes } from '@angular/router';
 export const INVENTORY_ROUTES: Routes = [
   {
     path: '',
-    title: 'Inventario | Ilusia Ventas',
+    title: 'Inventario | Ilusia',
     loadComponent: () => import('./list/list').then((m) => m.ProductList),
   },
   {
     path: 'new',
-    title: 'Agregar producto | Ilusia Ventas',
+    title: 'Agregar producto | Ilusia',
     loadComponent: () => import('./form/form').then((m) => m.ProductForm),
   },
   {
@@ -17,12 +17,12 @@ export const INVENTORY_ROUTES: Routes = [
   },
   {
     path: ':id',
-    title: 'Detalle del producto | Ilusia Ventas',
+    title: 'Detalle del producto | Ilusia',
     loadComponent: () => import('./detail/detail').then((m) => m.ProductDetail),
   },
   {
     path: ':id/edit',
-    title: 'Modificar producto | Ilusia Ventas',
+    title: 'Modificar producto | Ilusia',
     loadComponent: () => import('./form/form').then((m) => m.ProductForm),
   },
 ];
