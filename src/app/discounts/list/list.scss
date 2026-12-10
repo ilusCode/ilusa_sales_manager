@@ -1,0 +1,61 @@
+.nowrap {
+  white-space: nowrap;
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+  color: var(--text-muted);
+  vertical-align: middle;
+
+  &[data-status='current'] {
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+    color: var(--success);
+  }
+
+  &[data-status='scheduled'] {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+  }
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin: -0.25rem 0;
+
+  // Turned off.
+  button:not(.success, .danger) {
+    color: var(--text-muted);
+  }
+}
+
+.error {
+  margin: 0 0 1rem;
+  color: var(--error);
+
+  &:empty {
+    display: none;
+  }
+}
+
+dialog {
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+}

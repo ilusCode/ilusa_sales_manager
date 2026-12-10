@@ -6,7 +6,7 @@ form {
   padding: 1.5rem;
 }
 
-.ancho {
+.full-width {
   grid-column: 1 / -1;
 }
 
@@ -17,7 +17,7 @@ fieldset {
   border: 0;
 }
 
-.titulo {
+.title {
   display: block;
   margin-bottom: 0.25rem;
   padding: 0;
@@ -29,11 +29,11 @@ fieldset {
   width: auto;
 }
 
-.productos {
+.products {
   max-height: 18rem;
   margin-top: 0.5rem;
   overflow-y: auto;
-  border: 1px solid var(--borde);
+  border: 1px solid var(--border);
   border-radius: 6px;
 
   label {
@@ -44,15 +44,15 @@ fieldset {
     cursor: pointer;
 
     &:hover {
-      background: color-mix(in srgb, var(--acento) 6%, transparent);
+      background: color-mix(in srgb, var(--accent) 6%, transparent);
     }
 
     + label {
-      border-top: 1px solid var(--borde);
+      border-top: 1px solid var(--border);
     }
   }
 
-  .nota {
+  .note {
     margin-left: auto;
     white-space: nowrap;
   }
@@ -63,24 +63,24 @@ fieldset {
   }
 }
 
-.activo {
+.active {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
 
-.nota {
+.note {
   margin: 0;
-  color: var(--texto-suave);
+  color: var(--text-muted);
   font-size: 0.875rem;
 }
 
-.resumen {
+.summary {
   margin: 0;
   padding: 0.75rem 1rem;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--acento) 8%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 [aria-invalid='true'] {
@@ -97,7 +97,7 @@ fieldset {
   }
 }
 
-.acciones {
+.actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
