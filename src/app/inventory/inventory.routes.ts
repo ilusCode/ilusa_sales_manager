@@ -12,6 +12,10 @@ export const INVENTORY_ROUTES: Routes = [
     loadComponent: () => import('./form/form').then((m) => m.ProductForm),
   },
   {
+    path: 'purchases',
+    loadChildren: () => import('../purchases/purchases.routes').then((m) => m.PURCHASES_ROUTES),
+  },
+  {
     path: ':id',
     title: 'Detalle del producto | Ilusia Ventas',
     loadComponent: () => import('./detail/detail').then((m) => m.ProductDetail),

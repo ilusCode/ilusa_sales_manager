@@ -1,0 +1,188 @@
+<p>
+  <a class="back" routerLink="/inventory/purchases"
+    ><app-icon name="back" />Volver a las entradas</a
+  >
+</p>
+<div class="page-header">
+  <h1>Nueva entrada de mercancía</h1>
+</div>
+
+<div class="columns">
+  <section aria-label="Productos">
+    <div class="filters">
+      <input
+        #searchInput
+        type="search"
+        aria-label="Buscar por nombre o SKU"
+        placeholder="Buscar por nombre o SKU"
+        autocomplete="off"
+        [value]="search()"
+        (input)="search.set(searchInput.value)"
+        (keydown.enter)="addFromSearch()"
+      />
+      <a
+        class="icon-button bordered"
+        data-tooltip="Agregar un producto nuevo"
+        aria-label="Agregar un producto nuevo"
+        routerLink="/inventory/new"
+        ><app-icon name="plus"
+      /></a>
+    </div>
+
+    @if (filtered().length === 0) {
+      <div class="panel empty">
+        <p>
+          {{
+            search()
+              ? 'Ningún producto coincide con la búsqueda.'
+              : 'Aún no hay productos. Agrégalos primero en el inventario, con existencia 0.'
+          }}
+        </p>
+      </div>
+    } @else {
+      <ul class="panel products">
+        @for (p of paginator.visible(); track p.id) {
+          <li>
+            <button type="button" (click)="draft.add(p)">
+              <app-product-image [url]="images.url(p.id)" [icon]="categories.icon(p.category)" />
+              <span class="info-block">
+                <app-product-name [name]="p.name" />
+                <span class="note">
+                  {{ p.sku }} · {{ p.stock | number }} en existencia
+                  @if (draft.quantity(p.id); as n) {
+                    · <strong>{{ n | number }} en la entrada</strong>
+                  }
+                </span>
+              </span>
+              <span class="number">{{ p.cost | currency }}</span>
+              <app-icon name="add" data-tooltip="Agregar a la entrada" />
+            </button>
+          </li>
+        }
+      </ul>
+      <app-pagination [paginator]="paginator" />
+    }
+  </section>
+
+  <section class="panel cart" #summary aria-labelledby="purchase-title">
+    <h2 id="purchase-title">Entrada</h2>
+
+    <div>
+      <label class="title" for="supplier">Proveedor</label>
+      <input
+        #supplier
+        id="supplier"
+        type="text"
+        maxlength="50"
+        placeholder="A quién se le compró"
+        autocomplete="off"
+        list="suppliers"
+        [value]="draft.supplier()"
+        (input)="draft.supplier.set(supplier.value)"
+      />
+      <datalist id="suppliers">
+        @for (s of suppliers(); track s) {
+          <option [value]="s"></option>
+        }
+      </datalist>
+    </div>
+
+    @if (draft.lines().length === 0) {
+      <p class="note">Pulsa un producto para agregarlo.</p>
+    } @else {
+      <ul class="lines">
+        @for (l of draft.lines(); track l.product.id) {
+          <li>
+            <div class="row">
+              <span class="name">{{ l.product.name }}</span>
+              <button
+                class="icon-button danger"
+                type="button"
+                data-tooltip="Quitar"
+                [attr.aria-label]="'Quitar ' + l.product.name"
+                (click)="draft.remove(l.product.id)"
+              >
+                <app-icon name="delete" />
+              </button>
+            </div>
+            <div class="fields">
+              <label>
+                Cantidad
+                <input
+                  #quantity
+                  type="number"
+                  min="1"
+                  step="1"
+                  [attr.aria-invalid]="!!l.quantityError"
+                  [value]="isNumber(l.quantity) ? l.quantity : ''"
+                  (input)="draft.update(l.product.id, { quantity: quantity.valueAsNumber })"
+                />
+              </label>
+              <label>
+                Costo de cada uno
+                <input
+                  #cost
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  [attr.aria-invalid]="!!l.costError"
+                  [value]="isNumber(l.cost) ? l.cost : ''"
+                  (input)="draft.update(l.product.id, { cost: cost.valueAsNumber })"
+                />
+              </label>
+            </div>
+            <p class="error" role="alert">{{ l.quantityError || l.costError }}</p>
+            @if (!l.quantityError && !l.costError) {
+              <div class="row">
+                <span class="note">
+                  @if (l.newCost !== l.product.cost) {
+                    Costo: {{ l.product.cost | currency }} → {{ l.newCost | currency }}
+                  }
+                </span>
+                <span class="number">{{ l.subtotal | currency }}</span>
+              </div>
+              @if (l.newCost >= l.product.price) {
+                <p class="warning" role="status">
+                  Se vende a {{ l.product.price | currency }}: ya no dejaría ganancia.
+                </p>
+              }
+            }
+          </li>
+        }
+      </ul>
+
+      <label class="check">
+        <input
+          #cash
+          type="checkbox"
+          [checked]="draft.paidWithCash()"
+          (change)="draft.paidWithCash.set(cash.checked)"
+        />
+        Se pagó con efectivo de la caja
+      </label>
+
+      <div class="row total">
+        <span>Total ({{ items() | number }} {{ items() === 1 ? 'artículo' : 'artículos' }})</span>
+        <strong>{{ draft.total() | currency }}</strong>
+      </div>
+      @if (!draft.supplier().trim()) {
+        <p class="note">Escribe el proveedor para registrar la entrada.</p>
+      }
+      <p class="error" role="alert">{{ error() }}</p>
+      <button class="button" type="button" [disabled]="!canSave()" (click)="save()">
+        Registrar entrada
+      </button>
+      <button class="button secondary" type="button" (click)="clear()">Vaciar entrada</button>
+    }
+  </section>
+</div>
+
+@if (draft.lines().length > 0) {
+  <button
+    class="button go-to-sale"
+    type="button"
+    (click)="summary.scrollIntoView({ behavior: 'smooth' })"
+  >
+    Ver entrada ({{ items() | number }}) · {{ draft.total() | currency }}
+  </button>
+}

@@ -1,0 +1,147 @@
+<p>
+  <a class="back" routerLink="/inventory/purchases"
+    ><app-icon name="back" />Volver a las entradas</a
+  >
+</p>
+
+@if (purchase(); as p) {
+  <div class="page-header">
+    <h1>
+      Entrada {{ p.folio }}
+      @if (p.canceledAt) {
+        <span class="badge">Cancelada</span>
+      }
+    </h1>
+    <div class="actions">
+      @if (!p.canceledAt) {
+        <button
+          class="icon-button bordered danger"
+          type="button"
+          data-tooltip="Cancelar entrada"
+          aria-label="Cancelar entrada"
+          (click)="confirm()"
+        >
+          <app-icon name="cancel" />
+        </button>
+      }
+      <a
+        class="icon-button bordered primary"
+        data-tooltip="Nueva entrada"
+        aria-label="Nueva entrada"
+        routerLink="/inventory/purchases/new"
+        ><app-icon name="plus"
+      /></a>
+    </div>
+  </div>
+
+  <dl class="panel">
+    <div>
+      <dt>Fecha</dt>
+      <dd>{{ p.date | date: 'd MMM y, h:mm a' }}</dd>
+    </div>
+    <div>
+      <dt>Proveedor</dt>
+      <dd>{{ p.supplier }}</dd>
+    </div>
+    <div>
+      <dt>Pagada con efectivo de la caja</dt>
+      <dd>{{ p.expenseId ? 'Sí' : 'No' }}</dd>
+    </div>
+    @if (p.canceledAt) {
+      <div>
+        <dt>Cancelada el</dt>
+        <dd>{{ p.canceledAt | date: 'd MMM y, h:mm a' }}</dd>
+      </div>
+    }
+  </dl>
+
+  <div class="panel table">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col">SKU</th>
+          <th scope="col" class="number">Cantidad</th>
+          <th scope="col" class="number">Costo</th>
+          <th scope="col" class="number">Importe</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of p.lines; track l.productId) {
+          <tr appRowLink>
+            <td>
+              <div class="product">
+                <app-product-image [url]="images.url(l.productId)" [icon]="icon(l.productId)" />
+                @if (exists(l.productId)) {
+                  <a class="name-link" [routerLink]="['/inventory', l.productId]"
+                    ><app-product-name [name]="l.name"
+                  /></a>
+                } @else {
+                  <app-product-name [name]="l.name" />
+                }
+              </div>
+            </td>
+            <td class="nowrap">{{ l.sku }}</td>
+            <td class="number">{{ l.quantity | number }}</td>
+            <td class="number">{{ l.cost | currency }}</td>
+            <td class="number">{{ amount(l) | currency }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colspan="2">Total</th>
+          <td class="number">{{ countItems(p.lines) | number }}</td>
+          <td class="number" colspan="2">
+            <strong>{{ p.total | currency }}</strong>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+} @else {
+  <h1>Entrada no encontrada</h1>
+  <p>No hay ninguna entrada con esta dirección.</p>
+}
+
+<dialog #dialog aria-labelledby="cancel-title" aria-describedby="cancel-text">
+  <h2 id="cancel-title">¿Cancelar esta entrada?</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    autofocus
+    (click)="close()"
+  >
+    <app-icon name="close" />
+  </button>
+  <p id="cancel-text">
+    @if (missing().length) {
+      No se puede cancelar porque ya se vendieron algunos artículos. Falta existencia de:
+      {{ missing().join(', ') }}.
+    } @else {
+      Los productos de la entrada <strong>{{ purchase()?.folio }}</strong> saldrán del inventario.
+      @if (purchase()?.expenseId) {
+        También se quitará el gasto de la caja.
+      }
+      Esta acción no se puede deshacer.
+    }
+  </p>
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="actions">
+    @if (!missing().length) {
+      <button
+        class="button danger"
+        type="button"
+        [disabled]="submission.inProgress()"
+        (click)="cancel()"
+      >
+        Cancelar entrada
+      </button>
+    }
+    <button class="button secondary" type="button" (click)="close()">
+      <app-icon name="back" />Volver
+    </button>
+  </div>
+</dialog>

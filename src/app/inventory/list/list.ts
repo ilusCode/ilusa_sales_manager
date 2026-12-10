@@ -14,6 +14,7 @@ import { RowLink } from '../../row-link';
 import { AddStock } from '../add-stock/add-stock';
 import { DownloadInventory } from '../download-inventory/download-inventory';
 import { DeleteProduct } from '../delete-product/delete-product';
+import { InventoryTabs } from '../tabs/tabs';
 import { InventoryService } from '../inventory.service';
 import { hasLowStock } from '../product';
 
@@ -29,6 +30,7 @@ type Column = 'name' | 'sku' | 'category' | 'price' | 'stock';
     DownloadInventory,
     DeleteProduct,
     Icon,
+    InventoryTabs,
     ProductImage,
     ProductName,
     Pagination,

@@ -1,9 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { Store } from '../data/store.service';
 import { HistoryService } from '../history/history.service';
-import { compareData } from '../history/history-entry';
+import { Change, compareData } from '../history/history-entry';
 import { ImagesService } from '../images/images.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { averageCost, PurchaseLine } from '../purchases/purchase';
 import { ProductInput, MAX_STOCK, Product, canDelete } from './product';
 import { nextSku } from './sku';
 
@@ -169,6 +170,60 @@ export class InventoryService {
         changes: [{ field: 'stock', before: p.stock, after: this.get(p.id)!.stock }],
       });
     }
+  }
+
+  /**
+   * Adds what was bought, and averages its cost with that of what there already was. Used inside
+   * `Store.save`.
+   */
+  receive(
+    detail: string,
+    bought: { productId: string; quantity: number; cost: number }[],
+  ): PurchaseLine[] {
+    return bought.map(({ productId, quantity, cost }) => {
+      const product = this.get(productId);
+      if (!product) throw new Error('A product no longer exists.');
+      const stock = product.stock + quantity;
+      if (!Number.isInteger(quantity) || quantity <= 0 || stock > MAX_STOCK) {
+        throw new Error('The quantity is not valid.');
+      }
+      const newCost = averageCost(product, { quantity, cost });
+      this.restock('purchase', detail, product, { stock, cost: newCost });
+      const { sku, name, cost: previousCost } = product;
+      return { productId, sku, name, quantity, cost, previousCost, newCost };
+    });
+  }
+
+  /**
+   * Takes out what was bought, and restores the cost if it has not changed since then; skips the
+   * products that no longer exist. Used inside `Store.save`.
+   */
+  undoReceived(detail: string, lines: PurchaseLine[]): void {
+    for (const { productId, quantity, previousCost, newCost } of lines) {
+      const product = this.get(productId);
+      if (!product) continue;
+      const stock = product.stock - quantity;
+      if (stock < 0) throw new Error('There is not enough stock.');
+      const cost = product.cost === newCost ? previousCost : product.cost;
+      this.restock('purchaseCanceled', detail, product, { stock, cost });
+    }
+  }
+
+  private restock(
+    type: 'purchase' | 'purchaseCanceled',
+    detail: string,
+    product: Product,
+    changed: { stock: number; cost: number },
+  ): void {
+    const updatedAt = new Date().toISOString();
+    this.put(
+      this.products().map((p) => (p.id === product.id ? { ...p, ...changed, updatedAt } : p)),
+    );
+    const changes = (['stock', 'cost'] as const)
+      .filter((field) => product[field] !== changed[field])
+      .map((field): Change => ({ field, before: product[field], after: changed[field] }));
+    const { id, name, sku } = product;
+    this.history.record({ type, name, sku, productId: id, detail, changes });
   }
 
   async remove(id: string): Promise<void> {

@@ -109,13 +109,17 @@ export class CashService {
   }
 
   async addExpense(input: ExpenseData): Promise<void> {
+    const { amount } = await this.store.save(() => this.recordExpense(input));
+    this.notifications.show(`Se registró un gasto de ${this.money(amount)}.`);
+  }
+
+  /** Used inside `Store.save`. */
+  recordExpense(input: ExpenseData): Expense {
     const data = validExpense(input);
-    await this.store.save(() => {
-      const expense = { ...data, id: crypto.randomUUID(), date: new Date().toISOString() };
-      this.store.put('expenses', [...this.expenses(), expense]);
-      this.logExpense('expenseAdded', data.description, this.money(data.amount));
-    });
-    this.notifications.show(`Se registró un gasto de ${this.money(data.amount)}.`);
+    const expense = { ...data, id: crypto.randomUUID(), date: new Date().toISOString() };
+    this.store.put('expenses', [...this.expenses(), expense]);
+    this.logExpense('expenseAdded', data.description, this.money(data.amount));
+    return expense;
   }
 
   /** If its day is already over, its cash cut is corrected too. */
@@ -142,19 +146,22 @@ export class CashService {
 
   /** If its day is already over, its cash cut is corrected too. */
   async removeExpense(id: string): Promise<void> {
-    const removed = await this.store.save(() => {
-      const expense = this.expenses().find((e) => e.id === id);
-      if (!expense) return undefined;
-      this.store.put(
-        'expenses',
-        this.expenses().filter((e) => e !== expense),
-      );
-      this.correctExpenses(dayOf(expense.date));
-      this.logExpense('expenseRemoved', expense.description, this.money(expense.amount));
-      return expense;
-    });
+    const removed = await this.store.save(() => this.dropExpense(id));
     if (!removed) return;
     this.notifications.show(`Se eliminó un gasto de ${this.money(removed.amount)}.`);
+  }
+
+  /** Returns the expense, if it existed. Used inside `Store.save`. */
+  dropExpense(id: string): Expense | undefined {
+    const expense = this.expenses().find((e) => e.id === id);
+    if (!expense) return undefined;
+    this.store.put(
+      'expenses',
+      this.expenses().filter((e) => e !== expense),
+    );
+    this.correctExpenses(dayOf(expense.date));
+    this.logExpense('expenseRemoved', expense.description, this.money(expense.amount));
+    return expense;
   }
 
   private correctExpenses(day: string): void {

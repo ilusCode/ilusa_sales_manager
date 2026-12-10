@@ -1,0 +1,76 @@
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { Component, computed, ElementRef, inject, input, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { CategoriesService } from '../../categories/categories.service';
+import { Submission } from '../../data/submission';
+import { Icon, IconName } from '../../icon';
+import { ImagesService } from '../../images/images.service';
+import { ProductImage } from '../../images/product-image/product-image';
+import { InventoryService } from '../../inventory/inventory.service';
+import { ProductName } from '../../product-name';
+import { RowLink } from '../../row-link';
+import { amount, countItems } from '../../sales/sale';
+import { PurchaseLine } from '../purchase';
+import { PurchasesService } from '../purchases.service';
+
+@Component({
+  selector: 'app-purchase-detail',
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    DecimalPipe,
+    Icon,
+    ProductImage,
+    ProductName,
+    RouterLink,
+    RowLink,
+  ],
+  templateUrl: './detail.html',
+  styleUrl: '../../sales/detail/detail.scss',
+})
+export class PurchaseDetail {
+  private readonly service = inject(PurchasesService);
+  private readonly categories = inject(CategoriesService);
+  private readonly inventory = inject(InventoryService);
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  protected readonly images = inject(ImagesService);
+
+  readonly id = input.required<string>();
+  protected readonly purchase = computed(() => this.service.get(this.id()));
+  /** The products that keep it from being canceled. */
+  protected readonly missing = computed(() => {
+    const purchase = this.purchase();
+    return purchase && !purchase.canceledAt ? this.service.missing(purchase) : [];
+  });
+  protected readonly countItems = countItems;
+  protected readonly submission = new Submission();
+  protected readonly error = this.submission.error;
+
+  protected amount({ cost, quantity }: PurchaseLine): number {
+    return amount({ price: cost, quantity });
+  }
+
+  /** Its category's icon, in case it has no image. */
+  protected icon(productId: string): IconName {
+    const product = this.inventory.get(productId);
+    return product ? this.categories.icon(product.category) : 'tag';
+  }
+
+  protected exists(productId: string): boolean {
+    return !!this.inventory.get(productId);
+  }
+
+  protected confirm(): void {
+    this.error.set('');
+    this.dialog().nativeElement.showModal();
+  }
+
+  protected close(): void {
+    this.dialog().nativeElement.close();
+  }
+
+  protected async cancel(): Promise<void> {
+    const action = () => this.service.cancel(this.id());
+    if (await this.submission.run(action, 'cancelar')) this.close();
+  }
+}
