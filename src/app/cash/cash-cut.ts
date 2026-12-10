@@ -48,7 +48,8 @@ export interface DayCut {
   counted?: number;
 }
 
-type Movement = {
+/** Money that came in or went out because of a sale. */
+export type Movement = {
   date: string;
   type: 'sales' | 'payments' | 'refunds';
   paymentMethod: PaymentMethod;
@@ -103,7 +104,13 @@ export function cashDifference({ counted, totals }: DayCut): number | undefined 
   return counted === undefined ? undefined : subtract(counted, netOf(totals, 'cash'));
 }
 
-function movementsOf({ date, total, paymentMethod, payments = [], canceledAt }: Sale): Movement[] {
+export function movementsOf({
+  date,
+  total,
+  paymentMethod,
+  payments = [],
+  canceledAt,
+}: Sale): Movement[] {
   const received: Movement[] =
     paymentMethod === 'pending'
       ? payments.map((p) => ({ ...p, type: 'payments' }))

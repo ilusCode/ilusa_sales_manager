@@ -12,6 +12,11 @@ export const CUSTOMERS_ROUTES: Routes = [
     loadComponent: () => import('./form/form').then((m) => m.CustomerForm),
   },
   {
+    path: ':id',
+    title: 'Detalle del cliente | Ilusia Ventas',
+    loadComponent: () => import('./detail/detail').then((m) => m.CustomerDetail),
+  },
+  {
     path: ':id/edit',
     title: 'Modificar cliente | Ilusia Ventas',
     loadComponent: () => import('./form/form').then((m) => m.CustomerForm),

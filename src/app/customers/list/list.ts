@@ -42,15 +42,18 @@ export class CustomerList {
   protected readonly phoneText = phoneText;
 
   protected readonly toRemove = signal<Customer | undefined>(undefined);
-  /** What the customer about to be removed owes. */
-  protected readonly owes = computed(() => {
-    const id = this.toRemove()?.id;
-    return sum(
-      this.sales()
-        .filter((v) => v.customer?.id === id)
-        .map(balance),
-    );
+  /** What each customer owes, if anything. */
+  protected readonly debts = computed(() => {
+    const debts = new Map<string, number>();
+    for (const sale of this.sales()) {
+      const id = sale.customer?.id;
+      const owed = balance(sale);
+      if (id && owed > 0) debts.set(id, sum([debts.get(id) ?? 0, owed]));
+    }
+    return debts;
   });
+  /** What the customer about to be removed owes. */
+  protected readonly owes = computed(() => this.debts().get(this.toRemove()?.id ?? '') ?? 0);
   protected readonly submission = new Submission();
   protected readonly error = this.submission.error;
 

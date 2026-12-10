@@ -79,7 +79,7 @@
       <dt>Cliente</dt>
       <dd>
         @if (v.customer && customerExists(v.customer.id)) {
-          <a [routerLink]="['/customers', v.customer.id, 'edit']">{{ v.customer.name }}</a>
+          <a [routerLink]="['/customers', v.customer.id]">{{ v.customer.name }}</a>
         } @else {
           {{ v.customer?.name ?? noCustomer }}
         }

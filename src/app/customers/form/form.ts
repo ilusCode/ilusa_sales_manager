@@ -30,9 +30,11 @@ export class CustomerForm implements OnInit {
   readonly id = input<string>();
   /** Comes from the URL; with "sale" it returns to the sale with the customer already selected. */
   readonly from = input<string>();
-  protected readonly backLink = computed(() =>
-    this.from() === 'sale' ? '/sales/new' : '/customers',
-  );
+  protected readonly backLink = computed(() => {
+    if (this.from() === 'sale') return '/sales/new';
+    const id = this.id();
+    return id && !this.notFound() ? `/customers/${id}` : '/customers';
+  });
   protected readonly notFound = computed(() => {
     const id = this.id();
     return id !== undefined && !this.customers.get(id);

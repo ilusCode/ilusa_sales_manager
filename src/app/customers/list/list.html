@@ -41,6 +41,7 @@
             <th scope="col">Teléfono</th>
             <th scope="col">Correo</th>
             <th scope="col">Dirección</th>
+            <th scope="col" class="number">Debe</th>
             <th scope="col" class="number">Funciones</th>
           </tr>
         </thead>
@@ -53,7 +54,7 @@
                     <circle cx="20" cy="15.5" r="7" />
                     <ellipse cx="20" cy="38" rx="14" ry="12.5" />
                   </svg>
-                  <a class="name-link" [routerLink]="['/customers', c.id, 'edit']">{{ c.name }}</a>
+                  <a class="name-link" [routerLink]="['/customers', c.id]">{{ c.name }}</a>
                 </div>
               </td>
               <td class="nowrap">
@@ -67,6 +68,13 @@
                 }
               </td>
               <td class="text">{{ c.address }}</td>
+              <td class="number">
+                @if (debts().get(c.id); as owed) {
+                  <strong>{{ owed | currency }}</strong>
+                } @else {
+                  {{ 0 | currency }}
+                }
+              </td>
               <td>
                 <div class="buttons">
                   <a
