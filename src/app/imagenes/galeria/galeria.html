@@ -1,0 +1,53 @@
+<div class="visor">
+  <app-imagen-producto
+    class="grande"
+    [class.deslizable]="varias()"
+    [url]="imagenes()[elegida()]?.url"
+    [icono]="icono()"
+    [alt]="'Imagen de ' + nombre()"
+    (pointerdown)="empezarDeslizar($event)"
+    (pointerup)="terminarDeslizar($event)"
+    (pointercancel)="cancelarDeslizar()"
+    (pointerleave)="cancelarDeslizar()"
+    (dragstart)="$event.preventDefault()"
+  />
+  @if (varias()) {
+    <button
+      class="flecha anterior"
+      type="button"
+      title="Imagen anterior"
+      aria-label="Imagen anterior"
+      (click)="mover(-1)"
+    >
+      <app-icono nombre="anterior" />
+    </button>
+    <button
+      class="flecha siguiente"
+      type="button"
+      title="Imagen siguiente"
+      aria-label="Imagen siguiente"
+      (click)="mover(1)"
+    >
+      <app-icono nombre="siguiente" />
+    </button>
+    <span class="posicion" role="status">
+      <span class="oculto">Imagen</span> {{ elegida() + 1 }} de {{ imagenes().length }}
+    </span>
+  }
+</div>
+
+@if (varias()) {
+  <div class="miniaturas">
+    @for (imagen of imagenes(); track imagen.url) {
+      <button
+        class="miniatura"
+        type="button"
+        [attr.aria-label]="'Ver imagen ' + ($index + 1) + ' de ' + $count"
+        [attr.aria-pressed]="$index === elegida()"
+        (click)="elegida.set($index)"
+      >
+        <app-imagen-producto [url]="imagen.url" [icono]="icono()" />
+      </button>
+    }
+  </div>
+}

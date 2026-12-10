@@ -1,0 +1,83 @@
+:host {
+  display: block;
+  width: min(16rem, 100%);
+}
+
+.visor {
+  position: relative;
+}
+
+.grande {
+  --lado: 16rem;
+
+  max-width: 100%;
+
+  // Deja el gesto vertical para desplazar la página y el horizontal para cambiar de imagen.
+  &.deslizable {
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+.flecha {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 90%);
+  color: var(--acento);
+  transform: translateY(-50%);
+
+  &:hover {
+    background: #fff;
+    border-color: var(--acento);
+  }
+
+  &.anterior {
+    left: 0.5rem;
+  }
+
+  &.siguiente {
+    right: 0.5rem;
+  }
+}
+
+.posicion {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 65%);
+  color: #fff;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.miniaturas {
+  --lado: 2.8rem;
+
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.miniatura {
+  padding: 0;
+  border-radius: 6px;
+  background: none;
+
+  &[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px var(--acento);
+  }
+}

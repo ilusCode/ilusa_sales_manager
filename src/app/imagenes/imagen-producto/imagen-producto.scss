@@ -1,0 +1,24 @@
+:host {
+  --icono: calc(var(--lado) * 0.45);
+
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--lado);
+  height: var(--lado);
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--fondo);
+  color: var(--texto-suave);
+}
+
+:host:has(img) {
+  background: #fff;
+}
+
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
