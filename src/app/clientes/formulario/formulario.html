@@ -1,0 +1,81 @@
+<p>
+  <a [routerLink]="volverA()">{{
+    desde() === 'venta' ? 'Volver a la venta' : 'Volver a clientes'
+  }}</a>
+</p>
+
+@if (noEncontrado()) {
+  <h1>Cliente no encontrado</h1>
+  <p>No hay ningún cliente con esta dirección en este navegador.</p>
+} @else {
+  <div class="encabezado">
+    <h1>{{ id() ? 'Modificar cliente' : 'Nuevo cliente' }}</h1>
+  </div>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="guardar()" autocomplete="off" novalidate>
+    <div class="ancho">
+      <label for="nombre">Nombre</label>
+      <input
+        id="nombre"
+        type="text"
+        autocomplete="off"
+        placeholder="Nombre y apellidos"
+        formControlName="nombre"
+        [attr.aria-invalid]="!!errores().nombre"
+        aria-describedby="nombre-error"
+      />
+      <span class="error" id="nombre-error">{{ errores().nombre }}</span>
+    </div>
+
+    <div>
+      <label for="telefono">Teléfono (opcional)</label>
+      <input
+        id="telefono"
+        type="tel"
+        autocomplete="off"
+        placeholder="10 dígitos"
+        formControlName="telefono"
+        [attr.aria-invalid]="!!errores().telefono"
+        aria-describedby="telefono-error"
+      />
+      <span class="error" id="telefono-error">{{ errores().telefono }}</span>
+    </div>
+
+    <div>
+      <label for="correo">Correo (opcional)</label>
+      <input
+        id="correo"
+        type="email"
+        autocomplete="off"
+        placeholder="nombre@ejemplo.com"
+        formControlName="correo"
+        [attr.aria-invalid]="!!errores().correo"
+        aria-describedby="correo-error"
+      />
+      <span class="error" id="correo-error">{{ errores().correo }}</span>
+    </div>
+
+    <div class="ancho">
+      <label for="direccion">Dirección (opcional)</label>
+      <textarea
+        id="direccion"
+        rows="3"
+        autocomplete="off"
+        placeholder="Calle, número, colonia, ciudad y código postal"
+        formControlName="direccion"
+        [attr.aria-invalid]="!!errores().direccion"
+        aria-describedby="direccion-error"
+      ></textarea>
+      <span class="error" id="direccion-error">{{ errores().direccion }}</span>
+    </div>
+
+    <p class="error ancho" role="alert">{{ errorGuardar() }}</p>
+
+    <div class="acciones ancho">
+      <button class="boton" type="submit">
+        {{ id() ? 'Guardar cambios' : 'Agregar cliente' }}
+      </button>
+      <a class="boton secundario" [routerLink]="volverA()">Cancelar</a>
+    </div>
+  </form>
+}

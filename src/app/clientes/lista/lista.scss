@@ -1,0 +1,46 @@
+.junto {
+  white-space: nowrap;
+}
+
+.nombre,
+.texto {
+  min-width: 10rem;
+  overflow-wrap: anywhere;
+}
+
+.texto {
+  white-space: pre-line; // La dirección puede tener varios renglones.
+}
+
+.botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin: -0.25rem 0;
+}
+
+.error {
+  color: var(--error);
+
+  &:empty {
+    display: none;
+  }
+}
+
+dialog {
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .debe {
+    margin-top: 0.75rem;
+    color: var(--alerta);
+  }
+
+  .acciones {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+}
