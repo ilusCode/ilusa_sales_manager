@@ -164,6 +164,6 @@
     </div>
   </form>
 
-  <app-stock-warning (confirmed)="store()" (kept)="keepStock()" />
+  <app-stock-warning (confirmed)="store($event)" (kept)="keepStock()" />
   <app-create-category #createCategory (created)="form.controls.category.setValue($event)" />
 }

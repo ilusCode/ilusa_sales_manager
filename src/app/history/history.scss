@@ -29,6 +29,7 @@ td {
   }
 
   &[data-type='remove'],
+  &[data-type='stockLowered'],
   &[data-type='discountRemoved'],
   &[data-type='customerRemoved'],
   &[data-type='paymentRemoved'],

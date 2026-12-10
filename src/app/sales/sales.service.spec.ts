@@ -183,7 +183,7 @@ describe('SalesService', () => {
   it('changes the products of a pending sale, at the prices it was sold', async () => {
     const { inventory, sales, id, otherId, sellPending } = await preparePending();
     const sale = await sellPending();
-    await inventory.update(id, { ...data, price: 50, stock: 3 });
+    await inventory.update(id, { ...data, price: 50, stock: 3 }, 'Merma');
     const previousEntries = TestBed.inject(HistoryService).entries().length;
 
     await sales.updateProducts(sale.id, new Map([[id, 5]]), 99.5);
@@ -251,7 +251,7 @@ describe('SalesService', () => {
   it('can take off a product that no longer exists', async () => {
     const { inventory, sales, id, otherId, sellPending } = await preparePending();
     const sale = await sellPending();
-    await inventory.update(id, { ...data, stock: 0 });
+    await inventory.update(id, { ...data, stock: 0 }, 'Merma');
     await inventory.remove(id);
     await expect(
       sales.updateProducts(

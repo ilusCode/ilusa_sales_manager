@@ -203,7 +203,8 @@ export class ProductForm implements OnInit {
     this.initialStock = current;
   }
 
-  protected async store(): Promise<void> {
+  /** With the reason why the stock is lowered, if it is. */
+  protected async store(reason?: string): Promise<void> {
     const v = this.form.getRawValue();
     const data: ProductInput = {
       name: v.name.trim(),
@@ -217,7 +218,7 @@ export class ProductForm implements OnInit {
     let id = this.id() ?? '';
     this.busy.set(true);
     const saved = await this.submission.run(async () => {
-      if (id) await this.inventory.update(id, this.changes(data));
+      if (id) await this.inventory.update(id, this.changes(data), reason);
       else id = (await this.inventory.add(data)).id;
     });
     this.busy.set(false);

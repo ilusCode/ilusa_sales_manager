@@ -63,29 +63,32 @@ export class InventoryService {
 
   /**
    * The SKU is kept even if the category changes, so the product can still be traced. The stock can
-   * only be lowered: what comes in is recorded as a purchase.
+   * only be lowered, giving a reason: what comes in is recorded as a purchase.
    */
-  async update(id: string, input: ProductChanges): Promise<void> {
+  async update(id: string, input: ProductChanges, reason = ''): Promise<void> {
     await this.store.save(() => {
       const previous = this.get(id);
       if (!previous) throw new Error('The product no longer exists.');
       const { sku } = previous;
       const { stock = previous.stock } = input;
       if (stock > previous.stock) throw new Error('The stock cannot be raised.');
+      const lowered = stock < previous.stock;
+      if (lowered && !reason) throw new Error('A reason is needed to lower the stock.');
       const data = { ...input, stock, sku };
       this.put(
         this.products().map((p) =>
           p.id === id ? { ...p, ...data, id, updatedAt: new Date().toISOString() } : p,
         ),
       );
-      const changes = compareData(previous, data);
-      if (changes.length) {
+      const product = { name: data.name, sku, productId: id };
+      const changes = compareData(previous, { ...data, stock: previous.stock });
+      if (changes.length) this.history.record({ type: 'update', ...product, changes });
+      if (lowered) {
         this.history.record({
-          type: 'update',
-          name: data.name,
-          sku: data.sku,
-          productId: id,
-          changes,
+          type: 'stockLowered',
+          ...product,
+          detail: `Motivo: ${reason}`,
+          changes: [{ field: 'stock', before: previous.stock, after: stock }],
         });
       }
     });

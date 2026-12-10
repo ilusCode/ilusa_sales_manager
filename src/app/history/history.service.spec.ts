@@ -26,8 +26,8 @@ describe('HistoryService', () => {
     const data = { ...mug, stock: 5 };
     const { id } = await inventory.add(data);
     await inventory.update(id, { ...data, price: 200 });
-    await inventory.update(id, { ...data, price: 200, stock: 1 });
-    await inventory.update(id, { ...data, price: 200, stock: 0 });
+    await inventory.update(id, { ...data, price: 180, stock: 1 }, 'Robo');
+    await inventory.update(id, { ...data, price: 180, stock: 0 }, 'Merma');
     await inventory.remove(id);
     await categories.add('Juguetes');
 
@@ -37,14 +37,19 @@ describe('HistoryService', () => {
       'add',
       'update',
       'update',
-      'update',
+      'stockLowered',
+      'stockLowered',
       'remove',
       'category',
     ]);
     expect(entries[1].changes).toEqual([{ field: 'price', before: 150, after: 200 }]);
-    expect(entries[2].changes).toEqual([{ field: 'stock', before: 5, after: 1 }]);
-    expect(entries[4].changes).toContainEqual({ field: 'price', before: 200 });
-    expect(entries[5].name).toBe('Juguetes');
+    expect(entries[2].changes).toEqual([{ field: 'price', before: 200, after: 180 }]);
+    expect(entries[3]).toMatchObject({
+      detail: 'Motivo: Robo',
+      changes: [{ field: 'stock', before: 5, after: 1 }],
+    });
+    expect(entries[5].changes).toContainEqual({ field: 'price', before: 180 });
+    expect(entries[6].name).toBe('Juguetes');
   });
 
   it('does not record failed attempts or saves without changes', async () => {

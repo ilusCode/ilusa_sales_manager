@@ -2,6 +2,17 @@ p {
   margin: 0 0 1rem;
 }
 
+legend {
+  padding: 0;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .title {
   display: block;
   margin: 1rem 0 0.25rem;
