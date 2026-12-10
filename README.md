@@ -2,15 +2,24 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
 
-## Development server
+## Cómo iniciarla
 
-To start a local development server, run:
+1. Enciende MongoDB.
+2. Crea el archivo `mongodb.env` con la conexión (no se sube a Git): `MONGODB_URI=mongodb://...`
+3. Ejecuta `npm install` la primera vez y luego `npm start`.
+4. Abre `http://localhost:4200/`.
 
-```bash
-ng serve
-```
+`npm start` inicia también el servicio de la carpeta `server`, que guarda los datos en MongoDB.
+Con `ng serve` no se inicia ese servicio y la aplicación no encuentra la base de datos.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Respaldos
+
+Mientras la aplicación está iniciada, se respaldan todos los datos cada 10 minutos si hubo cambios.
+Se guardan en `backups/auto` y se restauran desde el módulo «Respaldos». Para usar otra carpeta,
+por ejemplo en iCloud o en un disco externo, agrega `BACKUP_FOLDER="/ruta/de/la/carpeta"` a
+`mongodb.env`.
+
+Las pruebas del servicio se ejecutan con `npm run test:server`.
 
 ## Code scaffolding
 
