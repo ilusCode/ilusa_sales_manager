@@ -1,0 +1,75 @@
+import { ProductData } from '../inventory/product';
+
+export const ENTRY_TYPES = {
+  add: 'Producto agregado',
+  update: 'Producto modificado',
+  stock: 'Existencias agregadas',
+  remove: 'Producto eliminado',
+  image: 'Imágenes modificadas',
+  imageRemoved: 'Imágenes quitadas',
+  sale: 'Venta',
+  saleUpdated: 'Venta modificada',
+  cancellation: 'Venta cancelada',
+  payment: 'Pago recibido',
+  paymentRemoved: 'Pago quitado',
+  expenseAdded: 'Gasto registrado',
+  expenseUpdated: 'Gasto modificado',
+  expenseRemoved: 'Gasto eliminado',
+  cashCut: 'Corte de caja',
+  discountAdded: 'Descuento agregado',
+  discountUpdated: 'Descuento modificado',
+  discountEnabled: 'Descuento activado',
+  discountDisabled: 'Descuento desactivado',
+  discountRemoved: 'Descuento eliminado',
+  customerAdded: 'Cliente agregado',
+  customerUpdated: 'Cliente modificado',
+  customerRemoved: 'Cliente eliminado',
+  category: 'Categoría creada',
+} as const;
+
+export type EntryType = keyof typeof ENTRY_TYPES;
+
+export const PRODUCT_FIELDS: Record<keyof ProductData, string> = {
+  name: 'Nombre',
+  sku: 'SKU',
+  category: 'Categoría',
+  description: 'Descripción',
+  cost: 'Costo',
+  price: 'Precio de venta',
+  stock: 'Existencia',
+  minStock: 'Existencia mínima',
+};
+
+/** Only `after` when adding, only `before` when removing, and both when updating. */
+export interface Change {
+  /** For `images`, how many there are. */
+  field: keyof ProductData | 'images';
+  before?: string | number;
+  after?: string | number;
+}
+
+export interface HistoryEntry {
+  id: string;
+  date: string;
+  type: EntryType;
+  /** Name of the product, category, discount, customer or expense at that moment. */
+  name: string;
+  sku?: string;
+  productId?: string;
+  /** Explanation of the change, if it cannot be detailed by field. */
+  detail?: string;
+  /** The sale that moved the stock or received the payment. */
+  sale?: { id: string; folio: string };
+  changes: Change[];
+}
+
+/** Fields that differ between both; if one is missing, all the fields of the other are included. */
+export function compareData(before?: ProductData, after?: ProductData): Change[] {
+  return (Object.keys(PRODUCT_FIELDS) as (keyof ProductData)[])
+    .filter((field) => before?.[field] !== after?.[field])
+    .map((field) => ({
+      field,
+      ...(before && { before: before[field] }),
+      ...(after && { after: after[field] }),
+    }));
+}
