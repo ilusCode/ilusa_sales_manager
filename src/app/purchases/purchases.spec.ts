@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CashService } from '../cash/cash.service';
-import { open, TestApi } from '../data/test-api';
+import { open, setStock, TestApi } from '../data/test-api';
 import { HistoryService } from '../history/history.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { SalesService } from '../sales/sales.service';
@@ -103,7 +103,7 @@ describe('PurchasesService', () => {
     });
     expect(purchases.missing(purchase)).toEqual(['Taza']);
     await expect(purchases.cancel(purchase.id)).rejects.toThrow();
-    await inventory.update(id, { ...data, stock: 5, cost: 18 });
+    await setStock(id, 5);
     await purchases.cancel(purchase.id);
     expect(inventory.get(id)).toMatchObject({ stock: 0, cost: 18 });
   });

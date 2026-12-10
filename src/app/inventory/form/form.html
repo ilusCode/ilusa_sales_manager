@@ -79,6 +79,7 @@
             min="0"
             [id]="field.key"
             [step]="field.step"
+            [attr.max]="field.key === 'stock' ? maxStock() : null"
             [formControlName]="field.key"
             [attr.aria-invalid]="!!error(field.key)"
             [attr.aria-describedby]="field.key + '-error'"
@@ -116,6 +117,11 @@
           />
         }
         <span class="error" [id]="field.key + '-error'">{{ error(field.key) }}</span>
+        @if (field.key === 'stock' && id()) {
+          <span class="note">
+            Solo puedes disminuirla. Para aumentarla, usa «Entradas de mercancía».
+          </span>
+        }
       </div>
 
       @if (field.key === 'category') {
@@ -158,5 +164,6 @@
     </div>
   </form>
 
+  <app-stock-warning (confirmed)="store()" (kept)="keepStock()" />
   <app-create-category #createCategory (created)="form.controls.category.setValue($event)" />
 }

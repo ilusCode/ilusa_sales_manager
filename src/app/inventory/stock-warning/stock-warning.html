@@ -1,0 +1,50 @@
+<dialog #dialog aria-labelledby="stock-warning-title" aria-describedby="stock-warning-text">
+  <h2 id="stock-warning-title">
+    {{ raised() ? 'No puedes aumentar la existencia' : '¿Disminuir la existencia?' }}
+  </h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    autofocus
+    (click)="close()"
+  >
+    <app-icon name="close" />
+  </button>
+  <div id="stock-warning-text">
+    @if (raised()) {
+      <p>
+        <strong>{{ name() }}</strong> tiene {{ stock() | number }} en existencia y aquí solo puedes
+        disminuirla.
+      </p>
+      <p>
+        Para aumentarla, registra la mercancía en «Entradas de mercancía». Si cambiaste algo más,
+        guárdalo antes de salir.
+      </p>
+    } @else {
+      <p>
+        La existencia de <strong>{{ name() }}</strong> bajará de
+        <strong>{{ stock() | number }}</strong> a <strong>{{ wanted() | number }}</strong>.
+      </p>
+      <p>
+        {{
+          stock() - wanted() === 1
+            ? 'Saldrá 1 pieza'
+            : 'Saldrán ' + (stock() - wanted() | number) + ' piezas'
+        }}
+        del inventario sin registrarse como venta. Para recuperarlas tendrás que registrar una
+        entrada de mercancía.
+      </p>
+    }
+  </div>
+  <div class="actions">
+    @if (raised()) {
+      <button class="button" type="button" (click)="keep()">Dejar en {{ stock() | number }}</button>
+      <a class="button secondary" routerLink="/inventory/purchases/new">Registrar entrada</a>
+    } @else {
+      <button class="button danger" type="button" (click)="confirm()">Disminuir y guardar</button>
+      <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+    }
+  </div>
+</dialog>

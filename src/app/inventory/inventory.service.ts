@@ -5,7 +5,7 @@ import { Change, compareData } from '../history/history-entry';
 import { ImagesService } from '../images/images.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { averageCost, PurchaseLine } from '../purchases/purchase';
-import { ProductInput, MAX_STOCK, Product, canDelete } from './product';
+import { ProductChanges, ProductInput, MAX_STOCK, Product, canDelete } from './product';
 import { nextSku } from './sku';
 
 interface SaleReference {
@@ -61,12 +61,18 @@ export class InventoryService {
     return product;
   }
 
-  /** The SKU is kept even if the category changes, so the product can still be traced. */
-  async update(id: string, input: ProductInput): Promise<void> {
+  /**
+   * The SKU is kept even if the category changes, so the product can still be traced. The stock can
+   * only be lowered: what comes in is recorded as a purchase.
+   */
+  async update(id: string, input: ProductChanges): Promise<void> {
     await this.store.save(() => {
       const previous = this.get(id);
       if (!previous) throw new Error('The product no longer exists.');
-      const data = { ...input, sku: previous.sku };
+      const { sku } = previous;
+      const { stock = previous.stock } = input;
+      if (stock > previous.stock) throw new Error('The stock cannot be raised.');
+      const data = { ...input, stock, sku };
       this.put(
         this.products().map((p) =>
           p.id === id ? { ...p, ...data, id, updatedAt: new Date().toISOString() } : p,

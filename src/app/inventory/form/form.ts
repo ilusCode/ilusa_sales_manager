@@ -1,4 +1,13 @@
-import { Component, computed, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -17,13 +26,14 @@ import { createPicture, Picture, ImagesService, MAX_IMAGES } from '../../images/
 import { prepareImage } from '../../images/prepare-image';
 import { NotificationsService } from '../../notifications/notifications.service';
 import { InventoryService } from '../inventory.service';
-import { ProductInput } from '../product';
+import { ProductChanges, ProductInput } from '../product';
+import { StockWarning } from '../stock-warning/stock-warning';
 
 const notBlank = Validators.pattern(/\S/);
 
 @Component({
   selector: 'app-product-form',
-  imports: [CreateCategory, Icon, ProductImage, ReactiveFormsModule, RouterLink],
+  imports: [CreateCategory, Icon, ProductImage, ReactiveFormsModule, RouterLink, StockWarning],
   templateUrl: './form.html',
   styleUrl: './form.scss',
 })
@@ -32,6 +42,7 @@ export class ProductForm implements OnInit {
   private readonly router = inject(Router);
   private readonly imagesService = inject(ImagesService);
   private readonly notifications = inject(NotificationsService);
+  private readonly stockWarning = viewChild(StockWarning);
 
   /** Comes from the route; without an id a new product is added. */
   readonly id = input<string>();
@@ -43,6 +54,13 @@ export class ProductForm implements OnInit {
     const id = this.id();
     return id && !this.notFound() ? ['/inventory', id] : ['/inventory'];
   });
+  /** How many there are of the product being modified, as the most its stock can be. */
+  protected readonly maxStock = computed(() => {
+    const id = this.id();
+    return id ? this.inventory.get(id)?.stock : undefined;
+  });
+  /** The stock that was shown on opening. */
+  private initialStock: number | undefined;
   protected readonly categories = inject(CategoriesService).names;
   private readonly submission = new Submission();
   protected readonly saveError = this.submission.error;
@@ -93,7 +111,9 @@ export class ProductForm implements OnInit {
   ngOnInit(): void {
     const id = this.id();
     const product = id && this.inventory.get(id);
-    if (product) this.form.patchValue(product);
+    if (!product) return;
+    this.form.patchValue(product);
+    this.initialStock = product.stock;
   }
 
   protected async addImages(field: HTMLInputElement): Promise<void> {
@@ -157,6 +177,7 @@ export class ProductForm implements OnInit {
     return errors['integer'] ? 'Escribe un número entero.' : 'Revisa este campo.';
   }
 
+  /** Changing the stock of a product that already exists has to be confirmed. */
   protected async save(): Promise<void> {
     if (this.busy()) return;
     this.saveError.set('');
@@ -166,6 +187,23 @@ export class ProductForm implements OnInit {
       document.getElementById(first?.key ?? 'description')?.focus();
       return;
     }
+    const current = this.maxStock();
+    const stock = Number(this.form.controls.stock.value);
+    if (current !== undefined && stock !== this.initialStock && stock !== current) {
+      this.stockWarning()?.open(this.form.controls.name.value.trim(), current, stock);
+      return;
+    }
+    await this.store();
+  }
+
+  protected keepStock(): void {
+    const current = this.maxStock();
+    if (current === undefined) return;
+    this.form.controls.stock.setValue(current);
+    this.initialStock = current;
+  }
+
+  protected async store(): Promise<void> {
     const v = this.form.getRawValue();
     const data: ProductInput = {
       name: v.name.trim(),
@@ -179,13 +217,18 @@ export class ProductForm implements OnInit {
     let id = this.id() ?? '';
     this.busy.set(true);
     const saved = await this.submission.run(async () => {
-      if (id) await this.inventory.update(id, data);
+      if (id) await this.inventory.update(id, this.changes(data));
       else id = (await this.inventory.add(data)).id;
     });
     this.busy.set(false);
     if (!saved) return;
     await this.saveImages(id);
     this.router.navigate(['/inventory', id]);
+  }
+
+  /** If the stock was not touched, whatever was sold in the meantime is not put back. */
+  private changes(data: ProductInput): ProductChanges {
+    return data.stock === this.initialStock ? { ...data, stock: undefined } : data;
   }
 
   private async saveImages(id: string): Promise<void> {

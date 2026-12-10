@@ -12,6 +12,9 @@ export interface ProductData {
 /** What is entered; the SKU is generated. */
 export type ProductInput = Omit<ProductData, 'sku'>;
 
+/** What can be changed; without a stock, it stays as it is. */
+export type ProductChanges = Omit<ProductInput, 'stock'> & { stock?: number };
+
 export interface Product extends ProductData {
   id: string;
   createdAt: string;

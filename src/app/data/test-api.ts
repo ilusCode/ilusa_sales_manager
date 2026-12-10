@@ -51,3 +51,15 @@ export async function open(api: TestApi): Promise<void> {
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   await TestBed.inject(Store).load();
 }
+
+/** Changes how many there are of a product, as if it had been bought or sold. */
+export async function setStock(id: string, stock: number): Promise<void> {
+  const store = TestBed.inject(Store);
+  const products = store.list('products');
+  await store.save(() =>
+    store.put(
+      'products',
+      products().map((p) => (p.id === id ? { ...p, stock } : p)),
+    ),
+  );
+}

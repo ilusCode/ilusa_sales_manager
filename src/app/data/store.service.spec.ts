@@ -26,11 +26,11 @@ describe('Store', () => {
     const { id } = await inventory.add(mug);
     await inventory.add(mug);
     const save = vi.spyOn(api, 'save');
-    await inventory.update(id, { ...mug, stock: 6 });
+    await inventory.update(id, { ...mug, stock: 4 });
     expect(save).toHaveBeenCalledTimes(1);
     const [, changes] = save.mock.calls[0];
     expect(Object.keys(changes)).toEqual(['products', 'history']);
-    expect(changes.products).toMatchObject({ save: [{ id, stock: 6 }], remove: [] });
+    expect(changes.products).toMatchObject({ save: [{ id, stock: 4 }], remove: [] });
     expect(changes.history?.save.length).toBe(1);
   });
 
@@ -38,15 +38,15 @@ describe('Store', () => {
     const inventory = TestBed.inject(InventoryService);
     const { id } = await inventory.add(mug);
     api.offline = true;
-    await expect(inventory.update(id, { ...mug, stock: 6 })).rejects.toThrow();
+    await expect(inventory.update(id, { ...mug, stock: 4 })).rejects.toThrow();
     expect(inventory.get(id)?.stock).toBe(5);
 
     const submission = new Submission();
-    expect(await submission.run(() => inventory.update(id, { ...mug, stock: 6 }))).toBe(false);
+    expect(await submission.run(() => inventory.update(id, { ...mug, stock: 4 }))).toBe(false);
     expect(submission.error()).toContain('base de datos');
     api.offline = false;
-    expect(await submission.run(() => inventory.update(id, { ...mug, stock: 6 }))).toBe(true);
-    expect([inventory.get(id)?.stock, submission.error()]).toEqual([6, '']);
+    expect(await submission.run(() => inventory.update(id, { ...mug, stock: 4 }))).toBe(true);
+    expect([inventory.get(id)?.stock, submission.error()]).toEqual([4, '']);
   });
 
   it('if another tab saved first, reruns the change with the new data', async () => {

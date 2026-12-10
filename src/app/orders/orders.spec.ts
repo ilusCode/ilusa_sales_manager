@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CashService } from '../cash/cash.service';
 import { dayTotals, orderMovements } from '../cash/cash-cut';
 import { CustomersService } from '../customers/customers.service';
-import { open, TestApi } from '../data/test-api';
+import { open, setStock, TestApi } from '../data/test-api';
 import { DiscountsService } from '../discounts/discounts.service';
 import { HistoryService } from '../history/history.service';
 import { InventoryService } from '../inventory/inventory.service';
@@ -256,8 +256,9 @@ describe('OrdersService', () => {
     expect(isOpen(orders.get(id)!)).toBe(true);
     expect(sales.sales()).toEqual([]);
 
-    await inventory.update(cup.id, { ...cup, price: 100, stock: 5, cost: 12 });
-    await inventory.update(plate.id, { ...plate, stock: 2 });
+    await inventory.update(cup.id, { ...cup, price: 100, cost: 12 });
+    await setStock(cup.id, 5);
+    await setStock(plate.id, 2);
     const delivered = await orders.deliver(id, 'card');
     expect(delivered).toMatchObject({
       folio: 'V-0001',
@@ -297,7 +298,7 @@ describe('OrdersService', () => {
     expect(cash.get('2026-12-10')?.totals.payments.cash).toBe(15);
     expect(cash.get('2026-12-11')?.totals.payments).toEqual({ cash: 0, card: 0, transfer: 25 });
 
-    await TestBed.inject(InventoryService).update(cup.id, { ...cup, stock: 2 });
+    await setStock(cup.id, 2);
     await orders.recordDeposit(other.id, { amount: 10, paymentMethod: 'card' });
     const pending = await orders.deliver(other.id, 'pending');
     expect([pending.paymentMethod, balance(pending)]).toEqual(['pending', 30]);

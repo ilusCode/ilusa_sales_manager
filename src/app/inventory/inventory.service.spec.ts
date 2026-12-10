@@ -51,6 +51,16 @@ describe('InventoryService', () => {
     expect(service.get(id)).toBeDefined();
   });
 
+  it('only lets the stock be lowered', async () => {
+    const service = TestBed.inject(InventoryService);
+    const { id } = await service.add({ ...data, stock: 8 });
+    await expect(service.update(id, { ...data, stock: 9 })).rejects.toThrow();
+    expect(service.get(id)?.stock).toBe(8);
+    await service.update(id, { ...data, stock: 5 });
+    await service.update(id, { ...data, stock: undefined, price: 300 });
+    expect(service.get(id)).toMatchObject({ stock: 5, price: 300 });
+  });
+
   it('generates consecutive SKUs per category without reusing removed ones', async () => {
     const service = TestBed.inject(InventoryService);
     const empty = { ...data, stock: 0 };

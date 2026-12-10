@@ -23,10 +23,10 @@ describe('HistoryService', () => {
     const categories = TestBed.inject(CategoriesService);
     expect(TestBed.inject(HistoryService).entries()).toEqual([]);
 
-    const data = { ...mug, stock: 1 };
+    const data = { ...mug, stock: 5 };
     const { id } = await inventory.add(data);
     await inventory.update(id, { ...data, price: 200 });
-    await inventory.update(id, { ...data, price: 200, stock: 5 });
+    await inventory.update(id, { ...data, price: 200, stock: 1 });
     await inventory.update(id, { ...data, price: 200, stock: 0 });
     await inventory.remove(id);
     await categories.add('Juguetes');
@@ -42,7 +42,7 @@ describe('HistoryService', () => {
       'category',
     ]);
     expect(entries[1].changes).toEqual([{ field: 'price', before: 150, after: 200 }]);
-    expect(entries[2].changes).toEqual([{ field: 'stock', before: 1, after: 5 }]);
+    expect(entries[2].changes).toEqual([{ field: 'stock', before: 5, after: 1 }]);
     expect(entries[4].changes).toContainEqual({ field: 'price', before: 200 });
     expect(entries[5].name).toBe('Juguetes');
   });
