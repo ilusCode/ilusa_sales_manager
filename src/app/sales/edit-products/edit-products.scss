@@ -1,0 +1,122 @@
+.product {
+  --side: 3rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 12rem;
+}
+
+.quantity {
+  margin: -0.25rem 0;
+}
+
+.items {
+  // Lines up with the quantities, in between their buttons.
+  width: 11rem;
+  padding-left: 4.75rem;
+}
+
+.remove {
+  margin: -0.4rem 0;
+}
+
+tfoot th {
+  border-top: 1px solid var(--border);
+  color: inherit;
+  font-size: inherit;
+}
+
+tfoot strong {
+  font-size: 1.25rem;
+}
+
+.discount td,
+.discount th {
+  color: var(--success);
+}
+
+tfoot .lost th {
+  color: var(--warning);
+  font-weight: 400;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.error {
+  margin: 0.5rem 0 0;
+  color: var(--error);
+  font-size: 0.875rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.message {
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+
+// On a phone there is no room for the columns, so each product takes two rows.
+@media (max-width: 36rem) {
+  table,
+  tbody,
+  tfoot {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+
+  tfoot tr {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+  }
+
+  tr + tr,
+  tbody + tfoot {
+    border-top: 1px solid var(--border);
+  }
+
+  td,
+  tfoot th {
+    padding: 0;
+    border: 0;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  tbody td:last-child {
+    grid-area: 1 / 2;
+  }
+
+  // The unit price and the number of items.
+  tbody td:nth-child(3),
+  .items {
+    display: none;
+  }
+}
