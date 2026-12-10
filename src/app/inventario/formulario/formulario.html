@@ -9,6 +9,71 @@
   </div>
 
   <form class="panel" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="ancho" role="group" aria-labelledby="imagenes-titulo">
+      <div class="titulo" id="imagenes-titulo">Imágenes (opcional)</div>
+      <div class="imagenes">
+        @for (imagen of imagenes(); track imagen.url) {
+          <div class="imagen">
+            <app-imagen-producto
+              [url]="imagen.url"
+              icono="etiqueta"
+              [alt]="'Imagen ' + ($index + 1) + ' de ' + $count"
+            />
+            <div class="opciones">
+              @if ($first) {
+                <span class="nota">Principal</span>
+              } @else {
+                <button
+                  class="boton-icono"
+                  type="button"
+                  title="Hacer principal"
+                  [attr.aria-label]="'Hacer principal la imagen ' + ($index + 1)"
+                  [disabled]="ocupado()"
+                  (click)="hacerPrincipal($index)"
+                >
+                  <app-icono nombre="principal" />
+                </button>
+              }
+              <button
+                class="boton-icono peligro"
+                type="button"
+                title="Quitar imagen"
+                [attr.aria-label]="'Quitar la imagen ' + ($index + 1)"
+                [disabled]="ocupado()"
+                (click)="quitarImagen($index)"
+              >
+                <app-icono nombre="eliminar" />
+              </button>
+            </div>
+          </div>
+        }
+        @if (imagenes().length < maximoImagenes) {
+          <button
+            class="agregar-imagen"
+            type="button"
+            [disabled]="ocupado()"
+            (click)="archivos.click()"
+          >
+            <app-icono nombre="agregar" />
+            Agregar imagen
+          </button>
+        }
+      </div>
+      <input
+        #archivos
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+        multiple
+        hidden
+        (change)="agregarImagenes(archivos)"
+      />
+      <span class="nota">
+        {{ imagenes().length }} de {{ maximoImagenes }}. La principal es la que se ve en el
+        inventario.
+      </span>
+      <p class="error" role="alert">{{ errorImagen() }}</p>
+    </div>
+
     @for (campo of campos; track campo.clave) {
       <div class="campo" [class.ancho]="campo.clave === 'nombre'">
         <label [for]="campo.clave">{{ campo.nombre }}</label>
@@ -22,12 +87,33 @@
             [attr.aria-invalid]="!!error(campo.clave)"
             [attr.aria-describedby]="campo.clave + '-error'"
           />
+        } @else if (campo.clave === 'categoria') {
+          <div class="con-boton">
+            <select
+              [id]="campo.clave"
+              [formControlName]="campo.clave"
+              [attr.aria-invalid]="!!error(campo.clave)"
+              [attr.aria-describedby]="campo.clave + '-error'"
+            >
+              <option value="">Elige una categoría</option>
+              @for (c of categorias(); track c) {
+                <option [value]="c">{{ c }}</option>
+              }</select
+            ><button
+              class="boton-icono borde"
+              type="button"
+              title="Crear categoría"
+              aria-label="Crear categoría"
+              (click)="crearCategoria.abrir()"
+            >
+              <app-icono nombre="crearCategoria" />
+            </button>
+          </div>
         } @else {
           <input
             type="text"
             autocomplete="off"
             [id]="campo.clave"
-            [attr.list]="campo.clave === 'categoria' ? 'categorias' : null"
             [formControlName]="campo.clave"
             [attr.aria-invalid]="!!error(campo.clave)"
             [attr.aria-describedby]="campo.clave + '-error'"
@@ -35,13 +121,24 @@
         }
         <span class="error" [id]="campo.clave + '-error'">{{ error(campo.clave) }}</span>
       </div>
-    }
 
-    <datalist id="categorias">
-      @for (c of categorias(); track c) {
-        <option [value]="c"></option>
+      @if (campo.clave === 'categoria') {
+        <div class="campo">
+          <label for="sku">SKU</label>
+          <input
+            id="sku"
+            type="text"
+            readonly
+            placeholder="Elige una categoría"
+            [value]="sku()"
+            aria-describedby="sku-ayuda"
+          />
+          <span class="nota" id="sku-ayuda">
+            {{ id() ? 'El SKU no cambia.' : 'Se genera automáticamente.' }}
+          </span>
+        </div>
       }
-    </datalist>
+    }
 
     <div class="campo ancho">
       <label for="descripcion">Descripción (opcional)</label>
@@ -58,10 +155,12 @@
     <p class="error ancho" role="alert">{{ errorGuardar() }}</p>
 
     <div class="acciones ancho">
-      <button class="boton" type="submit">
+      <button class="boton" type="submit" [disabled]="ocupado()">
         {{ id() ? 'Guardar cambios' : 'Agregar producto' }}
       </button>
       <a class="boton secundario" [routerLink]="volverA()">Cancelar</a>
     </div>
   </form>
+
+  <app-crear-categoria #crearCategoria (creada)="form.controls.categoria.setValue($event)" />
 }

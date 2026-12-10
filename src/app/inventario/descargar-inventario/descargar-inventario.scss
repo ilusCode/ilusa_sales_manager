@@ -1,0 +1,40 @@
+p {
+  margin: 0;
+}
+
+.formatos {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.formato {
+  display: grid;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  strong {
+    color: var(--acento);
+  }
+
+  span {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+  }
+
+  &:hover {
+    border-color: var(--acento);
+    background: color-mix(in srgb, var(--acento) 6%, transparent);
+  }
+}
+
+.error {
+  color: var(--error);
+  font-size: 0.875rem;
+}

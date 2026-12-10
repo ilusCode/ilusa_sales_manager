@@ -1,7 +1,37 @@
 <div class="encabezado">
   <h1>Inventario</h1>
-  <a class="boton" routerLink="/inventario/nuevo">Agregar producto</a>
+  <div class="acciones">
+    <button
+      class="boton-icono borde"
+      type="button"
+      title="Descargar inventario"
+      aria-label="Descargar inventario"
+      [disabled]="filtrados().length === 0"
+      (click)="descargarInventario.abrir()"
+    >
+      <app-icono nombre="descargar" />
+    </button>
+    <button
+      class="boton-icono borde"
+      type="button"
+      title="Crear categoría"
+      aria-label="Crear categoría"
+      (click)="crearCategoria.abrir()"
+    >
+      <app-icono nombre="crearCategoria" />
+    </button>
+    <a class="boton" routerLink="/inventario/nuevo">Agregar producto</a>
+  </div>
 </div>
+
+<app-descargar-inventario
+  #descargarInventario
+  [productos]="filtrados()"
+  [filtrados]="filtrados().length < productos().length"
+/>
+<app-crear-categoria #crearCategoria />
+<app-agregar-existencias #agregarExistencias />
+<app-eliminar-producto #eliminarProducto />
 
 @if (productos().length === 0) {
   <div class="panel vacio">
@@ -44,22 +74,41 @@
       <table>
         <thead>
           <tr>
-            <th scope="col">Producto</th>
-            <th scope="col">SKU</th>
-            <th scope="col">Categoría</th>
-            <th scope="col" class="numero">Precio</th>
-            <th scope="col" class="numero">Existencia</th>
+            @for (c of columnas; track c.clave) {
+              <th scope="col" [class.numero]="c.numerica" [attr.aria-sort]="direccion(c.clave)">
+                <button class="ordenar" type="button" (click)="ordenarPor(c.clave)">
+                  {{ c.nombre }}
+                  <span class="flecha" aria-hidden="true">{{
+                    direccion(c.clave) === 'ascending'
+                      ? '▲'
+                      : direccion(c.clave) === 'descending'
+                        ? '▼'
+                        : '↕'
+                  }}</span>
+                </button>
+              </th>
+            }
             <th scope="col"><span class="oculto">Acciones</span></th>
           </tr>
         </thead>
         <tbody>
-          @for (p of filtrados(); track p.id) {
+          @for (p of paginador.visibles(); track p.id) {
             <tr>
               <td>
-                <a [routerLink]="['/inventario', p.id]">{{ p.nombre }}</a>
+                <a class="producto" [routerLink]="['/inventario', p.id]">
+                  <app-imagen-producto
+                    [url]="imagenes.url(p.id)"
+                    [icono]="iconoCategoria(p.categoria)"
+                  />
+                  {{ p.nombre }}
+                </a>
               </td>
               <td>{{ p.sku }}</td>
-              <td>{{ p.categoria }}</td>
+              <td>
+                <span class="categoria">
+                  <app-icono [nombre]="iconoCategoria(p.categoria)" />{{ p.categoria }}
+                </span>
+              </td>
               <td class="numero">{{ p.precio | currency }}</td>
               <td class="numero">
                 @if (existenciaBaja(p)) {
@@ -68,16 +117,42 @@
                 {{ p.existencia | number }}
               </td>
               <td class="numero">
-                <a
-                  [routerLink]="['/inventario', p.id, 'editar']"
-                  [attr.aria-label]="'Modificar ' + p.nombre"
-                  >Modificar</a
-                >
+                <div class="botones">
+                  <button
+                    class="boton-icono exito"
+                    type="button"
+                    title="Agregar existencias"
+                    [attr.aria-label]="'Agregar existencias a ' + p.nombre"
+                    (click)="agregarExistencias.abrir(p)"
+                  >
+                    <app-icono nombre="agregar" />
+                  </button>
+
+                  <a
+                    class="boton-icono"
+                    title="Modificar"
+                    [routerLink]="['/inventario', p.id, 'editar']"
+                    [attr.aria-label]="'Modificar ' + p.nombre"
+                  >
+                    <app-icono nombre="modificar" />
+                  </a>
+                  <button
+                    class="boton-icono peligro"
+                    type="button"
+                    title="Eliminar"
+                    [attr.aria-label]="'Eliminar ' + p.nombre"
+                    (click)="eliminarProducto.abrir(p)"
+                  >
+                    <app-icono nombre="eliminar" />
+                  </button>
+                </div>
               </td>
             </tr>
           }
         </tbody>
       </table>
     </div>
+
+    <app-paginado [paginador]="paginador" />
   }
 }

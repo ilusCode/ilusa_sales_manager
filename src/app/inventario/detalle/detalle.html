@@ -3,10 +3,43 @@
 @if (producto(); as p) {
   <div class="encabezado">
     <h1>{{ p.nombre }}</h1>
-    <a class="boton" [routerLink]="['/inventario', p.id, 'editar']">Modificar</a>
+    <div class="acciones">
+      <button
+        class="boton-icono borde exito"
+        type="button"
+        title="Agregar existencias"
+        aria-label="Agregar existencias"
+        (click)="agregarExistencias.abrir(p)"
+      >
+        <app-icono nombre="agregar" />
+      </button>
+
+      <a
+        class="boton-icono borde"
+        title="Modificar"
+        aria-label="Modificar"
+        [routerLink]="['/inventario', p.id, 'editar']"
+      >
+        <app-icono nombre="modificar" />
+      </a>
+      <button
+        class="boton-icono borde peligro"
+        type="button"
+        title="Eliminar"
+        aria-label="Eliminar"
+        (click)="eliminarProducto.abrir(p)"
+      >
+        <app-icono nombre="eliminar" />
+      </button>
+    </div>
   </div>
 
   <div class="panel">
+    <app-galeria
+      [imagenes]="imagenes.de(p.id)"
+      [icono]="categorias.icono(p.categoria)"
+      [nombre]="p.nombre"
+    />
     <dl>
       <div>
         <dt>SKU</dt>
@@ -14,7 +47,9 @@
       </div>
       <div>
         <dt>Categoría</dt>
-        <dd>{{ p.categoria }}</dd>
+        <dd class="categoria">
+          <app-icono [nombre]="categorias.icono(p.categoria)" />{{ p.categoria }}
+        </dd>
       </div>
       <div>
         <dt>Existencia</dt>
@@ -51,7 +86,10 @@
       </div>
     </dl>
   </div>
-} @else {
+} @else if (!eliminado()) {
   <h1>Producto no encontrado</h1>
   <p>No hay ningún producto con esta dirección en este navegador.</p>
 }
+
+<app-agregar-existencias #agregarExistencias />
+<app-eliminar-producto #eliminarProducto (eliminado)="alEliminar()" />

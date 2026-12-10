@@ -9,6 +9,54 @@ form {
   grid-column: 1 / -1;
 }
 
+.imagenes {
+  --lado: 8rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.opciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+}
+
+.agregar-imagen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: var(--lado);
+  height: var(--lado);
+  padding: 0.5rem;
+  border: 1px dashed var(--acento);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--acento);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--acento) 6%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.titulo {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
 label {
   display: block;
   margin-bottom: 0.25rem;
@@ -29,8 +77,26 @@ label {
   }
 }
 
+.con-boton {
+  display: flex;
+  gap: 0.5rem;
+
+  select {
+    min-width: 0;
+  }
+}
+
 .acciones {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+[readonly] {
+  background: var(--fondo);
+}
+
+.nota {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
 }

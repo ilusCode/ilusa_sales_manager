@@ -1,64 +1,43 @@
-.filtros {
+.acciones {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  margin-bottom: 1rem;
-
-  [type='search'] {
-    flex: 1 1 16rem;
-    width: auto;
-  }
-
-  select {
-    flex: 0 1 14rem;
-  }
-
-  label {
-    white-space: nowrap;
-  }
-
-  [type='checkbox'] {
-    width: auto;
-  }
+  gap: 0.75rem;
 }
 
-.tabla {
-  position: relative; // Contiene el texto oculto para que no desborde la página.
-  overflow-x: auto;
+.botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin: -0.25rem 0;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th,
-td {
-  padding: 0.75rem 1rem;
-  text-align: left;
-}
-
-td {
-  border-top: 1px solid var(--borde);
-}
-
-th {
-  color: var(--texto-suave);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.numero {
-  text-align: right;
+.ordenar {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+
+  &:hover,
+  [aria-sort] & {
+    color: var(--acento);
+  }
 }
 
-.oculto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.flecha {
+  display: inline-block;
+  width: 1em;
+  font-size: 0.75em;
+  text-align: center;
+}
+
+.producto {
+  --lado: 3rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: -0.25rem 0;
 }

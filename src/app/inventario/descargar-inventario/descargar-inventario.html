@@ -1,0 +1,23 @@
+<dialog #dialogo aria-labelledby="descargar-inventario-titulo">
+  <h2 id="descargar-inventario-titulo">Descargar inventario</h2>
+  <p>
+    @if (productos().length === 1) {
+      Se descargará <strong>1 producto</strong>
+    } @else {
+      Se descargarán <strong>{{ productos().length | number }} productos</strong>
+    }
+    @if (filtrados()) {
+      (solo los que coinciden con los filtros)
+    }
+  </p>
+  <div class="formatos">
+    @for (f of formatos; track f.clave) {
+      <button class="formato" type="button" (click)="descargar(f)">
+        <strong>{{ f.nombre }}</strong>
+        <span>{{ f.uso }}</span>
+      </button>
+    }
+  </div>
+  <p class="error" role="alert">{{ error() }}</p>
+  <button class="boton secundario" type="button" (click)="cerrar()">Cancelar</button>
+</dialog>

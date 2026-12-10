@@ -1,9 +1,17 @@
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem 2rem;
+  padding: 1.5rem;
+}
+
 dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: 1.25rem 2rem;
+  flex: 1 1 20rem;
   margin: 0;
-  padding: 1.5rem;
 }
 
 .ancho {
@@ -22,4 +30,10 @@ dd {
 
 .descripcion {
   white-space: pre-line;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
