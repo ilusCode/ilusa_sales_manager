@@ -1,27 +1,36 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'inventario' },
+  { path: '', pathMatch: 'full', redirectTo: 'inventory' },
   {
-    path: 'inventario',
-    loadChildren: () => import('./inventario/inventario.routes').then((m) => m.INVENTARIO_ROUTES),
+    path: 'inventory',
+    loadChildren: () => import('./inventory/inventory.routes').then((m) => m.INVENTORY_ROUTES),
   },
   {
-    path: 'ventas',
-    loadChildren: () => import('./ventas/ventas.routes').then((m) => m.VENTAS_ROUTES),
+    path: 'sales',
+    loadChildren: () => import('./sales/sales.routes').then((m) => m.SALES_ROUTES),
   },
   {
-    path: 'descuentos',
-    loadChildren: () => import('./descuentos/descuentos.routes').then((m) => m.DESCUENTOS_ROUTES),
+    path: 'discounts',
+    loadChildren: () => import('./discounts/discounts.routes').then((m) => m.DISCOUNTS_ROUTES),
   },
   {
-    path: 'clientes',
-    loadChildren: () => import('./clientes/clientes.routes').then((m) => m.CLIENTES_ROUTES),
+    path: 'customers',
+    loadChildren: () => import('./customers/customers.routes').then((m) => m.CUSTOMERS_ROUTES),
   },
   {
-    path: 'historial',
+    path: 'cash',
+    loadChildren: () => import('./cash/cash.routes').then((m) => m.CASH_ROUTES),
+  },
+  {
+    path: 'history',
     title: 'Historial | Ilusia Ventas',
-    loadComponent: () => import('./historial/historial').then((m) => m.Historial),
+    loadComponent: () => import('./history/history').then((m) => m.HistoryPage),
   },
-  { path: '**', redirectTo: 'inventario' },
+  {
+    path: 'backups',
+    title: 'Respaldos | Ilusia Ventas',
+    loadComponent: () => import('./backups/backups').then((m) => m.BackupsPage),
+  },
+  { path: '**', redirectTo: 'inventory' },
 ];

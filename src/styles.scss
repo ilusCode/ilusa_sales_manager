@@ -1,13 +1,13 @@
 :root {
-  --fondo: #f5f6f8;
-  --superficie: #fff;
-  --borde: #d9dde3;
-  --texto: #1c2430;
-  --texto-suave: #5a6575;
-  --acento: #1f5fbf;
-  --alerta: #9a4a00;
-  --alerta-fondo: #fff0dc;
-  --exito: #1b7a3d;
+  --background: #f5f6f8;
+  --surface: #fff;
+  --border: #d9dde3;
+  --text: #1c2430;
+  --text-muted: #5a6575;
+  --accent: #1f5fbf;
+  --warning: #9a4a00;
+  --warning-background: #fff0dc;
+  --success: #1b7a3d;
   --error: #b3261e;
 }
 
@@ -17,8 +17,8 @@
 
 body {
   margin: 0;
-  background: var(--fondo);
-  color: var(--texto);
+  background: var(--background);
+  color: var(--text);
   font:
     16px/1.5 system-ui,
     sans-serif;
@@ -32,15 +32,21 @@ h1 {
 }
 
 a {
-  color: var(--acento);
+  color: var(--accent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--acento);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.encabezado {
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.page-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -50,36 +56,36 @@ a {
 }
 
 .panel {
-  background: var(--superficie);
-  border: 1px solid var(--borde);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
-.vacio {
+.empty {
   padding: 3rem 1.5rem;
   text-align: center;
 }
 
-.boton {
+.button {
   display: inline-block;
   padding: 0.55rem 1rem;
-  border: 1px solid var(--acento);
+  border: 1px solid var(--accent);
   border-radius: 6px;
-  background: var(--acento);
+  background: var(--accent);
   color: #fff;
   font: inherit;
   text-decoration: none;
   cursor: pointer;
 
-  &:has(app-icono) {
+  &:has(app-icon) {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
   }
 
-  &.secundario {
+  &.secondary {
     background: transparent;
-    color: var(--acento);
+    color: var(--accent);
   }
 
   &:disabled {
@@ -87,12 +93,12 @@ a {
     cursor: not-allowed;
   }
 
-  &.peligro {
+  &.danger {
     border-color: var(--error);
     background: var(--error);
   }
 
-  &.secundario.peligro {
+  &.secondary.danger {
     background: transparent;
     color: var(--error);
   }
@@ -105,22 +111,22 @@ textarea {
   padding: 0.55rem 0.7rem;
   border: 1px solid #8b95a3;
   border-radius: 6px;
-  background: var(--superficie);
+  background: var(--surface);
   color: inherit;
   font: inherit;
 }
 
-// Misma altura para todos los campos.
+// Same height for every field.
 input:not([type='checkbox'], [type='radio']),
 select {
   height: 2.75rem;
 }
 
-// Sustituye la apariencia del sistema para que coincida con los demás campos.
+// Replaces the system appearance so it matches the other fields.
 select {
   appearance: none;
   padding-right: 2.25rem;
-  background: var(--superficie)
+  background: var(--surface)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6575' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
     no-repeat right 0.6rem center / 1.1rem;
   text-overflow: ellipsis;
@@ -128,37 +134,37 @@ select {
 }
 
 ::placeholder {
-  color: var(--texto-suave);
+  color: var(--text-muted);
   opacity: 1;
 }
 
-.etiqueta {
+.badge {
   display: inline-block;
   padding: 0.1rem 0.55rem;
   border-radius: 999px;
-  background: var(--alerta-fondo);
-  color: var(--alerta);
+  background: var(--warning-background);
+  color: var(--warning);
   font-size: 0.8rem;
   white-space: nowrap;
 
-  &.exito {
-    background: color-mix(in srgb, var(--exito) 12%, transparent);
-    color: var(--exito);
+  &.success {
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+    color: var(--success);
   }
 
   &.info {
-    background: color-mix(in srgb, var(--acento) 12%, transparent);
-    color: var(--acento);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
   }
 }
 
 dialog {
   width: min(26rem, calc(100% - 2rem));
   padding: 1.5rem;
-  border: 1px solid var(--borde);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--superficie);
-  color: var(--texto);
+  background: var(--surface);
+  color: var(--text);
 
   &::backdrop {
     background: rgb(0 0 0 / 45%);
@@ -170,41 +176,41 @@ dialog h2 {
   font-size: 1.25rem;
 }
 
-// La X va en la esquina, sin encimarse al título.
-dialog:has(> .cerrar) > h2 {
+// The X goes in the corner, without overlapping the title.
+dialog:has(> .close) > h2 {
   padding-right: 2.5rem;
 }
 
-dialog > .cerrar {
+dialog > .close {
   position: absolute;
   top: 1.2rem;
   right: 1rem;
 }
 
-.boton-icono {
+.icon-button {
   display: inline-flex;
   padding: 0.5rem;
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: var(--acento);
+  color: var(--accent);
   cursor: pointer;
 
-  &.borde {
+  &.bordered {
     padding: 0.7rem;
     border-color: currentColor;
   }
 
-  &.exito {
-    color: var(--exito);
+  &.success {
+    color: var(--success);
   }
 
-  &.peligro {
+  &.danger {
     color: var(--error);
   }
 
-  &.cerrar {
-    color: var(--texto-suave);
+  &.close {
+    color: var(--text-muted);
   }
 
   &:disabled {
@@ -215,20 +221,46 @@ dialog > .cerrar {
   &:hover:not(:disabled) {
     background: color-mix(in srgb, currentColor 10%, transparent);
   }
+
+  &.primary,
+  &.primary:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+
+  &.primary:hover {
+    filter: brightness(0.9);
+  }
 }
 
-.categoria {
+.quantity {
+  display: flex;
+  align-items: center;
+
+  input {
+    width: 4.5rem;
+    text-align: center;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button {
+      appearance: none;
+    }
+  }
+}
+
+.category {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 
-  app-icono {
-    color: var(--texto-suave);
+  app-icon {
+    color: var(--text-muted);
   }
 }
 
-// Opciones de las que se elige una, como botones.
-.segmentos {
+// Options to choose one from, shown as buttons.
+.segments {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -237,26 +269,26 @@ dialog > .cerrar {
     position: relative;
     flex: 1 1 auto;
     padding: 0.5rem 0.6rem;
-    border: 1px solid var(--borde);
+    border: 1px solid var(--border);
     border-radius: 6px;
     font-size: 0.9rem;
     text-align: center;
     cursor: pointer;
 
     &:has(:checked) {
-      border-color: var(--acento);
-      background: color-mix(in srgb, var(--acento) 12%, transparent);
-      color: var(--acento);
-      box-shadow: inset 0 0 0 1px var(--acento);
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
     }
 
     &:has(:focus-visible) {
-      outline: 2px solid var(--acento);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
   }
 
-  // Cubre el botón para que se pueda pulsar, pero solo se ve el texto.
+  // Covers the button so it can be clicked, but only the text is visible.
   input {
     position: absolute;
     inset: 0;
@@ -267,7 +299,7 @@ dialog > .cerrar {
   }
 }
 
-.filtros {
+.filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -293,8 +325,8 @@ dialog > .cerrar {
   }
 }
 
-.tabla {
-  position: relative; // Contiene el texto oculto para que no desborde la página.
+.table {
+  position: relative; // Contains the hidden text so it does not overflow the page.
   overflow-x: auto;
 }
 
@@ -310,22 +342,45 @@ td {
 }
 
 td {
-  border-top: 1px solid var(--borde);
+  border-top: 1px solid var(--border);
+}
+
+.row-link:has(a) {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--background);
+  }
+
+  .name-link {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  // A link, so the row can be reached by keyboard, that stands out as a label.
+  .folio {
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    font-weight: 700;
+    text-decoration: none;
+  }
 }
 
 th {
-  color: var(--texto-suave);
+  color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 600;
 }
 
-.numero {
+.number {
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.oculto {
+.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;

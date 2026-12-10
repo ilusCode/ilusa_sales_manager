@@ -1,14 +1,33 @@
 <header>
-  <a class="marca" routerLink="/">Ilusia Ventas</a>
+  <a class="brand" routerLink="/">Ilusia Ventas</a>
   <nav aria-label="Principal">
-    <a routerLink="/ventas" routerLinkActive="activo">Ventas</a>
-    <a routerLink="/inventario" routerLinkActive="activo">Inventario</a>
-    <a routerLink="/clientes" routerLinkActive="activo">Clientes</a>
-    <a routerLink="/descuentos" routerLinkActive="activo">Descuentos</a>
-    <a routerLink="/historial" routerLinkActive="activo">Historial</a>
+    <a routerLink="/sales" routerLinkActive="active">Ventas</a>
+    <a routerLink="/inventory" routerLinkActive="active">Inventario</a>
+    <a routerLink="/customers" routerLinkActive="active">Clientes</a>
+    <a routerLink="/discounts" routerLinkActive="active">Descuentos</a>
+    <a routerLink="/cash" routerLinkActive="active">Caja</a>
+    <a routerLink="/history" routerLinkActive="active">Historial</a>
+    <a routerLink="/backups" routerLinkActive="active">Respaldos</a>
   </nav>
 </header>
 <main>
-  <router-outlet />
+  @switch (status()) {
+    @case ('ready') {
+      <router-outlet />
+    }
+    @case ('offline') {
+      <div class="panel empty" role="alert">
+        <h1>Sin conexión con la base de datos</h1>
+        <p>
+          Revisa que MongoDB esté encendido y que la aplicación se haya iniciado con «npm start».
+        </p>
+        <button class="button" type="button" (click)="open()">Reintentar</button>
+      </div>
+    }
+    @default {
+      <p role="status">Cargando…</p>
+    }
+  }
 </main>
-<app-notificaciones />
+<app-notifications />
+<app-tooltip />

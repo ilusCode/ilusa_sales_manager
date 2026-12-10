@@ -3,12 +3,12 @@ header {
   align-items: center;
   gap: 2rem;
   padding: 0 1.5rem;
-  background: var(--superficie);
-  border-bottom: 1px solid var(--borde);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
-.marca {
-  color: var(--texto);
+.brand {
+  color: var(--text);
   font-weight: 700;
   text-decoration: none;
 }
@@ -21,17 +21,17 @@ nav {
 nav a {
   display: block;
   padding: 1rem 0;
-  color: var(--texto-suave);
+  color: var(--text-muted);
   text-decoration: none;
   border-bottom: 2px solid transparent;
 
-  &.activo {
-    color: var(--acento);
-    border-color: var(--acento);
+  &.active {
+    color: var(--accent);
+    border-color: var(--accent);
   }
 }
 
-// En el celular, el menú baja a su propio renglón.
+// On phones the menu moves to its own row.
 @media (max-width: 44rem) {
   header {
     flex-wrap: wrap;
