@@ -18,6 +18,11 @@ export interface Order {
   notes?: string;
   /** What was paid before the delivery, from oldest to newest. */
   deposits?: Payment[];
+  /**
+   * The delivery date the customer was already reminded of; if it is put off, they are reminded
+   * again.
+   */
+  contactedFor?: string;
   /** Date its products were put together. */
   readyAt?: string;
   /** When it was delivered, and the sale it became. */

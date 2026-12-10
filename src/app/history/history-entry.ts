@@ -18,6 +18,7 @@ export const ENTRY_TYPES = {
   dueDate: 'Fecha límite de pago',
   order: 'Pedido',
   orderUpdated: 'Pedido modificado',
+  orderContacted: 'Cliente contactado',
   orderReady: 'Pedido listo',
   orderNotReady: 'Pedido sin preparar',
   orderDelivered: 'Pedido entregado',

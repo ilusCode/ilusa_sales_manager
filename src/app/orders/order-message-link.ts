@@ -2,8 +2,10 @@ import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
 import { CustomersService } from '../customers/customers.service';
 import { Icon } from '../icon';
 import { whatsAppUrl } from '../sales/reminder';
+import { Today } from '../today.service';
+import { needsReminder } from './delivery';
 import { isOpen, Order } from './order';
-import { orderMessage } from './order-message';
+import { deliveryReminder, orderMessage } from './order-message';
 
 /** To write to an order's customer through WhatsApp; hidden if there is no phone to write to. */
 @Component({
@@ -33,15 +35,26 @@ export class OrderMessageLink {
   private readonly customers = inject(CustomersService);
   private readonly locale = inject(LOCALE_ID);
 
+  private readonly today = inject(Today).day;
+
   readonly order = input.required<Order>();
   readonly bordered = input(false);
 
+  private readonly reminds = computed(() => needsReminder(this.order(), this.today()));
   protected readonly text = computed(() =>
-    this.order().readyAt ? 'Avisar por WhatsApp que está listo' : 'Confirmar por WhatsApp',
+    this.reminds()
+      ? 'Recordar la entrega por WhatsApp'
+      : this.order().readyAt
+        ? 'Avisar por WhatsApp que está listo'
+        : 'Confirmar por WhatsApp',
   );
   protected readonly url = computed(() => {
     const order = this.order();
     const phone = this.customers.get(order.customer.id)?.phone;
-    return phone && isOpen(order) && whatsAppUrl(phone, orderMessage(order, this.locale));
+    if (!phone || !isOpen(order)) return undefined;
+    const text = this.reminds()
+      ? deliveryReminder(order, this.locale, this.today())
+      : orderMessage(order, this.locale);
+    return whatsAppUrl(phone, text);
   });
 }

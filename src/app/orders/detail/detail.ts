@@ -23,7 +23,9 @@ import { ProductName } from '../../product-name';
 import { RowLink } from '../../row-link';
 import { RecordPayment } from '../../sales/record-payment/record-payment';
 import { amount, countItems, Payment, PAYMENT_METHODS, subtract } from '../../sales/sale';
+import { Today } from '../../today.service';
 import { DeliverOrder } from '../deliver-order/deliver-order';
+import { needsReminder } from '../delivery';
 import { DeliveryBadge } from '../delivery-badge';
 import { amountDeposited, isOpen, Order, orderBalance } from '../order';
 import { OrderMessageLink } from '../order-message-link';
@@ -52,6 +54,7 @@ import { OrdersService } from '../orders.service';
 })
 export class OrderDetail {
   private readonly locale = inject(LOCALE_ID);
+  private readonly today = inject(Today).day;
   private readonly service = inject(OrdersService);
   private readonly categories = inject(CategoriesService);
   private readonly customers = inject(CustomersService);
@@ -77,6 +80,11 @@ export class OrderDetail {
   protected readonly orderBalance = orderBalance;
   protected readonly paymentNames = PAYMENT_METHODS;
   protected readonly subtract = subtract;
+
+  protected readonly needsReminder = computed(() => {
+    const order = this.order();
+    return !!order && needsReminder(order, this.today());
+  });
 
   protected readonly readySubmission = new Submission();
   protected readonly submission = new Submission();
@@ -105,6 +113,10 @@ export class OrderDetail {
 
   protected setReady(order: Order): void {
     this.readySubmission.run(() => this.service.setReady(order.id, !order.readyAt));
+  }
+
+  protected setContacted(order: Order, contacted: boolean): void {
+    this.readySubmission.run(() => this.service.setContacted(order.id, contacted));
   }
 
   protected confirm(): void {

@@ -201,11 +201,14 @@
             type="date"
             [min]="today()"
             [attr.aria-invalid]="!!dateError()"
-            aria-describedby="delivery-date-error"
+            aria-describedby="delivery-date-error delivery-date-note"
             [value]="draft.deliveryDate()"
             (change)="draft.deliveryDate.set(deliveryDate.value)"
           />
           <p class="error" id="delivery-date-error" role="alert">{{ dateError() }}</p>
+          <p class="note" id="delivery-date-note">
+            Un día antes te recordaremos contactar al cliente.
+          </p>
         </div>
 
         @if (!id()) {

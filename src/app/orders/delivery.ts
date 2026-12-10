@@ -1,4 +1,4 @@
-import { daysBetween } from '../day';
+import { dayOf, daysBetween } from '../day';
 import { closeness, DueStatus } from '../sales/due';
 import { isOpen, Order } from './order';
 
@@ -14,6 +14,17 @@ export function deliveryText(day: string, today: string): string {
   if (days === 1) return 'Se entrega mañana';
   if (days === -1) return 'Debió entregarse ayer';
   return days > 0 ? `Se entrega en ${days} días` : `Debió entregarse hace ${-days} días`;
+}
+
+/**
+ * Whether its customer should be contacted because it is delivered within 24 hours: since it has no
+ * time, from the day before. Not if it was ordered the very day it is delivered.
+ */
+export function needsReminder(order: Order, today: string): boolean {
+  const { date, deliveryDate, contactedFor } = order;
+  if (!deliveryDate || !isOpen(order) || contactedFor === deliveryDate) return false;
+  const days = daysBetween(today, deliveryDate);
+  return (days === 0 || days === 1) && dayOf(date) !== deliveryDate;
 }
 
 /** The ones to deliver sooner go first; without a date, the oldest first. */

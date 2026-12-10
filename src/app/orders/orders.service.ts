@@ -1,4 +1,4 @@
-import { formatCurrency } from '@angular/common';
+import { formatCurrency, formatDate } from '@angular/common';
 import { inject, Injectable, LOCALE_ID } from '@angular/core';
 import { CustomersService } from '../customers/customers.service';
 import { Store } from '../data/store.service';
@@ -131,7 +131,7 @@ export class OrdersService {
   async update(id: string, input: OrderInput): Promise<void> {
     const order = await this.store.save(() => {
       const previous = this.open(id);
-      const { date, folio, deposits, readyAt } = previous;
+      const { date, folio, deposits, readyAt, contactedFor } = previous;
       const found = this.customers.get(input.customerId);
       // Its customer may have been removed since then.
       const customer =
@@ -146,9 +146,10 @@ export class OrdersService {
         ...this.content(input, customer, previous),
         ...(deposits && { deposits }),
         ...(readyAt && { readyAt }),
+        ...(contactedFor && { contactedFor }),
       };
       if (orderBalance(order) < 0) throw new Error('The total does not cover the deposits.');
-      if (JSON.stringify(order) === JSON.stringify(previous)) return order;
+      if (isSame(previous, order)) return order;
       this.put(order);
       const total =
         order.total === previous.total
@@ -158,6 +159,29 @@ export class OrdersService {
       return order;
     });
     this.notifications.show(`Se modificó el pedido ${order.folio}.`);
+  }
+
+  /** Marks that the customer was reminded of the delivery, or that they were not. */
+  async setContacted(id: string, contacted: boolean): Promise<void> {
+    const order = await this.store.save(() => {
+      const order = this.open(id);
+      const { contactedFor: previous, ...data } = order;
+      const { deliveryDate } = data;
+      if (!deliveryDate) throw new Error('The order has no delivery date.');
+      if ((previous === deliveryDate) !== contacted) {
+        this.put({ ...data, ...(contacted && { contactedFor: deliveryDate }) });
+        if (contacted) {
+          const day = formatDate(deliveryDate, 'd MMM y', this.locale);
+          this.log('orderContacted', order, `Entrega: ${day}`);
+        }
+      }
+      return order;
+    });
+    this.notifications.show(
+      contacted
+        ? `Ya contactaste a ${order.customer.name} por el pedido ${order.folio}.`
+        : `Falta contactar a ${order.customer.name} por el pedido ${order.folio}.`,
+    );
   }
 
   /** Marks that its products are put together, or that they no longer are. */
@@ -329,4 +353,12 @@ export class OrdersService {
   private money(amount: number): string {
     return formatCurrency(amount, this.locale, '$', 'MXN');
   }
+}
+
+/** Whether changing an order left it as it was, in whichever order its fields are. */
+function isSame(before: Order, after: Order): boolean {
+  return (
+    JSON.stringify({ ...before, ...after }) === JSON.stringify(before) &&
+    Object.keys(before).every((key) => key in after)
+  );
 }

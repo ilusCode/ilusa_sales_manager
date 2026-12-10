@@ -10,6 +10,7 @@ import { RowLink } from '../../row-link';
 import { sum } from '../../sales/sale';
 import { normalize, truncate } from '../../text';
 import { Today } from '../../today.service';
+import { ContactList } from '../contact-list/contact-list';
 import { DeliverOrder } from '../deliver-order/deliver-order';
 import { byDeliveryDate, deliveryStatus } from '../delivery';
 import { DeliveryBadge } from '../delivery-badge';
@@ -25,6 +26,7 @@ type Filter = keyof typeof FILTERS;
 @Component({
   selector: 'app-order-list',
   imports: [
+    ContactList,
     CurrencyPipe,
     DatePipe,
     DecimalPipe,

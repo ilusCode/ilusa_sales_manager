@@ -1,0 +1,40 @@
+@if (orders().length) {
+  <section class="panel" aria-labelledby="contact-title">
+    <h2 id="contact-title"><app-icon name="reminder" />Clientes por contactar</h2>
+    <p>
+      Su pedido se entrega en las próximas 24 horas. Cuando hables con ellos, pulsa la palomita.
+    </p>
+    <p class="error" role="alert">{{ submission.error() }}</p>
+    <ul>
+      @for (o of orders(); track o.id) {
+        <li>
+          <a class="folio" [routerLink]="['/orders', o.id]">{{ o.folio }}</a>
+          <div class="who">
+            <strong>{{ o.customer.name }}</strong>
+            <span>
+              {{ when(o) }} ·
+              @if (phone(o); as t) {
+                <a [href]="'tel:+52' + t">{{ phoneText(t) }}</a>
+              } @else {
+                Sin teléfono
+              }
+            </span>
+          </div>
+          <div class="buttons">
+            <app-order-message-link [order]="o" />
+            <button
+              class="icon-button"
+              type="button"
+              data-tooltip="Ya lo contacté"
+              [attr.aria-label]="'Ya contacté a ' + o.customer.name"
+              [disabled]="submission.inProgress()"
+              (click)="setContacted(o)"
+            >
+              <app-icon name="check" />
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}

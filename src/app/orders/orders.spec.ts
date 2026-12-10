@@ -6,13 +6,14 @@ import { open, TestApi } from '../data/test-api';
 import { DiscountsService } from '../discounts/discounts.service';
 import { HistoryService } from '../history/history.service';
 import { InventoryService } from '../inventory/inventory.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { balance } from '../sales/sale';
 import { SalesService } from '../sales/sales.service';
-import { byDeliveryDate, deliveryStatus, deliveryText } from './delivery';
+import { byDeliveryDate, deliveryStatus, deliveryText, needsReminder } from './delivery';
 import { isOpen, Order, orderBalance, orderStatus } from './order';
 import { OrderAlerts } from './order-alerts.service';
 import { OrderDraft } from './order-draft.service';
-import { orderMessage } from './order-message';
+import { deliveryReminder, orderMessage } from './order-message';
 import { orderTicket } from './order-ticket';
 import { OrderInput, OrdersService } from './orders.service';
 
@@ -81,6 +82,29 @@ describe('order', () => {
       'tu pedido P-0001 ya está listo. Falta por pagar $40.00. ¡Gracias!',
     );
     expect(orderMessage(order(), 'en-US')).not.toContain('Anticipo');
+  });
+
+  it('its customer is to be contacted 24 hours before, until they are', () => {
+    const needs = (data: Partial<Order>) => needsReminder(order(data), today);
+    expect(
+      [undefined, '2026-12-09', today, '2026-12-11', '2026-12-12'].map((deliveryDate) =>
+        needs({ deliveryDate }),
+      ),
+    ).toEqual([false, false, true, true, false]);
+    const tomorrow = { deliveryDate: '2026-12-11' };
+    expect(needs({ ...tomorrow, contactedFor: '2026-12-11' })).toBe(false);
+    // It was put off after contacting them.
+    expect(needs({ ...tomorrow, contactedFor: '2026-12-08' })).toBe(true);
+    expect(needs({ ...tomorrow, delivery: { date: '', sale } })).toBe(false);
+    expect(needs({ ...tomorrow, cancellation: { date: '', refunded: false } })).toBe(false);
+    expect(needs({ deliveryDate: today, date: new Date(`${today}T08:00`).toISOString() })).toBe(
+      false,
+    );
+    const data = order({ ...tomorrow, deposits: [deposit(20)] });
+    expect(deliveryReminder(data, 'en-US', today)).toContain(
+      'recordarte que mañana, 11 de December, se entrega tu pedido P-0001. Falta por pagar $40.00.',
+    );
+    expect(deliveryReminder(data, 'en-US', '2026-12-11')).toContain('que hoy, 11');
   });
 
   it('has a receipt', () => {
@@ -338,7 +362,22 @@ describe('OrdersService', () => {
     );
     await open(api);
     const alerts = TestBed.inject(OrderAlerts);
-    expect([alerts.count(), alerts.text()]).toEqual([2, '1 pedido atrasado y 1 para hoy']);
+    expect(alerts.count()).toBe(3);
+    expect(alerts.text()).toBe('1 pedido atrasado, 1 para hoy y 2 clientes por contactar');
+    alerts.announce();
+    const messages = TestBed.inject(NotificationsService).visible();
+    expect(messages.map((m) => m.message)).toEqual([
+      'Por entregar: 1 pedido atrasado y 1 para hoy. Revisa «Pedidos».',
+      'Contacta a Ana (hoy) y Ana (mañana) para recordarles su entrega. Revisa «Pedidos».',
+    ]);
+
+    const orders = TestBed.inject(OrdersService);
+    await orders.setContacted('2', true);
+    await orders.setContacted('2', true);
+    expect([alerts.count(), alerts.toContact().length]).toEqual([2, 1]);
+    expect(types().filter((t) => t === 'orderContacted').length).toBe(1);
+    await orders.setContacted('2', false);
+    expect(alerts.toContact().length).toBe(2);
     vi.useRealTimers();
   });
 });

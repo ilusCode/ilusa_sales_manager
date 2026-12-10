@@ -2,6 +2,19 @@ import { formatCurrency, formatDate } from '@angular/common';
 import { amount } from '../sales/sale';
 import { amountDeposited, Order, orderBalance } from './order';
 
+/** The message to remind a customer of a delivery that is today or tomorrow. */
+export function deliveryReminder(order: Order, locale: string, today: string): string {
+  const { customer, folio, deliveryDate = today } = order;
+  const left = orderBalance(order);
+  const when = deliveryDate === today ? 'hoy' : 'mañana';
+  return (
+    `Hola, ${customer.name}. Te escribimos de Ilusia Ventas para recordarte que ${when}, ` +
+    `${formatDate(deliveryDate, "d 'de' MMMM", locale)}, se entrega tu pedido ${folio}. ` +
+    (left > 0 ? `Falta por pagar ${formatCurrency(left, locale, '$', 'MXN')}. ` : '') +
+    '¿Nos confirmas que podrás recibirlo? ¡Gracias!'
+  );
+}
+
 /** The message to confirm an order to its customer, or to tell them that it is ready. */
 export function orderMessage(order: Order, locale: string): string {
   const { customer, folio, lines, discount, total, deliveryDate, readyAt } = order;
