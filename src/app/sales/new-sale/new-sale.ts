@@ -15,6 +15,7 @@ import { InventoryService } from '../../inventory/inventory.service';
 import { Pagination } from '../../pagination/pagination';
 import { Paginator } from '../../pagination/paginator';
 import { normalize } from '../../text';
+import { Today } from '../../today.service';
 import { CartService } from '../cart.service';
 import {
   countItems,
@@ -94,6 +95,11 @@ export class NewSale {
   ][];
   protected readonly paymentMethod = this.cart.paymentMethod;
   protected readonly pending = computed(() => this.paymentMethod() === 'pending');
+  protected readonly today = inject(Today).day;
+  protected readonly dueDateError = computed(() => {
+    const day = this.cart.dueDate();
+    return this.pending() && day && day < this.today() ? 'Elige hoy o un día posterior.' : '';
+  });
   protected readonly received = signal(NaN);
   /** Negative if the payment falls short; `null` if it was not entered. */
   protected readonly changeDue = computed(() =>
@@ -107,6 +113,7 @@ export class NewSale {
       !this.submission.inProgress() &&
       this.cart.valid() &&
       (this.changeDue() ?? 0) >= 0 &&
+      !this.dueDateError() &&
       (!this.pending() || (!!this.cart.customer() && this.cart.total() > 0)),
   );
   protected readonly error = this.submission.error;
@@ -141,6 +148,7 @@ export class NewSale {
       paymentMethod: this.paymentMethod(),
       customerId: this.cart.customer()?.id,
       discountId: this.cart.discount()?.id,
+      dueDate: this.pending() ? this.cart.dueDate() || undefined : undefined,
       received: this.changeDue() === null ? undefined : this.received(),
     };
     const action = async () => {

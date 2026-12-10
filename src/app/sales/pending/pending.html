@@ -11,6 +11,7 @@
 
 <app-sales-tabs />
 <app-record-payment #recordPayment />
+<app-due-date #dueDate />
 
 @if (pending().length === 0) {
   <div class="panel empty">
@@ -58,10 +59,11 @@
             <th scope="col">Folio</th>
             <th scope="col">Fecha</th>
             <th scope="col">Cliente</th>
+            <th scope="col">Vence</th>
             <th scope="col" class="number">Total</th>
             <th scope="col" class="number">Pagado</th>
             <th scope="col" class="number">Falta</th>
-            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            <th scope="col" class="number">Funciones</th>
           </tr>
         </thead>
         <tbody>
@@ -79,21 +81,41 @@
                   </div>
                 }
               </td>
+              <td class="nowrap">
+                @if (v.dueDate) {
+                  {{ v.dueDate | date: 'd MMM y' }}
+                  <app-due-badge [sale]="v" />
+                } @else {
+                  <span class="none">Sin fecha</span>
+                }
+              </td>
               <td class="number">{{ v.total | currency }}</td>
               <td class="number">{{ amountPaid(v) | currency }}</td>
               <td class="number">
                 <strong>{{ balance(v) | currency }}</strong>
               </td>
-              <td class="number">
-                <button
-                  class="icon-button success pay"
-                  type="button"
-                  data-tooltip="Registrar pago"
-                  [attr.aria-label]="'Registrar pago de la venta ' + v.folio"
-                  (click)="recordPayment.open(v)"
-                >
-                  <app-icon name="payment" />
-                </button>
+              <td>
+                <div class="buttons">
+                  <app-reminder-link [sales]="[v]" />
+                  <button
+                    class="icon-button"
+                    type="button"
+                    data-tooltip="Fecha límite de pago"
+                    [attr.aria-label]="'Fecha límite de pago de la venta ' + v.folio"
+                    (click)="dueDate.open(v)"
+                  >
+                    <app-icon name="scheduled" />
+                  </button>
+                  <button
+                    class="icon-button success"
+                    type="button"
+                    data-tooltip="Registrar pago"
+                    [attr.aria-label]="'Registrar pago de la venta ' + v.folio"
+                    (click)="recordPayment.open(v)"
+                  >
+                    <app-icon name="payment" />
+                  </button>
+                </div>
               </td>
             </tr>
           }

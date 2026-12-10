@@ -231,6 +231,20 @@
       }
 
       @if (pending()) {
+        <div>
+          <label class="title" for="due-date">Fecha límite de pago (opcional)</label>
+          <input
+            #dueDate
+            id="due-date"
+            type="date"
+            [min]="today()"
+            [attr.aria-invalid]="!!dueDateError()"
+            aria-describedby="due-date-error"
+            [value]="cart.dueDate()"
+            (change)="cart.dueDate.set(dueDate.value)"
+          />
+          <p class="error" id="due-date-error" role="alert">{{ dueDateError() }}</p>
+        </div>
         <p class="note" role="status">
           @if (cart.customer(); as c) {
             Quedará a nombre de <strong>{{ c.name }}</strong>. Podrás registrar sus pagos en

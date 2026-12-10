@@ -8,6 +8,11 @@ import { Pagination } from '../../pagination/pagination';
 import { Paginator } from '../../pagination/paginator';
 import { RowLink } from '../../row-link';
 import { normalize } from '../../text';
+import { Today } from '../../today.service';
+import { byDueDate, dueStatus } from '../due';
+import { DueBadge } from '../due-badge';
+import { DueDate } from '../due-date/due-date';
+import { ReminderLink } from '../reminder-link';
 import { SalesTabs } from '../tabs/tabs';
 import { RecordPayment } from '../record-payment/record-payment';
 import { amountPaid, balance, sum, Sale } from '../sale';
@@ -19,10 +24,13 @@ import { SalesService } from '../sales.service';
     CurrencyPipe,
     DatePipe,
     DecimalPipe,
+    DueBadge,
+    DueDate,
     Icon,
     Pagination,
     SalesTabs,
     RecordPayment,
+    ReminderLink,
     RouterLink,
     RowLink,
   ],
@@ -33,8 +41,17 @@ export class PendingSales {
   private readonly customers = inject(CustomersService);
   private readonly sales = inject(SalesService).sales;
 
-  /** Oldest first, since they are the most urgent to collect. */
-  protected readonly pending = computed(() => this.sales().filter((v) => balance(v) > 0));
+  private readonly today = inject(Today).day;
+
+  /** The most urgent ones to collect go first. */
+  protected readonly pending = computed(() =>
+    this.sales()
+      .filter((v) => balance(v) > 0)
+      .sort(byDueDate),
+  );
+  private readonly overdue = computed(() =>
+    this.pending().filter((v) => dueStatus(v, this.today()) === 'overdue'),
+  );
   protected readonly search = signal('');
   protected readonly filtered = computed(() => {
     const text = normalize(this.search());
@@ -46,6 +63,7 @@ export class PendingSales {
 
   protected readonly summary = computed(() => [
     { name: 'Total por cobrar', ...sumBalances(this.pending()) },
+    { name: 'Vencido', ...sumBalances(this.overdue()) },
     { name: 'En esta lista', ...sumBalances(this.filtered()) },
   ]);
 

@@ -12,6 +12,7 @@ export const ENTRY_TYPES = {
   cancellation: 'Venta cancelada',
   payment: 'Pago recibido',
   paymentRemoved: 'Pago quitado',
+  dueDate: 'Fecha límite de pago',
   expenseAdded: 'Gasto registrado',
   expenseUpdated: 'Gasto modificado',
   expenseRemoved: 'Gasto eliminado',

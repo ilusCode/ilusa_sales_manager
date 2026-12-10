@@ -1,7 +1,8 @@
-import { formatCurrency } from '@angular/common';
+import { formatCurrency, formatDate } from '@angular/common';
 import { inject, Injectable, LOCALE_ID } from '@angular/core';
 import { CustomersService } from '../customers/customers.service';
 import { Store } from '../data/store.service';
+import { isDay } from '../day';
 import { DiscountableLine } from '../discounts/discount';
 import { DiscountsService } from '../discounts/discounts.service';
 import { HistoryService } from '../history/history.service';
@@ -30,6 +31,8 @@ export interface SaleInput {
   received?: number;
   discountId?: string;
   customerId?: string;
+  /** The day it must be paid by; only for pending sales. */
+  dueDate?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -71,6 +74,7 @@ export class SalesService {
     received,
     discountId,
     customerId,
+    dueDate,
   }: SaleInput): Sale {
     if (!lines.length) throw new Error('The sale has no products.');
     const customer = customerId ? this.customers.get(customerId) : undefined;
@@ -88,6 +92,7 @@ export class SalesService {
     if (paymentMethod === 'pending' && (!customer || total <= 0)) {
       throw new Error('A pending sale needs a customer and a total.');
     }
+    if (dueDate && !isDay(dueDate)) throw new Error('The due date is not valid.');
     if (received !== undefined && subtract(received, total) < 0) {
       throw new Error('The payment does not cover the total.');
     }
@@ -101,6 +106,7 @@ export class SalesService {
       ...(discount && { discount }),
       paymentMethod,
       ...(paymentMethod === 'cash' && received !== undefined && { received }),
+      ...(paymentMethod === 'pending' && dueDate && { dueDate }),
     };
   }
 
@@ -219,6 +225,33 @@ export class SalesService {
     );
   }
 
+  /** Sets the day a pending sale must be paid by, or removes it. */
+  async setDueDate(id: string, dueDate: string | undefined): Promise<void> {
+    const changed = await this.store.save(() => {
+      const sale = this.get(id);
+      if (!sale || balance(sale) <= 0) throw new Error('The sale is not pending.');
+      if (dueDate && !isDay(dueDate)) throw new Error('The due date is not valid.');
+      const { dueDate: previous, ...data } = sale;
+      if (previous === dueDate) return false;
+      this.update({ ...data, ...(dueDate && { dueDate }) });
+      const text = (day?: string) => (day ? this.dayText(day) : 'sin fecha');
+      this.history.record({
+        type: 'dueDate',
+        name: sale.customer?.name ?? sale.folio,
+        sale: { id: sale.id, folio: sale.folio },
+        detail: `${text(previous)} → ${text(dueDate)}`,
+        changes: [],
+      });
+      return true;
+    });
+    if (!changed) return;
+    this.notifications.show(
+      dueDate
+        ? `La fecha límite de pago es el ${this.dayText(dueDate)}.`
+        : 'Se quitó la fecha límite de pago.',
+    );
+  }
+
   /** Some discounts depend on it. */
   private withCategory(lines: SaleLine[]): DiscountableLine[] {
     return lines.map((l) => ({
@@ -245,6 +278,10 @@ export class SalesService {
         `Saldo: ${this.money(balance(sale))}`,
       changes: [],
     });
+  }
+
+  private dayText(day: string): string {
+    return formatDate(day, 'd MMM y', this.locale);
   }
 
   private money(amount: number): string {

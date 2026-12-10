@@ -1,7 +1,18 @@
 <header>
   <a class="brand" routerLink="/">Ilusia Ventas</a>
   <nav aria-label="Principal">
-    <a routerLink="/sales" routerLinkActive="active">Ventas</a>
+    <a routerLink="/sales" routerLinkActive="active">
+      Ventas
+      @if (dueAlerts.count()) {
+        <span
+          class="count"
+          role="img"
+          [attr.data-tooltip]="dueAlerts.text()"
+          [attr.aria-label]="dueAlerts.text()"
+          >{{ dueAlerts.count() }}</span
+        >
+      }
+    </a>
     <a routerLink="/inventory" routerLinkActive="active">Inventario</a>
     <a routerLink="/customers" routerLinkActive="active">Clientes</a>
     <a routerLink="/discounts" routerLinkActive="active">Descuentos</a>

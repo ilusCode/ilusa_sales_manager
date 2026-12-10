@@ -157,6 +157,11 @@ select {
     color: var(--success);
   }
 
+  &.danger {
+    background: color-mix(in srgb, var(--error) 12%, transparent);
+    color: var(--error);
+  }
+
   &.info {
     background: color-mix(in srgb, var(--accent) 12%, transparent);
     color: var(--accent);

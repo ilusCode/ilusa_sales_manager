@@ -29,6 +29,8 @@ export class CartService {
   /** `undefined` if none was selected or it has been removed. */
   readonly customer = computed(() => this.customers.get(this.customerId()));
   readonly paymentMethod = signal<SalePaymentMethod>('cash');
+  /** The day it must be paid by if it is left pending, or empty. */
+  readonly dueDate = signal('');
   /** The selected discount, or empty. */
   readonly discountId = signal('');
   /** `undefined` if none was selected or it does not apply to these products. */
@@ -74,6 +76,7 @@ export class CartService {
     this.quantities.set(new Map());
     this.customerId.set('');
     this.paymentMethod.set('cash');
+    this.dueDate.set('');
     this.discountId.set('');
   }
 }

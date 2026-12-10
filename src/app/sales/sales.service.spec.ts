@@ -307,4 +307,29 @@ describe('SalesService', () => {
     await inventory.remove(id);
     expect(cart.lines()).toEqual([]);
   });
+
+  it('the due date can be set, changed and removed while the sale is pending', async () => {
+    const { sales, id, sell } = await prepare();
+    const customers = TestBed.inject(CustomersService);
+    const customer = await customers.add({ name: 'Ana', phone: '', email: '', address: '' });
+    const sale = await sales.record({
+      lines: [{ productId: id, quantity: 1 }],
+      paymentMethod: 'pending',
+      customerId: customer.id,
+      dueDate: '2026-12-15',
+    });
+    const dueDate = () => sales.get(sale.id)?.dueDate;
+    expect(dueDate()).toBe('2026-12-15');
+    await sales.setDueDate(sale.id, '2026-12-20');
+    await sales.setDueDate(sale.id, '2026-12-20');
+    expect(dueDate()).toBe('2026-12-20');
+    await expect(sales.setDueDate(sale.id, '2026-13-40')).rejects.toThrow();
+    await sales.setDueDate(sale.id, undefined);
+    expect('dueDate' in sales.get(sale.id)!).toBe(false);
+    const entries = TestBed.inject(HistoryService).entries();
+    expect(entries.filter((e) => e.type === 'dueDate').length).toBe(2);
+
+    const paid = await sell(1);
+    await expect(sales.setDueDate(paid.id, '2026-12-20')).rejects.toThrow();
+  });
 });

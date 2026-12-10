@@ -51,6 +51,9 @@ export function saleTicket(sale: Sale, locale: string): Ticket {
       ? [
           ...spread('Pagado', money(amountPaid(sale))),
           ...spread('Saldo pendiente', money(balance(sale)), true),
+          ...(sale.dueDate && balance(sale) > 0
+            ? spread('Pagar antes del', formatDate(sale.dueDate, 'd MMM y', locale))
+            : []),
         ]
       : []),
     SEPARATOR,

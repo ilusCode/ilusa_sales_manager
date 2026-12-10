@@ -16,6 +16,18 @@ dd {
   overflow-wrap: anywhere;
 }
 
+.due {
+  --icon-size: 1.1rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  .icon-button {
+    margin: -0.5rem 0;
+  }
+}
+
 .product {
   --side: 3rem;
 

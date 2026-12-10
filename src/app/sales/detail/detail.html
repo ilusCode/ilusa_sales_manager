@@ -27,6 +27,7 @@
         >
           <app-icon name="payment" />
         </button>
+        <app-reminder-link [sales]="[v]" [bordered]="true" />
       }
       @if (balance(v) > 0 && !editing()) {
         <button
@@ -108,6 +109,26 @@
           <dt>Falta por pagar</dt>
           <dd>
             <strong>{{ balance(v) | currency }}</strong>
+          </dd>
+        </div>
+        <div>
+          <dt>Fecha límite de pago</dt>
+          <dd class="due">
+            @if (v.dueDate) {
+              {{ v.dueDate | date: 'd MMM y' }}
+              <app-due-badge [sale]="v" />
+            } @else {
+              Sin fecha
+            }
+            <button
+              class="icon-button"
+              type="button"
+              [attr.data-tooltip]="v.dueDate ? 'Cambiar fecha límite' : 'Poner fecha límite'"
+              [attr.aria-label]="v.dueDate ? 'Cambiar fecha límite' : 'Poner fecha límite'"
+              (click)="dueDate.open(v)"
+            >
+              <app-icon [name]="v.dueDate ? 'edit' : 'add'" />
+            </button>
           </dd>
         </div>
       }
@@ -225,6 +246,7 @@
 
 <app-receipt #receipt />
 <app-record-payment #recordPayment />
+<app-due-date #dueDate />
 
 <dialog
   #paymentDialog

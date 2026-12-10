@@ -58,6 +58,8 @@ export interface Sale {
   paymentMethod: SalePaymentMethod;
   /** From oldest to newest; only if it was left pending payment. */
   payments?: Payment[];
+  /** The day it must be paid by, as `yyyy-MM-dd`; only if it was left pending payment. */
+  dueDate?: string;
   /** How much the customer handed over, if it was in cash and it was entered. */
   received?: number;
   /** Date it was canceled. */

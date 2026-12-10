@@ -21,6 +21,9 @@ import { ImagesService } from '../../images/images.service';
 import { InventoryService } from '../../inventory/inventory.service';
 import { ProductName } from '../../product-name';
 import { RowLink } from '../../row-link';
+import { DueBadge } from '../due-badge';
+import { DueDate } from '../due-date/due-date';
+import { ReminderLink } from '../reminder-link';
 import { saleTicket } from '../sale-ticket';
 import { EditProducts } from '../edit-products/edit-products';
 import { RecordPayment } from '../record-payment/record-payment';
@@ -48,8 +51,11 @@ import { SalesService } from '../sales.service';
     Icon,
     ProductImage,
     ProductName,
+    DueBadge,
+    DueDate,
     EditProducts,
     RecordPayment,
+    ReminderLink,
     RouterLink,
     RowLink,
   ],
