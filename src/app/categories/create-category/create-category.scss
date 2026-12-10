@@ -1,4 +1,4 @@
-[for='nombre-categoria'],
+[for='category-name'],
 legend {
   display: block;
   margin-bottom: 0.25rem;
@@ -12,7 +12,7 @@ fieldset {
   border: 0;
 }
 
-.iconos {
+.icons {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
   gap: 0.5rem;
@@ -22,25 +22,25 @@ fieldset {
     display: grid;
     place-items: center;
     height: 2.75rem;
-    border: 1px solid var(--borde);
+    border: 1px solid var(--border);
     border-radius: 6px;
-    color: var(--texto-suave);
+    color: var(--text-muted);
     cursor: pointer;
 
     &:has(:checked) {
-      border-color: var(--acento);
-      background: color-mix(in srgb, var(--acento) 12%, transparent);
-      color: var(--acento);
-      box-shadow: inset 0 0 0 1px var(--acento);
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
     }
 
     &:has(:focus-visible) {
-      outline: 2px solid var(--acento);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
   }
 
-  // Cubre la casilla para que se pueda pulsar, pero solo se ve el icono.
+  // Covers the tile so it can be clicked, but only the icon is visible.
   input {
     position: absolute;
     inset: 0;
@@ -65,7 +65,7 @@ fieldset {
   }
 }
 
-.acciones {
+.actions {
   display: flex;
   gap: 0.75rem;
   margin-top: 1.25rem;
