@@ -1,0 +1,149 @@
+import { createServer } from 'node:http';
+import { createBackups } from './backups.mjs';
+import { createDatabase, InvalidData } from './database.mjs';
+
+const MEGABYTE = 1024 * 1024;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+
+/** Service that connects the app to MongoDB. It only serves this computer. */
+export function startServer({ uri, port, prefix, backupFolder }) {
+  const database = createDatabase(uri, prefix);
+  const backups = createBackups(database, backupFolder);
+  /** The open tabs, to notify them when the data changes. */
+  const tabs = new Set();
+
+  const routes = {
+    'GET /api/data': async (_, response) => send(response, 200, await database.read()),
+
+    'POST /api/changes': async (request, response) => {
+      requireType(request, ['application/json']);
+      const { revision, changes } = parseBody(await readBody(request, 15 * MEGABYTE));
+      const newRevision = await database.save(revision, changes);
+      if (newRevision === undefined) return send(response, 409, { error: 'The data changed.' });
+      send(response, 200, { revision: newRevision });
+      for (const tab of tabs) notify(tab, newRevision);
+    },
+
+    'GET /api/backups': async (_, response) => send(response, 200, await backups.list()),
+
+    'POST /api/backups': async (request, response) => {
+      requireType(request, ['application/json']);
+      send(response, 200, { created: await backups.create() });
+    },
+
+    'POST /api/restore': async (request, response) => {
+      requireType(request, ['application/json']);
+      const { id } = parseBody(await readBody(request, MEGABYTE));
+      const revision = await backups.restore(id);
+      send(response, 200, { revision });
+      for (const tab of tabs) notify(tab, revision);
+    },
+
+    'POST /api/files': async (request, response) => {
+      const type = requireType(request, IMAGE_TYPES);
+      const id = await database.saveFile(type, await readBody(request, 10 * MEGABYTE));
+      send(response, 201, { id });
+    },
+
+    'GET /api/files': async (_, response, id) => {
+      const file = await database.readFile(id);
+      if (!file) return send(response, 404, { error: 'Not found.' });
+      response.writeHead(200, {
+        'Content-Type': file.type,
+        'Cache-Control': 'private, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      response.end(file.data);
+    },
+
+    'GET /api/events': async (_, response) => {
+      const revision = await database.revision();
+      response.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+      });
+      notify(response, revision);
+      tabs.add(response);
+      response.on('close', () => tabs.delete(response));
+    },
+  };
+
+  const server = createServer(async (request, response) => {
+    try {
+      const { hostname, pathname } = new URL(request.url, `http://${request.headers.host}`);
+      // Keeps other web pages from using the service through a domain pointing to this computer.
+      if (!['localhost', '127.0.0.1', '[::1]'].includes(hostname)) {
+        return send(response, 403, { error: 'Not allowed.' });
+      }
+      const [, api, resource, id] = pathname.split('/');
+      const route = routes[`${request.method} /${api}/${resource}`];
+      if (!route) return send(response, 404, { error: 'Not found.' });
+      await route(request, response, id);
+    } catch (error) {
+      if (response.headersSent) return response.destroy();
+      if (error instanceof InvalidData) return send(response, 400, { error: error.message });
+      console.error('Error en la base de datos:', error.message);
+      send(response, 503, { error: 'The database could not be used.' });
+    }
+  });
+
+  // Keeps the event connections open.
+  const heartbeat = setInterval(() => tabs.forEach((tab) => tab.write(':\n\n')), 30_000);
+
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', () => {
+      database
+        .cleanUpFiles()
+        .then(() => console.log('Conectado a MongoDB.'))
+        .catch((e) => console.error('No se pudo conectar a MongoDB:', e.message));
+      backups.start();
+      resolve({
+        async close() {
+          clearInterval(heartbeat);
+          tabs.forEach((tab) => tab.end());
+          server.close();
+          await backups.stop();
+          await database.close();
+        },
+      });
+    });
+  });
+}
+
+function notify(tab, revision) {
+  tab.write(`data: ${revision}\n\n`);
+}
+
+function send(response, status, content) {
+  response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+  response.end(JSON.stringify(content));
+}
+
+/**
+ * Other web pages cannot send these types without permission, and the service does not grant it.
+ */
+function requireType(request, allowed) {
+  const type = (request.headers['content-type'] ?? '').split(';')[0].trim();
+  if (!allowed.includes(type)) throw new InvalidData('The content type is not valid.');
+  return type;
+}
+
+async function readBody(request, max) {
+  const parts = [];
+  let total = 0;
+  for await (const part of request) {
+    total += part.length;
+    if (total > max) throw new InvalidData('The content is too large.');
+    parts.push(part);
+  }
+  return Buffer.concat(parts);
+}
+
+function parseBody(body) {
+  try {
+    return JSON.parse(body.toString()) ?? {};
+  } catch {
+    throw new InvalidData('The content is not JSON.');
+  }
+}
