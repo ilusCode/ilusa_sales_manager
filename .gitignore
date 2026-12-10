@@ -43,5 +43,8 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# Credenciales locales de MongoDB
+# Local MongoDB credentials
 /mongodb.env
+
+# Local backups
+/backups
