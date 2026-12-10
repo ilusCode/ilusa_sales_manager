@@ -75,6 +75,21 @@ dialog {
   }
 }
 
+.note {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.refund td,
+.refund th {
+  color: var(--warning);
+}
+
+.returned {
+  display: flex;
+  gap: 0.4rem;
+}
+
 .subtitle {
   margin: 1.5rem 0 0.75rem;
   font-size: 1.25rem;

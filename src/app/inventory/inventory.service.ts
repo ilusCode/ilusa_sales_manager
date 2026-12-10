@@ -137,15 +137,15 @@ export class InventoryService {
   }
 
   /**
-   * Returns the products of a canceled sale; skips the ones that no longer exist. Used inside
-   * `Store.save`.
+   * Returns products of a sale, because it was canceled or the customer gave them back; skips the
+   * ones that no longer exist. Used inside `Store.save`.
    */
-  returnSold(sale: SaleReference, lines: ProductQuantity[]): void {
-    this.moveStock('cancellation', sale, lines, 1);
+  returnSold(type: 'cancellation' | 'return', sale: SaleReference, lines: ProductQuantity[]): void {
+    this.moveStock(type, sale, lines, 1);
   }
 
   private moveStock(
-    type: 'sale' | 'saleUpdated' | 'cancellation',
+    type: 'sale' | 'saleUpdated' | 'cancellation' | 'return',
     { id, folio }: SaleReference,
     lines: ProductQuantity[],
     direction: 1 | -1,

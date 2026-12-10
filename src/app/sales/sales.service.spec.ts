@@ -5,7 +5,15 @@ import { DiscountsService } from '../discounts/discounts.service';
 import { HistoryService } from '../history/history.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { CartService } from './cart.service';
-import { amountPaid, balance, paymentText } from './sale';
+import {
+  amountPaid,
+  balance,
+  canReturn,
+  netSale,
+  paymentText,
+  returnableQuantity,
+  suggestedRefund,
+} from './sale';
 import { SalesService } from './sales.service';
 
 const data = {
@@ -331,5 +339,82 @@ describe('SalesService', () => {
 
     const paid = await sell(1);
     await expect(sales.setDueDate(paid.id, '2026-12-20')).rejects.toThrow();
+  });
+
+  it('products already paid can be returned little by little', async () => {
+    const { inventory, sales, id, sell } = await prepare();
+    const { id: otherId } = await inventory.add({ ...data, name: 'Plato', price: 60.3 });
+    const { id: saleId } = await sales.record({
+      lines: [
+        { productId: id, quantity: 2 },
+        { productId: otherId, quantity: 1 },
+      ],
+      paymentMethod: 'card',
+    });
+    const sale = () => sales.get(saleId)!;
+    const giveBack = (quantities: [string, number][], amount: number, restock = true) =>
+      sales.returnProducts(saleId, {
+        quantities: new Map(quantities),
+        amount,
+        paymentMethod: 'cash',
+        restock,
+      });
+    expect(suggestedRefund(sale(), new Map([[id, 1]]))).toBe(19.9);
+
+    for (const quantity of [0, 3, -1, 1.5]) {
+      await expect(giveBack([[id, quantity]], 10)).rejects.toThrow();
+    }
+    await expect(giveBack([], 10)).rejects.toThrow();
+    await expect(giveBack([[id, 1]], 100.11)).rejects.toThrow();
+    await expect(giveBack([[id, 1]], -1)).rejects.toThrow();
+
+    await giveBack([[id, 1]], 19.9);
+    expect(inventory.get(id)?.stock).toBe(4);
+    expect([sale().total, netSale(sale()), returnableQuantity(sale(), id)]).toEqual([
+      100.1, 80.2, 1,
+    ]);
+    await expect(giveBack([[id, 2]], 10)).rejects.toThrow();
+    await expect(sales.cancel(saleId)).rejects.toThrow();
+
+    // Damaged: it does not go back to the inventory.
+    await giveBack([[otherId, 1]], 0, false);
+    expect(inventory.get(otherId)?.stock).toBe(4);
+    // Whatever was kept is returned with the last one.
+    expect(suggestedRefund(sale(), new Map([[id, 1]]))).toBe(80.2);
+    await giveBack([[id, 1]], 80.2);
+    expect(netSale(sale())).toBe(0);
+    expect(canReturn(sale())).toBe(false);
+    const entries = TestBed.inject(HistoryService).entries();
+    expect(entries.filter((e) => e.type === 'return').map((e) => e.changes.length)).toEqual([
+      0, 1, 0, 0, 1,
+    ]);
+
+    const canceled = await sell(1);
+    await sales.cancel(canceled.id);
+    expect(canReturn(sales.get(canceled.id)!)).toBe(false);
+  });
+
+  it('suggests giving back the share of the discount', () => {
+    const line = { sku: '', name: '', cost: 0 };
+    const sale = {
+      id: '',
+      folio: '',
+      date: '',
+      paymentMethod: 'cash',
+      lines: [
+        { ...line, productId: 'a', price: 100, quantity: 2 },
+        { ...line, productId: 'b', price: 50, quantity: 2 },
+      ],
+      total: 270,
+    } as const;
+    const refund = (a: number, b: number) =>
+      suggestedRefund(
+        { ...sale, lines: [...sale.lines] },
+        new Map([
+          ['a', a],
+          ['b', b],
+        ]),
+      );
+    expect([refund(0, 0), refund(1, 0), refund(0, 1), refund(2, 2)]).toEqual([0, 90, 45, 270]);
   });
 });

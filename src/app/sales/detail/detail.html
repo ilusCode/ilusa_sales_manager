@@ -12,6 +12,9 @@
       @if (balance(v) > 0) {
         <span class="badge info">Pendiente de pago</span>
       }
+      @if (v.returns?.length) {
+        <span class="badge">{{ allReturned(v) ? 'Devuelta' : 'Con devolución' }}</span>
+      }
       @if (v.discount) {
         <span class="badge success">Descuento</span>
       }
@@ -40,7 +43,18 @@
           <app-icon name="edit" />
         </button>
       }
-      @if (!v.canceledAt) {
+      @if (canReturn(v)) {
+        <button
+          class="icon-button bordered"
+          type="button"
+          data-tooltip="Devolver productos"
+          aria-label="Devolver productos"
+          (click)="returnProducts.open(v)"
+        >
+          <app-icon name="return" />
+        </button>
+      }
+      @if (!v.canceledAt && !v.returns?.length) {
         <button
           class="icon-button bordered danger"
           type="button"
@@ -171,7 +185,12 @@
                 </div>
               </td>
               <td class="nowrap">{{ l.sku }}</td>
-              <td class="number">{{ l.quantity | number }}</td>
+              <td class="number">
+                {{ l.quantity | number }}
+                @if (returnedQuantity(v, l.productId); as n) {
+                  <div class="note">{{ n | number }} {{ n === 1 ? 'devuelto' : 'devueltos' }}</div>
+                }
+              </td>
               <td class="number">{{ l.price | currency }}</td>
               <td class="number">{{ amount(l) | currency }}</td>
             </tr>
@@ -195,6 +214,18 @@
               <strong>{{ v.total | currency }}</strong>
             </td>
           </tr>
+          @if (v.returns?.length) {
+            <tr class="refund">
+              <th scope="row" colspan="3">Devolución</th>
+              <td class="number" colspan="2">−{{ amountReturned(v) | currency }}</td>
+            </tr>
+            <tr>
+              <th scope="row" colspan="3">Total final</th>
+              <td class="number" colspan="2">
+                <strong>{{ netSale(v) | currency }}</strong>
+              </td>
+            </tr>
+          }
         </tfoot>
       </table>
     </div>
@@ -209,7 +240,7 @@
             <th scope="col">Fecha</th>
             <th scope="col">Forma de pago</th>
             <th scope="col" class="number">Importe</th>
-            @if (!v.canceledAt) {
+            @if (!v.canceledAt && !v.returns?.length) {
               <th scope="col"><span class="visually-hidden">Acciones</span></th>
             }
           </tr>
@@ -220,7 +251,7 @@
               <td>{{ p.date | date: 'd MMM y, h:mm a' }}</td>
               <td>{{ paymentNames[p.paymentMethod] }}</td>
               <td class="number">{{ p.amount | currency }}</td>
-              @if (!v.canceledAt) {
+              @if (!v.canceledAt && !v.returns?.length) {
                 <td class="number">
                   <button
                     class="icon-button danger remove"
@@ -239,6 +270,41 @@
       </table>
     </div>
   }
+
+  @if (v.returns?.length) {
+    <h2 class="subtitle">Devoluciones</h2>
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Productos</th>
+            <th scope="col">Forma de pago</th>
+            <th scope="col">Inventario</th>
+            <th scope="col" class="number">Importe</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of v.returns; track r.id) {
+            <tr>
+              <td>{{ r.date | date: 'd MMM y, h:mm a' }}</td>
+              <td>
+                @for (l of returnedLines(v, r); track l.productId) {
+                  <div class="returned">
+                    <span>{{ l.quantity | number }} ×</span>
+                    <app-product-name [name]="l.name" />
+                  </div>
+                }
+              </td>
+              <td>{{ paymentNames[r.paymentMethod] }}</td>
+              <td>{{ r.restocked ? 'Regresaron' : 'No regresaron' }}</td>
+              <td class="number">{{ r.amount | currency }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 } @else {
   <h1>Venta no encontrada</h1>
   <p>No hay ninguna venta con esta dirección.</p>
@@ -247,6 +313,7 @@
 <app-receipt #receipt />
 <app-record-payment #recordPayment />
 <app-due-date #dueDate />
+<app-return-products #returnProducts />
 
 <dialog
   #paymentDialog

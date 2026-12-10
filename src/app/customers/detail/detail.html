@@ -104,7 +104,16 @@
                 @if (s.canceledAt) {
                   <span class="badge">Cancelada</span>
                 }
-                <span class="total">{{ s.total | currency }}</span>
+                @if (s.returns?.length) {
+                  <span
+                    class="badge"
+                    role="img"
+                    [attr.data-tooltip]="'Se devolvieron ' + (amountReturned(s) | currency)"
+                    [attr.aria-label]="'Se devolvieron ' + (amountReturned(s) | currency)"
+                    ><app-icon name="return"
+                  /></span>
+                }
+                <span class="total">{{ netSale(s) | currency }}</span>
               </td>
               <td class="number">
                 @if (balance(s) > 0) {

@@ -36,9 +36,16 @@ import {
   subtract,
   balance,
   NO_CUSTOMER,
+  amountReturned,
+  canReturn,
+  netSale,
+  returnableQuantity,
+  returnedQuantity,
+  SaleReturn,
   paymentText,
   Sale,
 } from '../sale';
+import { ReturnProducts } from '../return-products/return-products';
 import { SalesService } from '../sales.service';
 
 @Component({
@@ -56,6 +63,7 @@ import { SalesService } from '../sales.service';
     EditProducts,
     RecordPayment,
     ReminderLink,
+    ReturnProducts,
     RouterLink,
     RowLink,
   ],
@@ -88,11 +96,27 @@ export class SaleDetail {
   protected readonly balance = balance;
   protected readonly noCustomer = NO_CUSTOMER;
   protected readonly amount = amount;
+  protected readonly amountReturned = amountReturned;
+  protected readonly canReturn = canReturn;
+  protected readonly netSale = netSale;
+  protected readonly returnedQuantity = returnedQuantity;
   protected readonly subtract = subtract;
   protected readonly countItems = countItems;
   protected readonly submission = new Submission();
   protected readonly error = this.submission.error;
   protected readonly paymentToRemove = signal<Payment | undefined>(undefined);
+
+  protected allReturned(sale: Sale): boolean {
+    return sale.lines.every((l) => returnableQuantity(sale, l.productId) === 0);
+  }
+
+  /** The products of a return, with their names. */
+  protected returnedLines(sale: Sale, { lines }: SaleReturn) {
+    return lines.map((l) => ({
+      ...l,
+      name: sale.lines.find((s) => s.productId === l.productId)?.name ?? '',
+    }));
+  }
 
   /** Its category's icon, in case it has no image. */
   protected icon(productId: string): IconName {

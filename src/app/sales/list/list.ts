@@ -14,6 +14,8 @@ import { SalesTabs } from '../tabs/tabs';
 import {
   SALE_PAYMENT_METHODS,
   SalePaymentMethod,
+  amountReturned,
+  netSale,
   balance,
   NO_CUSTOMER,
   sum,
@@ -43,6 +45,8 @@ export class SaleList {
   private readonly locale = inject(LOCALE_ID);
   protected readonly sales = inject(SalesService).sales;
   protected readonly paidWith = paidWith;
+  protected readonly netSale = netSale;
+  protected readonly amountReturned = amountReturned;
   protected readonly paymentNames = SALE_PAYMENT_METHODS;
   protected readonly truncate = truncate;
   protected readonly maxNameLength = 50;
@@ -125,5 +129,5 @@ function wasPaidWith(sale: Sale, method: string): boolean {
 /** Canceled ones do not count. */
 function sumSales(sales: Sale[]): { quantity: number; total: number } {
   const valid = sales.filter((v) => !v.canceledAt);
-  return { quantity: valid.length, total: sum(valid.map((v) => v.total)) };
+  return { quantity: valid.length, total: sum(valid.map(netSale)) };
 }

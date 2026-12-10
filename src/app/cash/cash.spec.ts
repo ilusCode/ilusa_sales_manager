@@ -57,6 +57,26 @@ describe('dayTotals', () => {
   });
 });
 
+describe('returns', () => {
+  it('take the money out the day they are made', () => {
+    const line = { date: at('2026-12-05'), lines: [], restocked: true } as const;
+    const returned: Sale = {
+      ...base,
+      lines: [],
+      date: at('2026-12-01'),
+      paymentMethod: 'card',
+      returns: [{ ...line, id: 'r', lines: [], amount: 40, paymentMethod: 'cash' }],
+    };
+    expect(activeDays([returned], [])).toEqual(['2026-12-01', '2026-12-05']);
+    expect(netTotal(dayTotals('2026-12-01', [returned], []))).toBe(100);
+    expect(dayTotals('2026-12-05', [returned], []).refunds).toEqual({
+      cash: 40,
+      card: 0,
+      transfer: 0,
+    });
+  });
+});
+
 describe('CashService', () => {
   let api: TestApi;
 

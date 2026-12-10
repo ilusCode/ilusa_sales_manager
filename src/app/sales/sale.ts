@@ -21,6 +21,18 @@ export interface Payment {
   paymentMethod: PaymentMethod;
 }
 
+/** Products the customer gave back after paying for them. */
+export interface SaleReturn {
+  id: string;
+  date: string;
+  lines: { productId: string; quantity: number }[];
+  /** The money given back, and how. */
+  amount: number;
+  paymentMethod: PaymentMethod;
+  /** Whether the products went back to the inventory. */
+  restocked: boolean;
+}
+
 /** Copies the product data, so the sale does not change if it is later updated or removed. */
 export interface SaleLine {
   productId: string;
@@ -62,6 +74,8 @@ export interface Sale {
   dueDate?: string;
   /** How much the customer handed over, if it was in cash and it was entered. */
   received?: number;
+  /** From oldest to newest; the lines and the total stay as they were sold. */
+  returns?: SaleReturn[];
   /** Date it was canceled. */
   canceledAt?: string;
 }
@@ -88,6 +102,48 @@ export function balance(sale: Sale): number {
   return sale.paymentMethod !== 'pending' || sale.canceledAt
     ? 0
     : subtract(sale.total, amountPaid(sale));
+}
+
+/** What has been given back of a sale. */
+export function amountReturned(sale: Sale): number {
+  return sum((sale.returns ?? []).map((r) => r.amount));
+}
+
+/** What the sale is worth after the returns. */
+export function netSale(sale: Sale): number {
+  return subtract(sale.total, amountReturned(sale));
+}
+
+export function returnedQuantity(sale: Sale, productId: string): number {
+  return countItems(
+    (sale.returns ?? []).flatMap((r) => r.lines).filter((l) => l.productId === productId),
+  );
+}
+
+/** How many can still be returned. */
+export function returnableQuantity(sale: Sale, productId: string): number {
+  const sold = sale.lines.find((l) => l.productId === productId)?.quantity ?? 0;
+  return sold - returnedQuantity(sale, productId);
+}
+
+/** Only what is already paid can be returned; otherwise its products are changed. */
+export function canReturn(sale: Sale): boolean {
+  return (
+    !sale.canceledAt &&
+    balance(sale) <= 0 &&
+    sale.lines.some((l) => returnableQuantity(sale, l.productId) > 0)
+  );
+}
+
+/** What to give back for those products, keyed by product, with their share of the discount. */
+export function suggestedRefund(sale: Sale, quantities: ReadonlyMap<string, number>): number {
+  const left = netSale(sale);
+  const quantity = (line: SaleLine) => quantities.get(line.productId) ?? 0;
+  if (sale.lines.every((l) => quantity(l) === returnableQuantity(sale, l.productId))) return left;
+  const full = sum(sale.lines.map(amount));
+  const returned = sum(sale.lines.map((l) => amount({ ...l, quantity: quantity(l) })));
+  if (!full) return 0;
+  return Math.min(left, Math.round((toCents(sale.total) * returned) / full) / 100);
 }
 
 /** How it was paid; a pending sale may end up paid in several ways. */

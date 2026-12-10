@@ -20,7 +20,7 @@ export function cutTicket(
     const entries: [string, number][] = [
       ['Ventas', totals.sales[method]],
       ['Pagos de pendientes', totals.payments[method]],
-      ['Ventas canceladas', -totals.refunds[method]],
+      ['Devoluciones', -totals.refunds[method]],
       ['Gastos', method === 'cash' ? -totals.expenses : 0],
     ];
     return entries

@@ -20,7 +20,7 @@ export interface DayTotals {
   sales: Amounts;
   /** What was paid of the sales left pending. */
   payments: Amounts;
-  /** What was returned for canceled sales, whichever day they were made. */
+  /** What was given back for canceled sales and returns, whichever day they were sold. */
   refunds: Amounts;
   expenses: number;
   /** Sales made that day. */
@@ -104,18 +104,16 @@ export function cashDifference({ counted, totals }: DayCut): number | undefined 
   return counted === undefined ? undefined : subtract(counted, netOf(totals, 'cash'));
 }
 
-export function movementsOf({
-  date,
-  total,
-  paymentMethod,
-  payments = [],
-  canceledAt,
-}: Sale): Movement[] {
+export function movementsOf(sale: Sale): Movement[] {
+  const { date, total, paymentMethod, payments = [], returns = [], canceledAt } = sale;
   const received: Movement[] =
     paymentMethod === 'pending'
       ? payments.map((p) => ({ ...p, type: 'payments' }))
       : [{ date, type: 'sales', paymentMethod, amount: total }];
-  if (!canceledAt) return received;
+  if (!canceledAt) {
+    const refunded = returns.filter((r) => r.amount > 0);
+    return [...received, ...refunded.map((r): Movement => ({ ...r, type: 'refunds' }))];
+  }
   return [
     ...received,
     ...received.map((m): Movement => ({ ...m, type: 'refunds', date: canceledAt })),

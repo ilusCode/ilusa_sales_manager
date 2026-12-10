@@ -1,0 +1,96 @@
+<dialog #dialog aria-labelledby="return-products-title">
+  <h2 id="return-products-title">Devolver productos</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    (click)="close()"
+  >
+    <app-icon name="close" />
+  </button>
+  <form (submit)="$event.preventDefault(); save()" novalidate>
+    <p>¿Cuántos artículos regresa el cliente de la venta {{ sale()?.folio }}?</p>
+    <ul>
+      @for (l of lines(); track l.productId) {
+        <li>
+          <div>
+            <app-product-name [name]="l.name" />
+            <span class="note">{{ l.max | number }} × {{ l.price | currency }}</span>
+          </div>
+          <div class="quantity">
+            <button
+              class="icon-button"
+              type="button"
+              data-tooltip="Quitar uno"
+              [attr.aria-label]="'Quitar uno de ' + l.name"
+              [disabled]="l.quantity === 0"
+              (click)="change(l.productId, l.quantity - 1)"
+            >
+              <app-icon name="minus" />
+            </button>
+            <output [attr.aria-label]="'Cuántos regresan de ' + l.name">{{
+              l.quantity | number
+            }}</output>
+            <button
+              class="icon-button"
+              type="button"
+              data-tooltip="Agregar uno"
+              [attr.aria-label]="'Agregar uno de ' + l.name"
+              [disabled]="l.quantity === l.max"
+              (click)="change(l.productId, l.quantity + 1)"
+            >
+              <app-icon name="plus" />
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <label class="title" for="refund-amount">Dinero que se devuelve</label>
+    <input
+      #amountField
+      id="refund-amount"
+      type="number"
+      min="0"
+      step="0.01"
+      [attr.aria-invalid]="!(amount() >= 0) || amount() > max()"
+      aria-describedby="return-products-error"
+      [value]="isNumber(amount()) ? amount() : ''"
+      (input)="setAmount(amountField.valueAsNumber)"
+    />
+
+    <fieldset>
+      <legend class="title">Cómo se devuelve</legend>
+      <div class="segments">
+        @for (f of paymentMethods; track f[0]) {
+          <label>
+            <input
+              type="radio"
+              name="refund-method"
+              [checked]="f[0] === paymentMethod()"
+              (change)="paymentMethod.set(f[0])"
+            />
+            {{ f[1] }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <label class="check">
+      <input
+        #restockField
+        type="checkbox"
+        [checked]="restock()"
+        (change)="restock.set(restockField.checked)"
+      />
+      Los productos vuelven al inventario
+    </label>
+
+    <p class="error" id="return-products-error" role="alert">{{ error() }}</p>
+    <div class="actions">
+      <button class="button" type="submit" [disabled]="submission.inProgress()">Devolver</button>
+      <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+    </div>
+  </form>
+</dialog>

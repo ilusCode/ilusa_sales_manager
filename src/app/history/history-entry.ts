@@ -10,6 +10,7 @@ export const ENTRY_TYPES = {
   sale: 'Venta',
   saleUpdated: 'Venta modificada',
   cancellation: 'Venta cancelada',
+  return: 'Devolución',
   payment: 'Pago recibido',
   paymentRemoved: 'Pago quitado',
   dueDate: 'Fecha límite de pago',

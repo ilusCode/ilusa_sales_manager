@@ -11,7 +11,7 @@ import { byDueDate } from '../../sales/due';
 import { DueBadge } from '../../sales/due-badge';
 import { RecordPayment } from '../../sales/record-payment/record-payment';
 import { ReminderLink } from '../../sales/reminder-link';
-import { balance, PAYMENT_METHODS, sum } from '../../sales/sale';
+import { amountReturned, balance, netSale, PAYMENT_METHODS, sum } from '../../sales/sale';
 import { SalesService } from '../../sales/sales.service';
 import { truncate } from '../../text';
 import { phoneText } from '../customer';
@@ -62,7 +62,7 @@ export class CustomerDetail {
   protected readonly owed = computed(() => sum(this.pending().map(balance)));
   /** Canceled ones do not count. */
   private readonly valid = computed(() => this.sales().filter((s) => !s.canceledAt));
-  protected readonly bought = computed(() => sum(this.valid().map((s) => s.total)));
+  protected readonly bought = computed(() => sum(this.valid().map(netSale)));
   protected readonly count = computed(() => this.valid().length);
   protected readonly lastPurchase = computed(() => this.valid()[0]?.date);
 
@@ -84,6 +84,8 @@ export class CustomerDetail {
   protected readonly paymentsPaginator = new Paginator(this.payments, () => this.id());
 
   protected readonly balance = balance;
+  protected readonly netSale = netSale;
+  protected readonly amountReturned = amountReturned;
   protected readonly paymentNames = PAYMENT_METHODS;
   protected readonly phoneText = phoneText;
   protected readonly truncate = truncate;

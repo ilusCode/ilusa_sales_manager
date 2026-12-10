@@ -123,7 +123,16 @@
                     <app-icon name="discount" />
                   </span>
                 }
-                <span class="total">{{ v.total | currency }}</span>
+                @if (v.returns?.length) {
+                  <span
+                    class="badge"
+                    role="img"
+                    [attr.data-tooltip]="'Se devolvieron ' + (amountReturned(v) | currency)"
+                    [attr.aria-label]="'Se devolvieron ' + (amountReturned(v) | currency)"
+                    ><app-icon name="return"
+                  /></span>
+                }
+                <span class="total">{{ netSale(v) | currency }}</span>
               </td>
               <td class="number">
                 <button

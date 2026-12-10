@@ -38,7 +38,7 @@ describe('cutTicket', () => {
       'Gastos -$45.50',
       'Tarjeta $0.00',
       'Transferencia $826.00',
-      'Ventas canceladas -$50.00',
+      'Devoluciones -$50.00',
       'TOTAL $1,380.50',
       'semana y cinta $45.50',
       'Debe haber en efectivo $554.50',

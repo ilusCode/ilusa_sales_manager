@@ -64,7 +64,7 @@ export class CashCutDetail {
     return [
       row('Ventas', totals.sales, 1),
       row('Pagos de ventas pendientes', totals.payments, 1),
-      row('Ventas canceladas', totals.refunds, -1),
+      row('Cancelaciones y devoluciones', totals.refunds, -1),
       row('Gastos', spent, -1),
     ];
   });

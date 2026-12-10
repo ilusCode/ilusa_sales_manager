@@ -17,6 +17,11 @@ import {
   SaleLine,
   Payment,
   subtract,
+  canReturn,
+  countItems,
+  netSale,
+  returnableQuantity,
+  SaleReturn,
   balance,
   nextFolio,
   sum,
@@ -33,6 +38,16 @@ export interface SaleInput {
   customerId?: string;
   /** The day it must be paid by; only for pending sales. */
   dueDate?: string;
+}
+
+export interface ReturnInput {
+  /** By product. */
+  quantities: ReadonlyMap<string, number>;
+  /** The money given back. */
+  amount: number;
+  paymentMethod: PaymentMethod;
+  /** Whether the products go back to the inventory. */
+  restock: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -170,13 +185,60 @@ export class SalesService {
     const sale = await this.store.save(() => {
       const sale = this.get(id);
       if (!sale || sale.canceledAt) return undefined;
+      if (sale.returns?.length) throw new Error('Part of the sale was already returned.');
       this.update({ ...sale, canceledAt: new Date().toISOString() });
-      this.inventory.returnSold(sale, sale.lines);
+      this.inventory.returnSold('cancellation', sale, sale.lines);
       return sale;
     });
     if (!sale) return;
     this.notifications.show(
       `Se canceló la venta ${sale.folio} y sus productos volvieron al inventario.`,
+    );
+  }
+
+  /** Records that the customer gave back products they had already paid for. */
+  async returnProducts(id: string, input: ReturnInput): Promise<void> {
+    const { paymentMethod, restock } = input;
+    const { sale, amount } = await this.store.save(() => {
+      const sale = this.get(id);
+      if (!sale || !canReturn(sale)) throw new Error('The sale cannot be returned.');
+      const lines = [...input.quantities].map(([productId, quantity]) => ({ productId, quantity }));
+      const valid = lines.every(
+        ({ productId, quantity }) =>
+          Number.isInteger(quantity) &&
+          quantity > 0 &&
+          quantity <= returnableQuantity(sale, productId),
+      );
+      if (!lines.length || !valid) throw new Error('The quantity is not valid.');
+      const cents = toCents(input.amount);
+      if (!(cents >= 0) || cents > toCents(netSale(sale))) {
+        throw new Error('The amount is not valid.');
+      }
+      const amount = cents / 100;
+      const saleReturn: SaleReturn = {
+        id: crypto.randomUUID(),
+        date: new Date().toISOString(),
+        lines,
+        amount,
+        paymentMethod,
+        restocked: restock,
+      };
+      this.update({ ...sale, returns: [...(sale.returns ?? []), saleReturn] });
+      const items = countItems(lines);
+      this.history.record({
+        type: 'return',
+        name: sale.customer?.name ?? sale.folio,
+        sale: { id: sale.id, folio: sale.folio },
+        detail:
+          `${items} ${items === 1 ? 'artículo' : 'artículos'}. Se devolvieron ` +
+          `${this.money(amount)} (${PAYMENT_METHODS[paymentMethod]})`,
+        changes: [],
+      });
+      if (restock) this.inventory.returnSold('return', sale, lines);
+      return { sale, amount };
+    });
+    this.notifications.show(
+      `Se registró la devolución de la venta ${sale.folio} por ${this.money(amount)}.`,
     );
   }
 
@@ -212,6 +274,7 @@ export class SalesService {
       const sale = this.get(id);
       const payment = sale?.payments?.find((p) => p.id === paymentId);
       if (!sale?.payments || !payment || sale.canceledAt) return undefined;
+      if (sale.returns?.length) throw new Error('Part of the sale was already returned.');
       const newSale = this.update({
         ...sale,
         payments: sale.payments.filter((p) => p !== payment),

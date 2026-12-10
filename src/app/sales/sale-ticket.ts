@@ -10,7 +10,17 @@ import {
   Ticket,
   wrap,
 } from '../downloads/ticket';
-import { countItems, amount, amountPaid, subtract, balance, paymentText, Sale } from './sale';
+import {
+  countItems,
+  amount,
+  amountPaid,
+  amountReturned,
+  netSale,
+  subtract,
+  balance,
+  paymentText,
+  Sale,
+} from './sale';
 
 /** A sale's receipt. */
 export function saleTicket(sale: Sale, locale: string): Ticket {
@@ -41,6 +51,12 @@ export function saleTicket(sale: Sale, locale: string): Ticket {
         ]
       : []),
     ...spread('TOTAL', money(sale.total), true),
+    ...(sale.returns?.length
+      ? [
+          ...spread('Devolución', money(-amountReturned(sale))),
+          ...spread('Total final', money(netSale(sale)), true),
+        ]
+      : []),
     ...(sale.received === undefined
       ? []
       : [
