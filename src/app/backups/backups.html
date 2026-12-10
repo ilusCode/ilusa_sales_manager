@@ -1,0 +1,105 @@
+<div class="page-header">
+  <h1>Respaldos</h1>
+  <button
+    class="icon-button bordered primary"
+    type="button"
+    data-tooltip="Respaldar ahora"
+    aria-label="Respaldar ahora"
+    [disabled]="creating.inProgress()"
+    (click)="create()"
+  >
+    <app-icon name="backup" />
+  </button>
+</div>
+
+<p class="error" role="alert">{{ creating.error() || reading.error() }}</p>
+
+@if (list(); as l) {
+  @if (l.failed && !creating.error()) {
+    <p class="error" role="alert">
+      No se pudo hacer el último respaldo automático. Revisa que la base de datos esté encendida y
+      que haya espacio en el disco.
+    </p>
+  }
+  <p class="note">
+    Se hacen automáticamente cada 10 minutos, si hubo cambios, mientras la aplicación esté iniciada.
+    Se guardan en <span class="folder">{{ folderName(l.folder) }}</span>
+  </p>
+
+  @if (l.backups.length === 0) {
+    <div class="panel empty">
+      <p>Aún no hay respaldos.</p>
+    </div>
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Contenido</th>
+            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of paginator.visible(); track b.id) {
+            <tr>
+              <td class="date">
+                {{ b.date | date: 'd MMM y' }}
+                <div class="note">{{ b.date | date: 'h:mm a' }}</div>
+              </td>
+              <td>{{ content(b) }}</td>
+              <td class="number">
+                <button
+                  class="icon-button restore"
+                  type="button"
+                  data-tooltip="Restaurar"
+                  [attr.aria-label]="
+                    'Restaurar el respaldo del ' + (b.date | date: 'd MMM y, h:mm a')
+                  "
+                  (click)="confirm(b)"
+                >
+                  <app-icon name="restore" />
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [paginator]="paginator" />
+  }
+}
+
+<dialog #dialog aria-labelledby="restore-title" aria-describedby="restore-text">
+  <h2 id="restore-title">¿Restaurar este respaldo?</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    autofocus
+    (click)="close()"
+  >
+    <app-icon name="close" />
+  </button>
+  @if (toRestore(); as b) {
+    <p id="restore-text">
+      Todo quedará como estaba el <strong>{{ b.date | date: 'd MMM y, h:mm a' }}</strong>:
+      {{ content(b) }}. Lo que hayas hecho después se quitará, pero antes se guarda un respaldo por
+      si quieres recuperarlo.
+    </p>
+  }
+  <p class="error" role="alert">{{ restoring.error() }}</p>
+  <div class="actions">
+    <button
+      class="button danger"
+      type="button"
+      [disabled]="restoring.inProgress()"
+      (click)="restore()"
+    >
+      Restaurar
+    </button>
+    <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+  </div>
+</dialog>
