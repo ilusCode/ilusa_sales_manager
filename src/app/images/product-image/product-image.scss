@@ -1,16 +1,16 @@
 :host {
-  --icono: calc(var(--lado) * 0.45);
+  --icon-size: calc(var(--side) * 0.45);
 
   display: grid;
   flex: none;
   place-items: center;
-  width: var(--lado);
-  height: var(--lado);
+  width: var(--side);
+  height: var(--side);
   overflow: hidden;
-  border: 1px solid var(--borde);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--fondo);
-  color: var(--texto-suave);
+  background: var(--background);
+  color: var(--text-muted);
 }
 
 :host:has(img) {

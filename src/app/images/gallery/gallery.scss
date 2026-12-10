@@ -3,17 +3,17 @@
   width: min(16rem, 100%);
 }
 
-.visor {
+.viewer {
   position: relative;
 }
 
-.grande {
-  --lado: 16rem;
+.large {
+  --side: 16rem;
 
   max-width: 100%;
 
-  // Deja el gesto vertical para desplazar la página y el horizontal para cambiar de imagen.
-  &.deslizable {
+  // Leaves vertical gestures for scrolling and horizontal ones for switching images.
+  &.swipeable {
     touch-action: pan-y pinch-zoom;
     user-select: none;
   }
@@ -24,7 +24,7 @@ button {
   cursor: pointer;
 }
 
-.flecha {
+.arrow {
   position: absolute;
   top: 50%;
   display: grid;
@@ -32,27 +32,27 @@ button {
   width: 2.5rem;
   height: 2.5rem;
   padding: 0;
-  border: 1px solid var(--borde);
+  border: 1px solid var(--border);
   border-radius: 50%;
   background: rgb(255 255 255 / 90%);
-  color: var(--acento);
+  color: var(--accent);
   transform: translateY(-50%);
 
   &:hover {
     background: #fff;
-    border-color: var(--acento);
+    border-color: var(--accent);
   }
 
-  &.anterior {
+  &.previous {
     left: 0.5rem;
   }
 
-  &.siguiente {
+  &.next {
     right: 0.5rem;
   }
 }
 
-.posicion {
+.position {
   position: absolute;
   right: 0.5rem;
   bottom: 0.5rem;
@@ -64,20 +64,20 @@ button {
   pointer-events: none;
 }
 
-.miniaturas {
-  --lado: 2.8rem;
+.thumbnails {
+  --side: 2.8rem;
 
   display: flex;
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
 
-.miniatura {
+.thumbnail {
   padding: 0;
   border-radius: 6px;
   background: none;
 
   &[aria-pressed='true'] {
-    box-shadow: 0 0 0 2px var(--acento);
+    box-shadow: 0 0 0 2px var(--accent);
   }
 }
