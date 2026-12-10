@@ -1,0 +1,41 @@
+<dialog #dialogo aria-labelledby="comprobante-titulo">
+  <h2 id="comprobante-titulo">{{ ticket()?.titulo }}</h2>
+  <button
+    class="boton-icono cerrar"
+    type="button"
+    title="Cerrar"
+    aria-label="Cerrar"
+    (click)="cerrar()"
+  >
+    <app-icono nombre="cerrar" />
+  </button>
+  <div class="ticket" tabindex="0" role="group" aria-label="Contenido del comprobante">
+    @for (r of ticket()?.renglones; track $index) {
+      <div [class.negrita]="r.negrita">{{ r.texto }}</div>
+    }
+  </div>
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="acciones">
+    <button
+      class="boton-icono borde"
+      type="button"
+      title="Descargar PDF"
+      aria-label="Descargar PDF"
+      autofocus
+      (click)="descargar()"
+    >
+      <app-icono nombre="descargar" />
+    </button>
+    @if (sePuedeCompartir) {
+      <button
+        class="boton-icono borde"
+        type="button"
+        title="Compartir"
+        aria-label="Compartir"
+        (click)="compartir()"
+      >
+        <app-icono nombre="compartir" />
+      </button>
+    }
+  </div>
+</dialog>

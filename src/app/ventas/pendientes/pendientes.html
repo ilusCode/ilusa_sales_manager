@@ -1,0 +1,100 @@
+<div class="encabezado">
+  <h1>Ventas</h1>
+  <a class="boton" routerLink="/ventas/nueva"><app-icono nombre="mas" />Nueva venta</a>
+</div>
+
+<app-pestanas-ventas />
+<app-registrar-pago #registrarPago />
+
+@if (pendientes().length === 0) {
+  <div class="panel vacio">
+    <p>
+      No hay ventas pendientes de pago. Al hacer una venta, elige «Pendiente de pago» para que
+      aparezca aquí.
+    </p>
+  </div>
+} @else {
+  <dl class="resumen">
+    @for (r of resumen(); track r.nombre) {
+      <div class="panel">
+        <dt>{{ r.nombre }}</dt>
+        <dd>
+          <strong>{{ r.total | currency }}</strong>
+          {{ r.cantidad | number }} {{ r.cantidad === 1 ? 'venta' : 'ventas' }}
+        </dd>
+      </div>
+    }
+  </dl>
+
+  <div class="filtros">
+    <input
+      #buscar
+      type="search"
+      aria-label="Buscar por folio o cliente"
+      placeholder="Buscar por folio o cliente"
+      [value]="busqueda()"
+      (input)="busqueda.set(buscar.value)"
+    />
+  </div>
+
+  @if (filtradas().length === 0) {
+    <div class="panel vacio">
+      <p>Ninguna venta pendiente coincide con la búsqueda.</p>
+      <button class="boton secundario" type="button" (click)="busqueda.set('')">
+        Quitar búsqueda
+      </button>
+    </div>
+  } @else {
+    <div class="panel tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Folio</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Cliente</th>
+            <th scope="col" class="numero">Total</th>
+            <th scope="col" class="numero">Pagado</th>
+            <th scope="col" class="numero">Falta</th>
+            <th scope="col"><span class="oculto">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (v of paginador.visibles(); track v.id) {
+            <tr>
+              <td class="junto">
+                <a [routerLink]="['/ventas', v.id]">{{ v.folio }}</a>
+              </td>
+              <td class="junto">{{ v.fecha | date: 'd MMM y' }}</td>
+              <td class="cliente">
+                {{ v.cliente?.nombre }}
+                @if (telefono(v); as t) {
+                  <div>
+                    <a class="junto" [href]="'tel:+52' + t">{{ textoTelefono(t) }}</a>
+                  </div>
+                }
+              </td>
+              <td class="numero">{{ v.total | currency }}</td>
+              <td class="numero">{{ pagado(v) | currency }}</td>
+              <td class="numero">
+                <strong>{{ saldo(v) | currency }}</strong>
+              </td>
+              <td class="numero">
+                <button
+                  class="boton-icono exito pagar"
+                  type="button"
+                  title="Registrar pago"
+                  [attr.aria-label]="'Registrar pago de la venta ' + v.folio"
+                  (click)="registrarPago.abrir(v)"
+                >
+                  <app-icono nombre="pago" />
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginado [paginador]="paginador" />
+  }
+}

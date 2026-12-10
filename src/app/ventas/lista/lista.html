@@ -1,0 +1,119 @@
+<div class="encabezado">
+  <h1>Ventas</h1>
+  <a class="boton" routerLink="/ventas/nueva"><app-icono nombre="mas" />Nueva venta</a>
+</div>
+
+<app-pestanas-ventas />
+<app-comprobante #comprobante />
+
+@if (ventas().length === 0) {
+  <div class="panel vacio">
+    <p>Aún no hay ventas. Registra la primera con «Nueva venta».</p>
+  </div>
+} @else {
+  <dl class="resumen">
+    @for (r of resumen(); track r.nombre) {
+      <div class="panel">
+        <dt>{{ r.nombre }}</dt>
+        <dd>
+          <strong>{{ r.total | currency }}</strong>
+          {{ r.cantidad | number }} {{ r.cantidad === 1 ? 'venta' : 'ventas' }}
+        </dd>
+      </div>
+    }
+  </dl>
+
+  <div class="filtros">
+    <input
+      #buscar
+      type="search"
+      aria-label="Buscar por folio, cliente o producto"
+      placeholder="Buscar por folio, cliente o producto"
+      [value]="busqueda()"
+      (input)="busqueda.set(buscar.value)"
+    />
+    <select #pago aria-label="Forma de pago" (change)="formaPago.set(pago.value)">
+      <option value="" [selected]="!formaPago()">Todos los pagos</option>
+      @for (f of formasPago; track f[0]) {
+        <option [value]="f[0]" [selected]="f[0] === formaPago()">{{ f[1] }}</option>
+      }
+    </select>
+    <label>
+      Desde
+      <input #d type="date" [value]="desde()" [max]="hasta()" (change)="desde.set(d.value)" />
+    </label>
+    <label>
+      Hasta
+      <input #h type="date" [value]="hasta()" [min]="desde()" (change)="hasta.set(h.value)" />
+    </label>
+  </div>
+
+  @if (filtradas().length === 0) {
+    <div class="panel vacio">
+      <p>Ninguna venta coincide con los filtros.</p>
+      <button class="boton secundario" type="button" (click)="limpiar()">Quitar filtros</button>
+    </div>
+  } @else {
+    <div class="panel tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Folio</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Productos</th>
+            <th scope="col">Forma de pago</th>
+            <th scope="col" class="numero">Total</th>
+            <th scope="col"><span class="oculto">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (v of paginador.visibles(); track v.id) {
+            <tr [class.cancelada]="v.cancelada">
+              <td class="junto">
+                <a [routerLink]="['/ventas', v.id]">{{ v.folio }}</a>
+              </td>
+              <td class="junto">{{ v.fecha | date: 'd MMM y, h:mm a' }}</td>
+              <td class="cliente">{{ v.cliente?.nombre ?? sinCliente }}</td>
+              <td>
+                {{ v.lineas[0].nombre }}
+                @if (v.lineas.length > 1) {
+                  y {{ v.lineas.length - 1 }} más
+                }
+              </td>
+              <td>
+                @if (saldo(v) > 0) {
+                  <span class="etiqueta info">{{ textoPago(v) }}</span>
+                } @else {
+                  {{ textoPago(v) }}
+                }
+              </td>
+              <td class="numero">
+                @if (v.cancelada) {
+                  <span class="etiqueta">Cancelada</span>
+                }
+                @if (v.descuento) {
+                  <span class="etiqueta exito" [title]="v.descuento.nombre">Descuento</span>
+                }
+                <span class="total">{{ v.total | currency }}</span>
+              </td>
+              <td class="numero">
+                <button
+                  class="boton-icono ver"
+                  type="button"
+                  title="Comprobante"
+                  [attr.aria-label]="'Comprobante de la venta ' + v.folio"
+                  (click)="comprobante.abrir(v)"
+                >
+                  <app-icono nombre="comprobante" />
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginado [paginador]="paginador" />
+  }
+}

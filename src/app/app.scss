@@ -13,6 +13,11 @@ header {
   text-decoration: none;
 }
 
+nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
 nav a {
   display: block;
   padding: 1rem 0;
@@ -23,6 +28,23 @@ nav a {
   &.activo {
     color: var(--acento);
     border-color: var(--acento);
+  }
+}
+
+// En el celular, el menú baja a su propio renglón.
+@media (max-width: 44rem) {
+  header {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 0.75rem;
+  }
+
+  nav {
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    font-size: 0.875rem;
+    overflow-x: auto;
   }
 }
 

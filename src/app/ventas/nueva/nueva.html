@@ -1,0 +1,285 @@
+<p><a routerLink="/ventas">Volver a ventas</a></p>
+<div class="encabezado">
+  <h1>Nueva venta</h1>
+</div>
+
+<div class="columnas">
+  <section aria-label="Productos">
+    <div class="filtros">
+      <input
+        #buscar
+        type="search"
+        aria-label="Buscar por nombre o SKU"
+        placeholder="Buscar por nombre o SKU"
+        autocomplete="off"
+        [value]="busqueda()"
+        (input)="busqueda.set(buscar.value)"
+        (keydown.enter)="agregarBuscado()"
+      />
+      <select #filtro aria-label="Categoría" (change)="categoria.set(filtro.value)">
+        <option value="" [selected]="!categoria()">Todas las categorías</option>
+        @for (c of categorias.nombres(); track c) {
+          <option [value]="c" [selected]="c === categoria()">{{ c }}</option>
+        }
+      </select>
+    </div>
+
+    @if (filtrados().length === 0) {
+      <div class="panel vacio">
+        <p>
+          {{
+            busqueda() || categoria()
+              ? 'Ningún producto coincide con la búsqueda.'
+              : 'Aún no hay productos. Agrégalos primero en el inventario.'
+          }}
+        </p>
+      </div>
+    } @else {
+      <ul class="panel productos">
+        @for (p of paginador.visibles(); track p.id) {
+          <li>
+            <button
+              type="button"
+              [disabled]="carrito.cantidad(p.id) >= p.existencia"
+              (click)="carrito.agregar(p)"
+            >
+              <app-imagen-producto
+                [url]="imagenes.url(p.id)"
+                [icono]="categorias.icono(p.categoria)"
+              />
+              <span class="datos">
+                <span>{{ p.nombre }}</span>
+                <span class="nota">
+                  {{ p.sku }} ·
+                  @if (p.existencia === 0) {
+                    Agotado
+                  } @else {
+                    {{ p.existencia | number }} en existencia
+                  }
+                  @if (carrito.cantidad(p.id); as n) {
+                    · <strong>{{ n | number }} en la venta</strong>
+                  }
+                </span>
+              </span>
+              <span class="numero">{{ p.precio | currency }}</span>
+              <app-icono nombre="agregar" />
+            </button>
+          </li>
+        }
+      </ul>
+      <app-paginado [paginador]="paginador" />
+    }
+  </section>
+
+  <section class="panel carrito" #resumen aria-labelledby="carrito-titulo">
+    <h2 id="carrito-titulo">Venta</h2>
+
+    <div>
+      <label class="titulo" for="cliente">Cliente</label>
+      <div class="con-boton">
+        <select #cliente id="cliente" (change)="carrito.clienteId.set(cliente.value)">
+          <option value="" [selected]="!carrito.cliente()">{{ sinCliente }}</option>
+          @for (c of clientes(); track c.id) {
+            <option [value]="c.id" [selected]="c.id === carrito.clienteId()">
+              {{ c.nombre }}
+              @if (c.telefono) {
+                · {{ textoTelefono(c.telefono) }}
+              }
+            </option>
+          }
+        </select>
+        <a
+          class="boton-icono borde"
+          title="Nuevo cliente"
+          aria-label="Nuevo cliente"
+          routerLink="/clientes/nuevo"
+          [queryParams]="{ desde: 'venta' }"
+        >
+          <app-icono nombre="nuevoCliente" />
+        </a>
+      </div>
+    </div>
+
+    @if (carrito.lineas().length === 0) {
+      <p class="nota">Pulsa un producto para agregarlo.</p>
+    } @else {
+      <ul class="lineas">
+        @for (l of carrito.lineas(); track l.producto.id) {
+          <li>
+            <div class="renglon">
+              <span class="nombre">{{ l.producto.nombre }}</span>
+              <button
+                class="boton-icono peligro"
+                type="button"
+                title="Quitar"
+                [attr.aria-label]="'Quitar ' + l.producto.nombre"
+                (click)="carrito.quitar(l.producto.id)"
+              >
+                <app-icono nombre="eliminar" />
+              </button>
+            </div>
+            <div class="renglon">
+              <div class="cantidad">
+                <button
+                  class="boton-icono"
+                  type="button"
+                  title="Quitar uno"
+                  [attr.aria-label]="'Quitar uno de ' + l.producto.nombre"
+                  [disabled]="!(l.cantidad > 1)"
+                  (click)="carrito.cambiar(l.producto.id, l.cantidad - 1)"
+                >
+                  <app-icono nombre="menos" />
+                </button>
+                <input
+                  #cantidad
+                  type="number"
+                  min="1"
+                  step="1"
+                  [attr.aria-label]="'Cantidad de ' + l.producto.nombre"
+                  [attr.aria-invalid]="!!l.error"
+                  [value]="esNumero(l.cantidad) ? l.cantidad : ''"
+                  (input)="carrito.cambiar(l.producto.id, cantidad.valueAsNumber)"
+                />
+                <button
+                  class="boton-icono"
+                  type="button"
+                  title="Agregar uno"
+                  [attr.aria-label]="'Agregar uno de ' + l.producto.nombre"
+                  [disabled]="l.cantidad >= l.producto.existencia"
+                  (click)="carrito.agregar(l.producto)"
+                >
+                  <app-icono nombre="mas" />
+                </button>
+              </div>
+              <span class="nota">× {{ l.producto.precio | currency }}</span>
+              <span class="numero">{{ l.subtotal | currency }}</span>
+            </div>
+            <p class="error" role="alert">{{ l.error }}</p>
+          </li>
+        }
+      </ul>
+
+      @if (descuentos().length) {
+        <div>
+          <label class="titulo" for="descuento">Descuento</label>
+          <select
+            #elegido
+            id="descuento"
+            aria-describedby="descuento-aviso"
+            (change)="carrito.descuentoId.set(elegido.value)"
+          >
+            <option value="" [selected]="!carrito.descuentoId()">Sin descuento</option>
+            @for (d of descuentos(); track d.id) {
+              <option [value]="d.id" [selected]="d.id === carrito.descuentoId()">
+                {{ d.nombre }}
+                @if (d.tipo !== 'costo') {
+                  ({{ textoValor(d, locale) }})
+                }
+              </option>
+            }
+          </select>
+          <p class="nota" id="descuento-aviso" role="status">
+            @if (descuentoSinEfecto(); as d) {
+              @if (carrito.subtotal() < d.compraMinima) {
+                No aplica: pide una compra mínima de {{ d.compraMinima | currency }}.
+              } @else {
+                No aplica a los productos de esta venta.
+              }
+            }
+          </p>
+        </div>
+      }
+
+      <fieldset>
+        <legend class="titulo">Forma de pago</legend>
+        <div class="segmentos">
+          @for (f of formasPago; track f[0]) {
+            <label>
+              <input
+                type="radio"
+                name="forma-pago"
+                [checked]="f[0] === formaPago()"
+                (change)="formaPago.set(f[0])"
+              />
+              {{ f[1] }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      @if (formaPago() === 'efectivo') {
+        <div>
+          <label class="titulo" for="recibido">Pago recibido (opcional)</label>
+          <input
+            #pago
+            id="recibido"
+            type="number"
+            min="0"
+            step="0.01"
+            [attr.aria-invalid]="(cambio() ?? 0) < 0"
+            aria-describedby="cambio"
+            [value]="esNumero(recibido()) ? recibido() : ''"
+            (input)="recibido.set(pago.valueAsNumber)"
+          />
+          <p id="cambio" role="status">
+            @if (cambio(); as c) {
+              @if (c < 0) {
+                <span class="error">Faltan {{ -c | currency }}</span>
+              } @else {
+                Cambio: <strong>{{ c | currency }}</strong>
+              }
+            } @else if (cambio() === 0) {
+              Pago exacto
+            }
+          </p>
+        </div>
+      }
+
+      @if (pendiente()) {
+        <p class="nota" role="status">
+          @if (carrito.cliente(); as c) {
+            Quedará a nombre de <strong>{{ c.nombre }}</strong>. Podrás registrar sus pagos en
+            «Pendientes de pago».
+          } @else {
+            <span class="error">Elige un cliente para dejar la venta pendiente de pago.</span>
+          }
+        </p>
+      }
+
+      @if (carrito.descuento(); as d) {
+        <div>
+          <div class="renglon">
+            <span>Subtotal</span>
+            <span>{{ carrito.subtotal() | currency }}</span>
+          </div>
+          <div class="renglon descuento">
+            <span>{{ d.nombre }}</span>
+            <span>−{{ d.importe | currency }}</span>
+          </div>
+        </div>
+      }
+      <div class="renglon total">
+        <span
+          >Total ({{ articulos() | number }}
+          {{ articulos() === 1 ? 'artículo' : 'artículos' }})</span
+        >
+        <strong>{{ carrito.total() | currency }}</strong>
+      </div>
+      <p class="error" role="alert">{{ error() }}</p>
+      <button class="boton" type="button" [disabled]="!puedeCobrar()" (click)="cobrar()">
+        {{ pendiente() ? 'Dejar pendiente' : 'Cobrar' }} {{ carrito.total() | currency }}
+      </button>
+      <button class="boton secundario" type="button" (click)="vaciar()">Vaciar venta</button>
+    }
+  </section>
+</div>
+
+@if (carrito.lineas().length > 0) {
+  <button
+    class="boton ir-a-venta"
+    type="button"
+    (click)="resumen.scrollIntoView({ behavior: 'smooth' })"
+  >
+    Ver venta ({{ articulos() | number }}) · {{ carrito.total() | currency }}
+  </button>
+}

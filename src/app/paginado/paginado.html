@@ -1,0 +1,37 @@
+@let p = paginador();
+<div class="paginado">
+  <span role="status">
+    Mostrando {{ p.inicio() + 1 }}–{{ p.inicio() + p.visibles().length }} de {{ p.total() }}
+  </span>
+  <label>
+    Por página
+    <select #tamano (change)="p.porPagina.set(+tamano.value)">
+      @for (t of tamanos; track t) {
+        <option [value]="t" [selected]="t === p.porPagina()">{{ t }}</option>
+      }
+    </select>
+  </label>
+  <nav aria-label="Páginas">
+    <button
+      class="boton-icono borde"
+      title="Anterior"
+      aria-label="Anterior"
+      type="button"
+      [disabled]="p.pagina() === 1"
+      (click)="p.irA(p.pagina() - 1)"
+    >
+      <app-icono nombre="anterior" />
+    </button>
+    <span>Página {{ p.pagina() }} de {{ p.totalPaginas() }}</span>
+    <button
+      class="boton-icono borde"
+      title="Siguiente"
+      aria-label="Siguiente"
+      type="button"
+      [disabled]="p.pagina() === p.totalPaginas()"
+      (click)="p.irA(p.pagina() + 1)"
+    >
+      <app-icono nombre="siguiente" />
+    </button>
+  </nav>
+</div>
