@@ -1,0 +1,253 @@
+import { formatCurrency } from '@angular/common';
+import { inject, Injectable, LOCALE_ID } from '@angular/core';
+import { CustomersService } from '../customers/customers.service';
+import { Store } from '../data/store.service';
+import { DiscountableLine } from '../discounts/discount';
+import { DiscountsService } from '../discounts/discounts.service';
+import { HistoryService } from '../history/history.service';
+import { InventoryService } from '../inventory/inventory.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import {
+  toCents,
+  PaymentMethod,
+  PAYMENT_METHODS,
+  SalePaymentMethod,
+  amount,
+  SaleLine,
+  Payment,
+  subtract,
+  balance,
+  nextFolio,
+  sum,
+  Sale,
+} from './sale';
+
+export interface SaleInput {
+  lines: { productId: string; quantity: number }[];
+  paymentMethod: SalePaymentMethod;
+  /** The one that was shown; never silently charges another if something changed meanwhile. */
+  total?: number;
+  received?: number;
+  discountId?: string;
+  customerId?: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class SalesService {
+  private readonly store = inject(Store);
+  private readonly customers = inject(CustomersService);
+  private readonly discounts = inject(DiscountsService);
+  private readonly history = inject(HistoryService);
+  private readonly inventory = inject(InventoryService);
+  private readonly notifications = inject(NotificationsService);
+  private readonly locale = inject(LOCALE_ID);
+  /** From oldest to newest. */
+  readonly sales = this.store.list('sales');
+
+  get(id: string): Sale | undefined {
+    return this.sales().find((v) => v.id === id);
+  }
+
+  /** Records the sale and takes the products out of the inventory. */
+  async record(input: SaleInput): Promise<Sale> {
+    const sale = await this.store.save(() => {
+      const newSale = this.create(input);
+      this.store.put('sales', [...this.sales(), newSale]);
+      this.inventory.takeSold(newSale, input.lines);
+      return newSale;
+    });
+    this.notifications.show(
+      `Se registró la venta ${sale.folio} por ${this.money(sale.total)}${
+        sale.paymentMethod === 'pending' ? ', pendiente de pago' : ''
+      }.`,
+    );
+    return sale;
+  }
+
+  private create({
+    lines,
+    total: expected,
+    paymentMethod,
+    received,
+    discountId,
+    customerId,
+  }: SaleInput): Sale {
+    if (!lines.length) throw new Error('The sale has no products.');
+    const customer = customerId ? this.customers.get(customerId) : undefined;
+    if (customerId && !customer) throw new Error('The customer no longer exists.');
+    const saleLines = lines.map(({ productId, quantity }): SaleLine => {
+      const product = this.inventory.get(productId);
+      if (!product) throw new Error('A product no longer exists.');
+      const { sku, name, price, cost } = product;
+      return { productId, sku, name, price, cost, quantity };
+    });
+    const discount = discountId && this.discounts.apply(discountId, this.withCategory(saleLines));
+    if (discountId && !discount) throw new Error('The discount no longer applies.');
+    const total = subtract(sum(saleLines.map(amount)), discount ? discount.amount : 0);
+    if (expected !== undefined && expected !== total) throw new Error('The total changed.');
+    if (paymentMethod === 'pending' && (!customer || total <= 0)) {
+      throw new Error('A pending sale needs a customer and a total.');
+    }
+    if (received !== undefined && subtract(received, total) < 0) {
+      throw new Error('The payment does not cover the total.');
+    }
+    return {
+      id: crypto.randomUUID(),
+      folio: nextFolio(this.sales()),
+      date: new Date().toISOString(),
+      ...(customer && { customer: { id: customer.id, name: customer.name } }),
+      lines: saleLines,
+      total,
+      ...(discount && { discount }),
+      paymentMethod,
+      ...(paymentMethod === 'cash' && received !== undefined && { received }),
+    };
+  }
+
+  /**
+   * How a sale would be with only those products and quantities, at the prices it was sold. The
+   * quantities are keyed by product.
+   */
+  revise(sale: Sale, quantities: ReadonlyMap<string, number>): Sale {
+    const { discount: previous, ...data } = sale;
+    const lines = sale.lines.flatMap((l) => {
+      const quantity = quantities.get(l.productId);
+      return quantity === undefined ? [] : [{ ...l, quantity }];
+    });
+    const discount =
+      previous &&
+      this.discounts.recalculate(previous, this.withCategory(sale.lines), this.withCategory(lines));
+    const total = subtract(sum(lines.map(amount)), discount?.amount ?? 0);
+    return { ...data, lines, total, ...(discount && { discount }) };
+  }
+
+  /**
+   * Changes the quantities of a pending sale, or takes products off it, and adjusts the inventory.
+   * `expected` is the total that was shown.
+   */
+  async updateProducts(
+    id: string,
+    quantities: ReadonlyMap<string, number>,
+    expected: number,
+  ): Promise<void> {
+    const sale = await this.store.save(() => {
+      const previous = this.get(id);
+      if (!previous || balance(previous) <= 0) throw new Error('The sale is not pending.');
+      const sale = this.revise(previous, quantities);
+      if (!sale.lines.length) throw new Error('The sale has no products.');
+      if (sale.lines.some((l) => !Number.isInteger(l.quantity) || l.quantity < 1)) {
+        throw new Error('The quantity is not valid.');
+      }
+      if (sale.total !== expected) throw new Error('The total changed.');
+      if (sale.total <= 0 || balance(sale) < 0) {
+        throw new Error('The total does not cover what was already paid.');
+      }
+      const moved = previous.lines
+        .map(({ productId, quantity }) => ({
+          productId,
+          quantity: (quantities.get(productId) ?? 0) - quantity,
+        }))
+        .filter((l) => l.quantity);
+      if (!moved.length) return undefined;
+      this.inventory.adjustSold(sale, moved);
+      return this.update(sale);
+    });
+    if (!sale) return;
+    this.notifications.show(
+      `Se modificó la venta ${sale.folio}. ` +
+        (balance(sale) > 0 ? `Ahora el total es ${this.money(sale.total)}.` : 'Ya quedó pagada.'),
+    );
+  }
+
+  /** Cancels the sale and returns its products to the inventory. */
+  async cancel(id: string): Promise<void> {
+    const sale = await this.store.save(() => {
+      const sale = this.get(id);
+      if (!sale || sale.canceledAt) return undefined;
+      this.update({ ...sale, canceledAt: new Date().toISOString() });
+      this.inventory.returnSold(sale, sale.lines);
+      return sale;
+    });
+    if (!sale) return;
+    this.notifications.show(
+      `Se canceló la venta ${sale.folio} y sus productos volvieron al inventario.`,
+    );
+  }
+
+  /** Records a payment, full or partial, for a pending sale. */
+  async recordPayment(id: string, amount: number, paymentMethod: PaymentMethod): Promise<void> {
+    const { sale, payment } = await this.store.save(() => {
+      const previous = this.get(id);
+      if (!previous) throw new Error('The sale no longer exists.');
+      const cents = toCents(amount);
+      if (!(cents > 0) || cents > toCents(balance(previous))) {
+        throw new Error('The payment is not valid.');
+      }
+      const payment: Payment = {
+        id: crypto.randomUUID(),
+        date: new Date().toISOString(),
+        amount: cents / 100,
+        paymentMethod,
+      };
+      const sale = this.update({ ...previous, payments: [...(previous.payments ?? []), payment] });
+      this.logPayment('payment', sale, payment);
+      return { sale, payment };
+    });
+    const remaining = balance(sale);
+    this.notifications.show(
+      `Se registró un pago de ${this.money(payment.amount)} de la venta ${sale.folio}. ` +
+        (remaining > 0 ? `Falta ${this.money(remaining)}.` : 'Ya quedó pagada.'),
+    );
+  }
+
+  /** Removes a payment recorded by mistake. */
+  async removePayment(id: string, paymentId: string): Promise<void> {
+    const removed = await this.store.save(() => {
+      const sale = this.get(id);
+      const payment = sale?.payments?.find((p) => p.id === paymentId);
+      if (!sale?.payments || !payment || sale.canceledAt) return undefined;
+      const newSale = this.update({
+        ...sale,
+        payments: sale.payments.filter((p) => p !== payment),
+      });
+      this.logPayment('paymentRemoved', newSale, payment);
+      return { sale, payment };
+    });
+    if (!removed) return;
+    this.notifications.show(
+      `Se quitó un pago de ${this.money(removed.payment.amount)} de la venta ${removed.sale.folio}.`,
+    );
+  }
+
+  /** Some discounts depend on it. */
+  private withCategory(lines: SaleLine[]): DiscountableLine[] {
+    return lines.map((l) => ({
+      ...l,
+      category: this.inventory.get(l.productId)?.category ?? '',
+    }));
+  }
+
+  private update(sale: Sale): Sale {
+    this.store.put(
+      'sales',
+      this.sales().map((v) => (v.id === sale.id ? sale : v)),
+    );
+    return sale;
+  }
+
+  private logPayment(type: 'payment' | 'paymentRemoved', sale: Sale, payment: Payment): void {
+    this.history.record({
+      type,
+      name: sale.customer?.name ?? sale.folio,
+      sale: { id: sale.id, folio: sale.folio },
+      detail:
+        `${this.money(payment.amount)} (${PAYMENT_METHODS[payment.paymentMethod]}). ` +
+        `Saldo: ${this.money(balance(sale))}`,
+      changes: [],
+    });
+  }
+
+  private money(amount: number): string {
+    return formatCurrency(amount, this.locale, '$', 'MXN');
+  }
+}

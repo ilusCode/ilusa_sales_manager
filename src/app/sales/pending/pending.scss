@@ -1,4 +1,4 @@
-.resumen {
+.summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: 1rem;
@@ -10,7 +10,7 @@
 
   dt,
   dd {
-    color: var(--texto-suave);
+    color: var(--text-muted);
     font-size: 0.875rem;
   }
 
@@ -20,32 +20,21 @@
 
   strong {
     display: block;
-    color: var(--texto);
+    color: var(--text);
     font-size: 1.4rem;
     line-height: 1.3;
   }
 }
 
-.etiqueta {
-  margin-right: 0.5rem;
-}
-
-.cliente {
+.customer {
+  min-width: 10rem;
   overflow-wrap: anywhere;
 }
 
-.junto {
+.nowrap {
   white-space: nowrap;
 }
 
-.cancelada {
-  color: var(--texto-suave);
-
-  .total {
-    text-decoration: line-through;
-  }
-}
-
-.ver {
+.pay {
   margin: -0.4rem 0;
 }

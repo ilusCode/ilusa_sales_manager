@@ -1,4 +1,4 @@
-.columnas {
+.columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 23rem;
   align-items: start;
@@ -11,18 +11,18 @@ ul {
   list-style: none;
 }
 
-.nota {
-  color: var(--texto-suave);
+.note {
+  color: var(--text-muted);
   font-size: 0.875rem;
 }
 
-.productos {
-  --lado: 3rem;
+.products {
+  --side: 3rem;
 
   overflow: hidden;
 
   li + li {
-    border-top: 1px solid var(--borde);
+    border-top: 1px solid var(--border);
   }
 
   button {
@@ -39,7 +39,7 @@ ul {
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--acento) 6%, transparent);
+      background: color-mix(in srgb, var(--accent) 6%, transparent);
     }
 
     &:focus-visible {
@@ -52,23 +52,23 @@ ul {
     }
   }
 
-  app-icono {
-    color: var(--texto-suave);
+  app-icon {
+    color: var(--text-muted);
   }
 
-  button:not(:disabled) > app-icono {
-    color: var(--exito);
+  button:not(:disabled) > app-icon {
+    color: var(--success);
   }
 }
 
-.datos {
+.info-block {
   display: grid;
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.carrito {
+.cart {
   position: sticky;
   top: 1rem;
   display: grid;
@@ -86,44 +86,29 @@ ul {
     margin: 0;
   }
 
-  > .boton {
+  > .button {
     width: 100%;
   }
 }
 
-.lineas li {
+.lines li {
   padding: 0.5rem 0;
-  border-bottom: 1px solid var(--borde);
+  border-bottom: 1px solid var(--border);
 }
 
-.renglon {
+.row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
-.nombre {
+.name {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.cantidad {
-  display: flex;
-  align-items: center;
-
-  input {
-    width: 4.5rem;
-    text-align: center;
-    appearance: textfield;
-
-    &::-webkit-inner-spin-button {
-      appearance: none;
-    }
-  }
-}
-
-.con-boton {
+.with-button {
   display: flex;
   gap: 0.5rem;
 
@@ -132,8 +117,8 @@ ul {
   }
 }
 
-.descuento {
-  color: var(--exito);
+.discount {
+  color: var(--success);
 }
 
 .total strong {
@@ -147,7 +132,7 @@ fieldset {
   border: 0;
 }
 
-.titulo {
+.title {
   display: block;
   margin-bottom: 0.25rem;
   padding: 0;
@@ -167,21 +152,21 @@ fieldset {
   }
 }
 
-.ir-a-venta {
+.go-to-sale {
   display: none;
 }
 
 @media (max-width: 56rem) {
-  .columnas {
+  .columns {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .carrito {
+  .cart {
     position: static;
     max-height: none;
   }
 
-  .ir-a-venta {
+  .go-to-sale {
     position: sticky;
     bottom: 1rem;
     display: block;

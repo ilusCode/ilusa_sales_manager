@@ -1,0 +1,288 @@
+<p>
+  <a class="back" routerLink="/sales"><app-icon name="back" />Volver a ventas</a>
+</p>
+
+@if (sale(); as v) {
+  <div class="page-header">
+    <h1>
+      Venta {{ v.folio }}
+      @if (v.canceledAt) {
+        <span class="badge">Cancelada</span>
+      }
+      @if (balance(v) > 0) {
+        <span class="badge info">Pendiente de pago</span>
+      }
+      @if (v.discount) {
+        <span class="badge success">Descuento</span>
+      }
+    </h1>
+    <div class="actions">
+      @if (balance(v) > 0) {
+        <button
+          class="icon-button bordered success"
+          type="button"
+          data-tooltip="Registrar pago"
+          aria-label="Registrar pago"
+          (click)="recordPayment.open(v)"
+        >
+          <app-icon name="payment" />
+        </button>
+      }
+      @if (balance(v) > 0 && !editing()) {
+        <button
+          class="icon-button bordered"
+          type="button"
+          data-tooltip="Modificar productos"
+          aria-label="Modificar productos"
+          (click)="editingId.set(v.id)"
+        >
+          <app-icon name="edit" />
+        </button>
+      }
+      @if (!v.canceledAt) {
+        <button
+          class="icon-button bordered danger"
+          type="button"
+          data-tooltip="Cancelar venta"
+          aria-label="Cancelar venta"
+          (click)="confirm()"
+        >
+          <app-icon name="cancel" />
+        </button>
+      }
+      <button
+        class="icon-button bordered"
+        type="button"
+        data-tooltip="Comprobante"
+        aria-label="Comprobante"
+        (click)="receipt.open(ticket(v))"
+      >
+        <app-icon name="receipt" />
+      </button>
+      <a
+        class="icon-button bordered primary"
+        data-tooltip="Nueva venta"
+        aria-label="Nueva venta"
+        routerLink="/sales/new"
+        ><app-icon name="plus"
+      /></a>
+    </div>
+  </div>
+
+  <dl class="panel">
+    <div>
+      <dt>Fecha</dt>
+      <dd>{{ v.date | date: 'd MMM y, h:mm a' }}</dd>
+    </div>
+    <div>
+      <dt>Cliente</dt>
+      <dd>
+        @if (v.customer && customerExists(v.customer.id)) {
+          <a [routerLink]="['/customers', v.customer.id, 'edit']">{{ v.customer.name }}</a>
+        } @else {
+          {{ v.customer?.name ?? noCustomer }}
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Forma de pago</dt>
+      <dd>{{ paymentText(v) }}</dd>
+    </div>
+    @if (v.received !== undefined) {
+      <div>
+        <dt>Pago recibido</dt>
+        <dd>{{ v.received | currency }}</dd>
+      </div>
+      <div>
+        <dt>Cambio</dt>
+        <dd>{{ subtract(v.received, v.total) | currency }}</dd>
+      </div>
+    }
+    @if (v.paymentMethod === 'pending') {
+      <div>
+        <dt>Pagado</dt>
+        <dd>{{ amountPaid(v) | currency }}</dd>
+      </div>
+      @if (balance(v) > 0) {
+        <div>
+          <dt>Falta por pagar</dt>
+          <dd>
+            <strong>{{ balance(v) | currency }}</strong>
+          </dd>
+        </div>
+      }
+    }
+    @if (v.canceledAt) {
+      <div>
+        <dt>Cancelada el</dt>
+        <dd>{{ v.canceledAt | date: 'd MMM y, h:mm a' }}</dd>
+      </div>
+    }
+  </dl>
+
+  @if (editing()) {
+    <app-edit-products [sale]="v" (done)="editingId.set('')" />
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col">SKU</th>
+            <th scope="col" class="number">Cantidad</th>
+            <th scope="col" class="number">Precio</th>
+            <th scope="col" class="number">Importe</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of v.lines; track l.productId) {
+            <tr appRowLink>
+              <td>
+                <div class="product">
+                  <app-product-image [url]="images.url(l.productId)" [icon]="icon(l.productId)" />
+                  @if (exists(l.productId)) {
+                    <a class="name-link" [routerLink]="['/inventory', l.productId]"
+                      ><app-product-name [name]="l.name"
+                    /></a>
+                  } @else {
+                    <app-product-name [name]="l.name" />
+                  }
+                </div>
+              </td>
+              <td class="nowrap">{{ l.sku }}</td>
+              <td class="number">{{ l.quantity | number }}</td>
+              <td class="number">{{ l.price | currency }}</td>
+              <td class="number">{{ amount(l) | currency }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          @if (v.discount; as d) {
+            <tr>
+              <th scope="row" colspan="3">Subtotal</th>
+              <td class="number" colspan="2">{{ subtract(v.total, -d.amount) | currency }}</td>
+            </tr>
+            <tr class="discount">
+              <th scope="row" colspan="3">Descuento: {{ d.name }}</th>
+              <td class="number" colspan="2">−{{ d.amount | currency }}</td>
+            </tr>
+          }
+          <tr>
+            <th scope="row" colspan="2">Total</th>
+            <td class="number">{{ countItems(v.lines) | number }}</td>
+            <td class="number" colspan="2">
+              <strong>{{ v.total | currency }}</strong>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  }
+
+  @if (v.payments?.length) {
+    <h2 class="subtitle">Pagos</h2>
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Forma de pago</th>
+            <th scope="col" class="number">Importe</th>
+            @if (!v.canceledAt) {
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of v.payments; track p.id) {
+            <tr>
+              <td>{{ p.date | date: 'd MMM y, h:mm a' }}</td>
+              <td>{{ paymentNames[p.paymentMethod] }}</td>
+              <td class="number">{{ p.amount | currency }}</td>
+              @if (!v.canceledAt) {
+                <td class="number">
+                  <button
+                    class="icon-button danger remove"
+                    type="button"
+                    data-tooltip="Quitar pago"
+                    [attr.aria-label]="'Quitar el pago de ' + (p.amount | currency)"
+                    (click)="confirmRemove(p)"
+                  >
+                    <app-icon name="delete" />
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else {
+  <h1>Venta no encontrada</h1>
+  <p>No hay ninguna venta con esta dirección.</p>
+}
+
+<app-receipt #receipt />
+<app-record-payment #recordPayment />
+
+<dialog
+  #paymentDialog
+  aria-labelledby="remove-payment-title"
+  aria-describedby="remove-payment-text"
+>
+  <h2 id="remove-payment-title">¿Quitar este pago?</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    autofocus
+    (click)="closePaymentDialog()"
+  >
+    <app-icon name="close" />
+  </button>
+  <p id="remove-payment-text">
+    Se quitará el pago de <strong>{{ paymentToRemove()?.amount | currency }}</strong> y la venta
+    volverá a deber esa cantidad.
+  </p>
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="actions">
+    <button
+      class="button danger"
+      type="button"
+      [disabled]="submission.inProgress()"
+      (click)="removePayment()"
+    >
+      Quitar
+    </button>
+    <button class="button secondary" type="button" (click)="closePaymentDialog()">Cancelar</button>
+  </div>
+</dialog>
+
+<dialog #dialog aria-labelledby="cancel-title" aria-describedby="cancel-text">
+  <h2 id="cancel-title">¿Cancelar esta venta?</h2>
+  <p id="cancel-text">
+    Los productos de la venta <strong>{{ sale()?.folio }}</strong> volverán al inventario. Esta
+    acción no se puede deshacer.
+    @if (sale(); as v) {
+      @if (amountPaid(v) > 0) {
+        El cliente ya pagó <strong>{{ amountPaid(v) | currency }}</strong>: recuerda devolvérselo.
+      }
+    }
+  </p>
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="actions">
+    <button
+      class="button danger"
+      type="button"
+      [disabled]="submission.inProgress()"
+      (click)="cancel()"
+    >
+      Cancelar venta
+    </button>
+    <button class="button secondary" type="button" autofocus (click)="close()">
+      <app-icon name="back" />Volver
+    </button>
+  </div>
+</dialog>

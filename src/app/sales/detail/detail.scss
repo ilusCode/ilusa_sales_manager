@@ -7,7 +7,7 @@ dl {
 }
 
 dt {
-  color: var(--texto-suave);
+  color: var(--text-muted);
   font-size: 0.875rem;
 }
 
@@ -16,26 +16,34 @@ dd {
   overflow-wrap: anywhere;
 }
 
-.junto {
+.product {
+  --side: 3rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.nowrap {
   white-space: nowrap;
 }
 
 tfoot th {
-  border-top: 1px solid var(--borde);
+  border-top: 1px solid var(--border);
   color: inherit;
   font-size: inherit;
 }
 
-.descuento td,
-.descuento th {
-  color: var(--exito);
+.discount td,
+.discount th {
+  color: var(--success);
 }
 
 tfoot strong {
   font-size: 1.25rem;
 }
 
-.acciones {
+.actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -50,20 +58,20 @@ dialog {
     color: var(--error);
   }
 
-  .acciones {
+  .actions {
     margin-top: 1.25rem;
   }
 }
 
-.subtitulo {
+.subtitle {
   margin: 1.5rem 0 0.75rem;
   font-size: 1.25rem;
 }
 
-.quitar {
+.remove {
   margin: -0.4rem 0;
 }
 
-h1 .etiqueta {
+h1 .badge {
   margin-left: 0.5rem;
 }
