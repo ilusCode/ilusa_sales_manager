@@ -1,0 +1,102 @@
+<div class="page-header">
+  <h1>Corte de caja</h1>
+  <button
+    class="icon-button bordered primary"
+    type="button"
+    data-tooltip="Registrar gasto"
+    aria-label="Registrar gasto"
+    (click)="expenseForm.open()"
+  >
+    <app-icon name="expense" />
+  </button>
+</div>
+
+<app-expense-form #expenseForm />
+<app-receipt #receipt />
+
+@if (todayCut(); as c) {
+  <h2 class="subtitle">Hoy, {{ c.day | date: 'd MMM y' }}</h2>
+  <dl class="summary">
+    @for (m of methods; track m[0]) {
+      <div class="panel">
+        <dt>{{ m[1] }}</dt>
+        <dd>{{ netOf(c.totals, m[0]) | currency }}</dd>
+      </div>
+    }
+    <div class="panel">
+      <dt>Total</dt>
+      <dd>{{ netTotal(c.totals) | currency }}</dd>
+    </div>
+  </dl>
+}
+
+<p class="note">
+  El corte de cada día se hace automáticamente al terminar el día. Si la aplicación está cerrada, se
+  hace al abrirla.
+</p>
+
+<div class="panel table">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Día</th>
+        @for (m of methods; track m[0]) {
+          <th scope="col" class="number">{{ m[1] }}</th>
+        }
+        <th scope="col" class="number">Total</th>
+        <th scope="col">Estado</th>
+        <th scope="col"><span class="visually-hidden">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (c of paginator.visible(); track c.day) {
+        <tr appRowLink>
+          <td class="day">
+            <a class="name-link" [routerLink]="['/cash', c.day]">{{ c.day | date: 'd MMM y' }}</a>
+          </td>
+          @for (m of methods; track m[0]) {
+            <td class="number">{{ netOf(c.totals, m[0]) | currency }}</td>
+          }
+          <td class="number">
+            <strong>{{ netTotal(c.totals) | currency }}</strong>
+          </td>
+          <td class="status">
+            @if (c.closed) {
+              <span
+                class="badge success"
+                role="img"
+                data-tooltip="Corte hecho"
+                aria-label="Corte hecho"
+              >
+                <app-icon name="closed" />
+              </span>
+            } @else {
+              <span
+                class="badge info"
+                role="img"
+                data-tooltip="Día en curso"
+                aria-label="Día en curso"
+              >
+                <app-icon name="pending" />
+              </span>
+            }
+            <app-cash-status [cut]="c" />
+          </td>
+          <td class="number">
+            <button
+              class="icon-button receipt"
+              type="button"
+              data-tooltip="Comprobante"
+              [attr.aria-label]="'Comprobante del corte del ' + (c.day | date: 'd MMM y')"
+              (click)="receipt.open(ticket(c))"
+            >
+              <app-icon name="receipt" />
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<app-pagination [paginator]="paginator" />

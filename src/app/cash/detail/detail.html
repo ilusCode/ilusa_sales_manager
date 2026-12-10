@@ -1,0 +1,204 @@
+<p>
+  <a class="back" routerLink="/cash"><app-icon name="back" />Volver al corte de caja</a>
+</p>
+
+@if (cut(); as c) {
+  <div class="page-header">
+    <h1>
+      Corte del {{ c.day | date: 'd MMM y' }}
+      @if (!c.closed) {
+        <span class="badge info">En curso</span>
+      }
+    </h1>
+    <div class="buttons">
+      @if (isToday()) {
+        <button
+          class="icon-button bordered"
+          type="button"
+          data-tooltip="Registrar gasto"
+          aria-label="Registrar gasto"
+          (click)="expenseForm.open()"
+        >
+          <app-icon name="expense" />
+        </button>
+      }
+      <button
+        class="icon-button bordered"
+        type="button"
+        data-tooltip="Comprobante"
+        aria-label="Comprobante"
+        (click)="receipt.open(ticket(c))"
+      >
+        <app-icon name="receipt" />
+      </button>
+      <button
+        class="icon-button bordered primary"
+        type="button"
+        data-tooltip="Contar efectivo"
+        aria-label="Contar efectivo"
+        (click)="countCash.open(c.day)"
+      >
+        <app-icon name="cash" />
+      </button>
+    </div>
+  </div>
+
+  <dl class="panel">
+    <div>
+      <dt>Ventas del día</dt>
+      <dd>{{ c.totals.salesCount | number }}</dd>
+    </div>
+    <div>
+      <dt>Quedó pendiente de pago</dt>
+      <dd>{{ c.totals.owed | currency }}</dd>
+    </div>
+    <div>
+      <dt>Debe haber en efectivo</dt>
+      <dd>
+        <strong>{{ netOf(c.totals, 'cash') | currency }}</strong>
+      </dd>
+    </div>
+    <div>
+      <dt>Efectivo contado</dt>
+      <dd>
+        @if (c.counted !== undefined) {
+          {{ c.counted | currency }}
+        } @else {
+          Sin contar
+        }
+      </dd>
+    </div>
+    @if (difference(c); as d) {
+      <div class="difference">
+        <dt>{{ d < 0 ? 'Faltan' : 'Sobran' }}</dt>
+        <dd>
+          <strong>{{ (d < 0 ? -d : d) | currency }}</strong>
+        </dd>
+      </div>
+    } @else if (c.counted !== undefined) {
+      <div>
+        <dt>Diferencia</dt>
+        <dd><app-cash-status [cut]="c" /></dd>
+      </div>
+    }
+  </dl>
+
+  <div class="panel table">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Concepto</th>
+          @for (m of methods; track m[0]) {
+            <th scope="col" class="number">{{ m[1] }}</th>
+          }
+          <th scope="col" class="number">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.name) {
+          <tr>
+            <td>{{ r.name }}</td>
+            @for (v of r.values; track $index) {
+              <td class="number" [class.zero]="!v">{{ v | currency }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Total</th>
+          @for (m of methods; track m[0]) {
+            <td class="number">
+              <strong>{{ netOf(c.totals, m[0]) | currency }}</strong>
+            </td>
+          }
+          <td class="number total">
+            <strong>{{ netTotal(c.totals) | currency }}</strong>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  @if (expenses().length) {
+    <h2 class="subtitle">Gastos</h2>
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Hora</th>
+            <th scope="col">En qué se gastó</th>
+            <th scope="col" class="number">Importe</th>
+            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of expenses(); track e.id) {
+            <tr>
+              <td class="time">{{ e.date | date: 'h:mm a' }}</td>
+              <td class="description">{{ e.description }}</td>
+              <td class="number">{{ e.amount | currency }}</td>
+              <td class="number">
+                <button
+                  class="icon-button action"
+                  type="button"
+                  data-tooltip="Modificar"
+                  [attr.aria-label]="'Modificar el gasto ' + e.description"
+                  (click)="expenseForm.open(e)"
+                >
+                  <app-icon name="edit" />
+                </button>
+                <button
+                  class="icon-button danger action"
+                  type="button"
+                  data-tooltip="Eliminar"
+                  [attr.aria-label]="'Eliminar el gasto ' + e.description"
+                  (click)="confirm(e)"
+                >
+                  <app-icon name="delete" />
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else {
+  <h1>Corte no encontrado</h1>
+  <p>No hay ningún corte de ese día.</p>
+}
+
+<app-expense-form #expenseForm />
+<app-receipt #receipt />
+<app-count-cash #countCash />
+
+<dialog #dialog aria-labelledby="delete-expense-title" aria-describedby="delete-expense-text">
+  <h2 id="delete-expense-title">¿Eliminar este gasto?</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    autofocus
+    (click)="close()"
+  >
+    <app-icon name="close" />
+  </button>
+  <p id="delete-expense-text">
+    Se eliminará <strong>{{ toRemove()?.description }}</strong> por
+    <strong>{{ toRemove()?.amount | currency }}</strong>. Esta acción no se puede deshacer.
+  </p>
+  <p class="error" role="alert">{{ submission.error() }}</p>
+  <div class="actions">
+    <button
+      class="button danger"
+      type="button"
+      [disabled]="submission.inProgress()"
+      (click)="remove()"
+    >
+      Eliminar
+    </button>
+    <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+  </div>
+</dialog>
