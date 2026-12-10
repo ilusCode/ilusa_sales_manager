@@ -90,6 +90,12 @@
                 } @else {
                   {{ m.sale?.folio }}
                 }
+                {{ m.sale && m.order ? '·' : '' }}
+                @if (orderExists(m.order?.id)) {
+                  <a [routerLink]="['/orders', m.order?.id]">{{ m.order?.folio }}</a>
+                } @else {
+                  {{ m.order?.folio }}
+                }
                 {{ m.detail }}
                 @if (m.type === 'add' || m.type === 'remove') {
                   <details>

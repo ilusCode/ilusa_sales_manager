@@ -8,6 +8,7 @@ import { DiscountsService } from '../discounts/discounts.service';
 import { HistoryService } from '../history/history.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import type { Order } from '../orders/order';
 import {
   toCents,
   PaymentMethod,
@@ -79,6 +80,44 @@ export class SalesService {
         sale.paymentMethod === 'pending' ? ', pendiente de pago' : ''
       }.`,
     );
+    return sale;
+  }
+
+  /**
+   * Records the sale of an order as it is delivered, at the prices that were agreed on: what is left
+   * to pay is charged as told. Used inside `Store.save`.
+   */
+  recordOrder(order: Order, paymentMethod: SalePaymentMethod): Sale {
+    const { id, folio, customer, lines: ordered, total, discount, deposits = [] } = order;
+    const lines = ordered.map((line): SaleLine => {
+      const product = this.inventory.get(line.productId);
+      if (!product) throw new Error('A product no longer exists.');
+      return { ...line, cost: product.cost };
+    });
+    const date = new Date().toISOString();
+    const left = subtract(total, sum(deposits.map((d) => d.amount)));
+    const method = left > 0 ? paymentMethod : 'cash';
+    // With a deposit, it is paid in parts, each one on the day it was received.
+    const lastPayment: Payment | undefined =
+      deposits.length && left > 0 && method !== 'pending'
+        ? { id: crypto.randomUUID(), date, amount: left, paymentMethod: method }
+        : undefined;
+    const payments = [...deposits, ...(lastPayment ? [lastPayment] : [])];
+    const sale: Sale = {
+      id: crypto.randomUUID(),
+      folio: nextFolio(this.sales()),
+      date,
+      customer,
+      lines,
+      total,
+      ...(discount && { discount }),
+      paymentMethod: payments.length ? 'pending' : method,
+      ...(payments.length && { payments }),
+      order: { id, folio },
+    };
+    this.store.put('sales', [...this.sales(), sale]);
+    this.inventory.takeSold(sale, lines);
+    if (lastPayment) this.logPayment('payment', sale, lastPayment);
     return sale;
   }
 

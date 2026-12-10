@@ -13,6 +13,18 @@
         >
       }
     </a>
+    <a routerLink="/orders" routerLinkActive="active">
+      Pedidos
+      @if (orderAlerts.count()) {
+        <span
+          class="count"
+          role="img"
+          [attr.data-tooltip]="orderAlerts.text()"
+          [attr.aria-label]="orderAlerts.text()"
+          >{{ orderAlerts.count() }}</span
+        >
+      }
+    </a>
     <a routerLink="/inventory" routerLinkActive="active">Inventario</a>
     <a routerLink="/customers" routerLinkActive="active">Clientes</a>
     <a routerLink="/discounts" routerLinkActive="active">Descuentos</a>

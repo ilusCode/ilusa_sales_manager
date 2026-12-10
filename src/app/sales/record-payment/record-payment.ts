@@ -3,9 +3,11 @@ import { Component, computed, ElementRef, inject, signal, viewChild } from '@ang
 import { Submission } from '../../data/submission';
 import { Icon } from '../../icon';
 import { toCents, PaymentMethod, PAYMENT_METHODS, balance, Sale } from '../sale';
+import { amountDeposited, Order, orderBalance } from '../../orders/order';
+import { OrdersService } from '../../orders/orders.service';
 import { SalesService } from '../sales.service';
 
-/** Dialog to record a payment for a pending sale. Opened with `open(sale)`. */
+/** Dialog to record a payment for a pending sale, or a deposit for an order. */
 @Component({
   selector: 'app-record-payment',
   imports: [CurrencyPipe, Icon],
@@ -14,14 +16,21 @@ import { SalesService } from '../sales.service';
 })
 export class RecordPayment {
   private readonly sales = inject(SalesService);
+  private readonly orders = inject(OrdersService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
 
   private readonly id = signal('');
-  protected readonly sale = computed(() => this.sales.get(this.id()));
+  protected readonly isOrder = signal(false);
+  private readonly sale = computed(() => this.sales.get(this.id()));
+  private readonly order = computed(() => this.orders.get(this.id()));
+  protected readonly target = computed(() => (this.isOrder() ? this.order() : this.sale()));
+  protected readonly title = computed(() =>
+    this.isOrder() ? 'Registrar anticipo' : 'Registrar pago',
+  );
   protected readonly balance = computed(() => {
-    const sale = this.sale();
-    return sale ? balance(sale) : 0;
+    const [sale, order] = [this.sale(), this.order()];
+    return order ? orderBalance(order) : sale ? balance(sale) : 0;
   });
 
   protected readonly paymentMethods = Object.entries(PAYMENT_METHODS) as [PaymentMethod, string][];
@@ -32,12 +41,23 @@ export class RecordPayment {
 
   /** Suggests paying the whole balance. */
   open(sale: Sale): void {
-    this.id.set(sale.id);
+    this.isOrder.set(false);
+    this.show(sale.id, balance(sale));
+  }
+
+  /** Suggests no amount for the first deposit, since it is seldom the whole order. */
+  openOrder(order: Order): void {
+    this.isOrder.set(true);
+    this.show(order.id, amountDeposited(order) ? orderBalance(order) : NaN);
+  }
+
+  private show(id: string, amount: number): void {
+    this.id.set(id);
     this.paymentMethod.set('cash');
-    this.amount.set(balance(sale));
+    this.amount.set(amount);
     this.error.set('');
     const field = this.field().nativeElement;
-    field.value = String(balance(sale));
+    field.value = Number.isNaN(amount) ? '' : String(amount);
     this.dialog().nativeElement.showModal();
     field.select();
   }
@@ -63,7 +83,11 @@ export class RecordPayment {
       this.field().nativeElement.focus();
       return;
     }
-    const action = () => this.sales.recordPayment(this.id(), this.amount(), this.paymentMethod());
+    const [id, amount, paymentMethod] = [this.id(), this.amount(), this.paymentMethod()];
+    const action = () =>
+      this.isOrder()
+        ? this.orders.recordDeposit(id, { amount, paymentMethod })
+        : this.sales.recordPayment(id, amount, paymentMethod);
     if (await this.submission.run(action)) this.close();
   }
 }

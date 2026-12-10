@@ -63,7 +63,7 @@ export class CashCutDetail {
     const spent = { cash: totals.expenses, card: 0, transfer: 0 };
     return [
       row('Ventas', totals.sales, 1),
-      row('Pagos de ventas pendientes', totals.payments, 1),
+      row('Pagos de pendientes y anticipos', totals.payments, 1),
       row('Cancelaciones y devoluciones', totals.refunds, -1),
       row('Gastos', spent, -1),
     ];

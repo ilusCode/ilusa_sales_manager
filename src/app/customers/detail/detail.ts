@@ -1,12 +1,17 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Movement, movementsOf } from '../../cash/cash-cut';
+import { Movement, movementsOf, orderMovements } from '../../cash/cash-cut';
 import { Icon } from '../../icon';
 import { Pagination } from '../../pagination/pagination';
 import { Paginator } from '../../pagination/paginator';
 import { ProductName } from '../../product-name';
 import { RowLink } from '../../row-link';
+import { byDeliveryDate } from '../../orders/delivery';
+import { DeliveryBadge } from '../../orders/delivery-badge';
+import { isOpen, orderBalance } from '../../orders/order';
+import { OrdersService } from '../../orders/orders.service';
+import { OrderStatusBadge } from '../../orders/status-badge';
 import { byDueDate } from '../../sales/due';
 import { DueBadge } from '../../sales/due-badge';
 import { RecordPayment } from '../../sales/record-payment/record-payment';
@@ -30,8 +35,10 @@ const CONCEPTS: Record<Movement['type'], string> = {
     CurrencyPipe,
     DatePipe,
     DecimalPipe,
+    DeliveryBadge,
     DueBadge,
     Icon,
+    OrderStatusBadge,
     Pagination,
     ProductName,
     RecordPayment,
@@ -45,6 +52,7 @@ const CONCEPTS: Record<Movement['type'], string> = {
 export class CustomerDetail {
   private readonly service = inject(CustomersService);
   private readonly allSales = inject(SalesService).sales;
+  private readonly allOrders = inject(OrdersService).orders;
 
   readonly id = input.required<string>();
   protected readonly customer = computed(() => this.service.get(this.id()));
@@ -54,6 +62,10 @@ export class CustomerDetail {
       .filter((s) => s.customer?.id === this.id())
       .reverse(),
   );
+  private readonly orders = computed(() =>
+    this.allOrders().filter((o) => o.customer.id === this.id()),
+  );
+  protected readonly openOrders = computed(() => this.orders().filter(isOpen).sort(byDeliveryDate));
   protected readonly pending = computed(() =>
     this.sales()
       .filter((s) => balance(s) > 0)
@@ -68,26 +80,45 @@ export class CustomerDetail {
 
   /** What was paid, and returned, from newest to oldest. */
   protected readonly payments = computed(() =>
-    this.sales()
-      .flatMap((sale) =>
-        movementsOf(sale).map(({ date, type, paymentMethod, amount }) => ({
-          date,
-          sale,
-          concept: CONCEPTS[type],
-          paymentMethod,
-          amount: type === 'refunds' ? -amount : amount,
-        })),
-      )
-      .sort((a, b) => (a.date < b.date ? 1 : -1)),
+    [
+      ...this.sales().flatMap((sale) =>
+        toPayments(sale.folio, ['/sales', sale.id], CONCEPTS, movementsOf(sale)),
+      ),
+      ...this.orders().flatMap((order) =>
+        toPayments(
+          order.folio,
+          ['/orders', order.id],
+          { ...CONCEPTS, payments: 'Anticipo' },
+          orderMovements(order),
+        ),
+      ),
+    ].sort((a, b) => (a.date < b.date ? 1 : -1)),
   );
   protected readonly salesPaginator = new Paginator(this.sales, () => this.id());
   protected readonly paymentsPaginator = new Paginator(this.payments, () => this.id());
 
   protected readonly balance = balance;
+  protected readonly orderBalance = orderBalance;
   protected readonly netSale = netSale;
   protected readonly amountReturned = amountReturned;
   protected readonly paymentNames = PAYMENT_METHODS;
   protected readonly phoneText = phoneText;
   protected readonly truncate = truncate;
   protected readonly maxNameLength = 50;
+}
+
+function toPayments(
+  folio: string,
+  link: string[],
+  concepts: Record<Movement['type'], string>,
+  movements: Movement[],
+) {
+  return movements.map(({ date, type, paymentMethod, amount }) => ({
+    date,
+    folio,
+    link,
+    concept: concepts[type],
+    paymentMethod,
+    amount: type === 'refunds' ? -amount : amount,
+  }));
 }

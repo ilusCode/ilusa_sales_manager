@@ -76,6 +76,8 @@ export interface Sale {
   received?: number;
   /** From oldest to newest; the lines and the total stay as they were sold. */
   returns?: SaleReturn[];
+  /** The order it delivered, if it was one. */
+  order?: { id: string; folio: string };
   /** Date it was canceled. */
   canceledAt?: string;
 }

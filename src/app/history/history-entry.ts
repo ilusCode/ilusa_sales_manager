@@ -16,6 +16,14 @@ export const ENTRY_TYPES = {
   payment: 'Pago recibido',
   paymentRemoved: 'Pago quitado',
   dueDate: 'Fecha límite de pago',
+  order: 'Pedido',
+  orderUpdated: 'Pedido modificado',
+  orderReady: 'Pedido listo',
+  orderNotReady: 'Pedido sin preparar',
+  orderDelivered: 'Pedido entregado',
+  orderCanceled: 'Pedido cancelado',
+  deposit: 'Anticipo recibido',
+  depositRemoved: 'Anticipo quitado',
   expenseAdded: 'Gasto registrado',
   expenseUpdated: 'Gasto modificado',
   expenseRemoved: 'Gasto eliminado',
@@ -64,6 +72,8 @@ export interface HistoryEntry {
   detail?: string;
   /** The sale that moved the stock or received the payment. */
   sale?: { id: string; folio: string };
+  /** The order it is about. */
+  order?: { id: string; folio: string };
   changes: Change[];
 }
 

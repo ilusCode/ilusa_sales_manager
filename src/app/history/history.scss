@@ -19,6 +19,8 @@ td {
   &[data-type='stock'],
   &[data-type='purchase'],
   &[data-type='payment'],
+  &[data-type='deposit'],
+  &[data-type='orderDelivered'],
   &[data-type='discountAdded'],
   &[data-type='discountEnabled'],
   &[data-type='customerAdded'] {
@@ -31,6 +33,8 @@ td {
   &[data-type='customerRemoved'],
   &[data-type='paymentRemoved'],
   &[data-type='expenseRemoved'],
+  &[data-type='depositRemoved'],
+  &[data-type='orderCanceled'],
   &[data-type='purchaseCanceled'],
   &[data-type='return'],
   &[data-type='cancellation'] {

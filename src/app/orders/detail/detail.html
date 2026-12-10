@@ -1,0 +1,348 @@
+<p>
+  <a class="back" routerLink="/orders"><app-icon name="back" />Volver a pedidos</a>
+</p>
+
+@if (order(); as o) {
+  <div class="page-header">
+    <h1>
+      Pedido {{ o.folio }}
+      @if (o.cancellation) {
+        <span class="badge">Cancelado</span>
+      } @else if (o.delivery) {
+        <span class="badge success">Entregado</span>
+      } @else if (o.readyAt) {
+        <span class="badge success">Listo para entregar</span>
+      } @else {
+        <span class="badge info">Por preparar</span>
+      }
+    </h1>
+    <div class="actions">
+      @if (isOpen(o)) {
+        <button
+          class="icon-button bordered success"
+          type="button"
+          data-tooltip="Entregar"
+          aria-label="Entregar"
+          (click)="deliverOrder.open(o)"
+        >
+          <app-icon name="deliver" />
+        </button>
+        <button
+          class="icon-button bordered"
+          type="button"
+          [attr.data-tooltip]="o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo'"
+          [attr.aria-label]="o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo'"
+          (click)="setReady(o)"
+        >
+          <app-icon [name]="o.readyAt ? 'restore' : 'current'" />
+        </button>
+        @if (orderBalance(o) > 0) {
+          <button
+            class="icon-button bordered success"
+            type="button"
+            data-tooltip="Registrar anticipo"
+            aria-label="Registrar anticipo"
+            (click)="recordPayment.openOrder(o)"
+          >
+            <app-icon name="payment" />
+          </button>
+        }
+        <app-order-message-link [order]="o" [bordered]="true" />
+        <a
+          class="icon-button bordered"
+          data-tooltip="Modificar"
+          aria-label="Modificar"
+          [routerLink]="['/orders', o.id, 'edit']"
+          ><app-icon name="edit"
+        /></a>
+        <button
+          class="icon-button bordered danger"
+          type="button"
+          data-tooltip="Cancelar pedido"
+          aria-label="Cancelar pedido"
+          (click)="confirm()"
+        >
+          <app-icon name="cancel" />
+        </button>
+      }
+      <button
+        class="icon-button bordered"
+        type="button"
+        data-tooltip="Comprobante"
+        aria-label="Comprobante"
+        (click)="receipt.open(ticket(o))"
+      >
+        <app-icon name="receipt" />
+      </button>
+      <a
+        class="icon-button bordered primary"
+        data-tooltip="Nuevo pedido"
+        aria-label="Nuevo pedido"
+        routerLink="/orders/new"
+        ><app-icon name="plus"
+      /></a>
+    </div>
+  </div>
+  <p class="ready-error" role="alert">{{ readySubmission.error() }}</p>
+
+  <dl class="panel">
+    <div>
+      <dt>Fecha</dt>
+      <dd>{{ o.date | date: 'd MMM y, h:mm a' }}</dd>
+    </div>
+    <div>
+      <dt>Cliente</dt>
+      <dd>
+        @if (customerExists(o.customer.id)) {
+          <a [routerLink]="['/customers', o.customer.id]">{{ o.customer.name }}</a>
+        } @else {
+          {{ o.customer.name }}
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Fecha de entrega</dt>
+      <dd class="due">
+        {{ o.deliveryDate ? (o.deliveryDate | date: 'd MMM y') : 'Sin fecha' }}
+        <app-delivery-badge [order]="o" />
+      </dd>
+    </div>
+    @if (isOpen(o)) {
+      <div>
+        <dt>Anticipo</dt>
+        <dd>{{ amountDeposited(o) | currency }}</dd>
+      </div>
+      <div>
+        <dt>Falta por pagar</dt>
+        <dd>
+          <strong>{{ orderBalance(o) | currency }}</strong>
+        </dd>
+      </div>
+    }
+    @if (o.delivery; as d) {
+      <div>
+        <dt>Entregado el</dt>
+        <dd>{{ d.date | date: 'd MMM y, h:mm a' }}</dd>
+      </div>
+      <div>
+        <dt>Venta</dt>
+        <dd>
+          <a [routerLink]="['/sales', d.sale.id]">{{ d.sale.folio }}</a>
+        </dd>
+      </div>
+    }
+    @if (o.cancellation; as c) {
+      <div>
+        <dt>Cancelado el</dt>
+        <dd>{{ c.date | date: 'd MMM y, h:mm a' }}</dd>
+      </div>
+      @if (amountDeposited(o) > 0) {
+        <div>
+          <dt>Anticipo</dt>
+          <dd>
+            {{ amountDeposited(o) | currency }}
+            {{ c.refunded ? '(se devolvió)' : '(no se devolvió)' }}
+          </dd>
+        </div>
+      }
+    }
+    @if (o.notes) {
+      <div class="notes">
+        <dt>Notas</dt>
+        <dd>{{ o.notes }}</dd>
+      </div>
+    }
+  </dl>
+
+  <div class="panel table">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col">SKU</th>
+          <th scope="col" class="number">Cantidad</th>
+          <th scope="col" class="number">Precio</th>
+          <th scope="col" class="number">Importe</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of o.lines; track l.productId) {
+          <tr appRowLink>
+            <td>
+              <div class="product">
+                <app-product-image [url]="images.url(l.productId)" [icon]="icon(l.productId)" />
+                @if (exists(l.productId)) {
+                  <a class="name-link" [routerLink]="['/inventory', l.productId]"
+                    ><app-product-name [name]="l.name"
+                  /></a>
+                } @else {
+                  <app-product-name [name]="l.name" />
+                }
+              </div>
+            </td>
+            <td class="nowrap">{{ l.sku }}</td>
+            <td class="number">
+              {{ l.quantity | number }}
+              @if (missing().get(l.productId); as m) {
+                <div class="missing">
+                  @if (m.removed) {
+                    Ya no está en el inventario
+                  } @else {
+                    {{ m.quantity === 1 ? 'Falta' : 'Faltan' }} {{ m.quantity | number }}
+                  }
+                </div>
+              }
+            </td>
+            <td class="number">{{ l.price | currency }}</td>
+            <td class="number">{{ amount(l) | currency }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        @if (o.discount; as d) {
+          <tr>
+            <th scope="row" colspan="3">Subtotal</th>
+            <td class="number" colspan="2">{{ subtract(o.total, -d.amount) | currency }}</td>
+          </tr>
+          <tr class="discount">
+            <th scope="row" colspan="3">Descuento: {{ d.name }}</th>
+            <td class="number" colspan="2">−{{ d.amount | currency }}</td>
+          </tr>
+        }
+        <tr>
+          <th scope="row" colspan="2">Total</th>
+          <td class="number">{{ countItems(o.lines) | number }}</td>
+          <td class="number" colspan="2">
+            <strong>{{ o.total | currency }}</strong>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  @if (o.deposits?.length) {
+    <h2 class="subtitle">Anticipos</h2>
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Forma de pago</th>
+            <th scope="col" class="number">Importe</th>
+            @if (isOpen(o)) {
+              <th scope="col" class="number">Funciones</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of o.deposits; track d.id) {
+            <tr>
+              <td>{{ d.date | date: 'd MMM y, h:mm a' }}</td>
+              <td>{{ paymentNames[d.paymentMethod] }}</td>
+              <td class="number">{{ d.amount | currency }}</td>
+              @if (isOpen(o)) {
+                <td class="number">
+                  <button
+                    class="icon-button danger remove"
+                    type="button"
+                    data-tooltip="Quitar anticipo"
+                    [attr.aria-label]="'Quitar el anticipo de ' + (d.amount | currency)"
+                    (click)="confirmRemove(d)"
+                  >
+                    <app-icon name="delete" />
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else {
+  <h1>Pedido no encontrado</h1>
+  <p>No hay ningún pedido con esta dirección.</p>
+}
+
+<app-receipt #receipt />
+<app-record-payment #recordPayment />
+<app-deliver-order #deliverOrder />
+
+<dialog
+  #depositDialog
+  aria-labelledby="remove-deposit-title"
+  aria-describedby="remove-deposit-text"
+>
+  <h2 id="remove-deposit-title">¿Quitar este anticipo?</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    autofocus
+    (click)="closeDepositDialog()"
+  >
+    <app-icon name="close" />
+  </button>
+  <p id="remove-deposit-text">
+    Se quitará el anticipo de <strong>{{ depositToRemove()?.amount | currency }}</strong>, como si
+    nunca se hubiera recibido.
+  </p>
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="actions">
+    <button
+      class="button danger"
+      type="button"
+      [disabled]="submission.inProgress()"
+      (click)="removeDeposit()"
+    >
+      Quitar
+    </button>
+    <button class="button secondary" type="button" (click)="closeDepositDialog()">Cancelar</button>
+  </div>
+</dialog>
+
+<dialog #dialog aria-labelledby="cancel-title" aria-describedby="cancel-text">
+  <h2 id="cancel-title">¿Cancelar este pedido?</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    autofocus
+    (click)="close()"
+  >
+    <app-icon name="close" />
+  </button>
+  <p id="cancel-text">
+    El pedido <strong>{{ order()?.folio }}</strong> ya no se entregará. Esta acción no se puede
+    deshacer.
+  </p>
+  @if (order(); as o) {
+    @if (amountDeposited(o) > 0) {
+      <label class="check">
+        <input
+          #refundField
+          type="checkbox"
+          [checked]="refund()"
+          (change)="refund.set(refundField.checked)"
+        />
+        Se le devuelve su anticipo de {{ amountDeposited(o) | currency }}
+      </label>
+    }
+  }
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="actions">
+    <button
+      class="button danger"
+      type="button"
+      [disabled]="submission.inProgress()"
+      (click)="cancel()"
+    >
+      Cancelar pedido
+    </button>
+    <button class="button secondary" type="button" (click)="close()">
+      <app-icon name="back" />Volver
+    </button>
+  </div>
+</dialog>

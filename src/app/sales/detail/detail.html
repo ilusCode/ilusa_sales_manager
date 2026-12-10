@@ -103,6 +103,14 @@
       <dt>Forma de pago</dt>
       <dd>{{ paymentText(v) }}</dd>
     </div>
+    @if (v.order; as o) {
+      <div>
+        <dt>Pedido</dt>
+        <dd>
+          <a [routerLink]="['/orders', o.id]">{{ o.folio }}</a>
+        </dd>
+      </div>
+    }
     @if (v.received !== undefined) {
       <div>
         <dt>Pago recibido</dt>

@@ -1,0 +1,344 @@
+import { TestBed } from '@angular/core/testing';
+import { CashService } from '../cash/cash.service';
+import { dayTotals, orderMovements } from '../cash/cash-cut';
+import { CustomersService } from '../customers/customers.service';
+import { open, TestApi } from '../data/test-api';
+import { DiscountsService } from '../discounts/discounts.service';
+import { HistoryService } from '../history/history.service';
+import { InventoryService } from '../inventory/inventory.service';
+import { balance } from '../sales/sale';
+import { SalesService } from '../sales/sales.service';
+import { byDeliveryDate, deliveryStatus, deliveryText } from './delivery';
+import { isOpen, Order, orderBalance, orderStatus } from './order';
+import { OrderAlerts } from './order-alerts.service';
+import { OrderDraft } from './order-draft.service';
+import { orderMessage } from './order-message';
+import { orderTicket } from './order-ticket';
+import { OrderInput, OrdersService } from './orders.service';
+
+const today = '2026-12-10';
+const order = (data: Partial<Order> = {}): Order => ({
+  id: 'a',
+  folio: 'P-0001',
+  date: '2026-12-01T12:00:00.000Z',
+  customer: { id: 'c', name: 'Ana' },
+  lines: [{ productId: 'p', sku: 'HOG-1', name: 'Taza', price: 20, quantity: 3 }],
+  total: 60,
+  ...data,
+});
+const deposit = (amount: number, date = '2026-12-02T12:00:00.000Z') =>
+  ({ id: date, date, amount, paymentMethod: 'cash' }) as const;
+const sale = { id: 's', folio: 'V-0001' };
+
+describe('order', () => {
+  it('tells how it is going', () => {
+    const delivered = order({ deposits: [deposit(10)], delivery: { date: '', sale } });
+    const canceled = order({ readyAt: 'x', cancellation: { date: '', refunded: false } });
+    expect([order(), order({ readyAt: 'x' }), delivered, canceled].map(orderStatus)).toEqual([
+      'pending',
+      'ready',
+      'delivered',
+      'canceled',
+    ]);
+    expect(orderBalance(order({ deposits: [deposit(10.1), deposit(20.2)] }))).toBe(29.7);
+    expect([orderBalance(delivered), orderBalance(canceled)]).toEqual([0, 0]);
+  });
+
+  it('tells how close its delivery is', () => {
+    const status = (deliveryDate?: string) => deliveryStatus(order({ deliveryDate }), today);
+    expect(status()).toBeUndefined();
+    expect([status('2026-12-09'), status(today), status('2026-12-30')]).toEqual([
+      'overdue',
+      'today',
+      'later',
+    ]);
+    const delivered = order({ deliveryDate: '2026-12-09', delivery: { date: '', sale } });
+    expect(deliveryStatus(delivered, today)).toBeUndefined();
+    expect(deliveryText('2026-12-08', today)).toBe('Debió entregarse hace 2 días');
+    expect(deliveryText('2026-12-11', today)).toBe('Se entrega mañana');
+    const orders = [order({ id: 'none' }), order({ id: 'late', deliveryDate: '2026-12-01' })];
+    expect(orders.sort(byDeliveryDate)[0].id).toBe('late');
+  });
+
+  it('counts its deposits until it is delivered, and when they are given back', () => {
+    const deposits = [deposit(25)];
+    const date = '2026-12-05T12:00:00.000Z';
+    expect(orderMovements(order({ deposits }))).toMatchObject([{ type: 'payments', amount: 25 }]);
+    expect(orderMovements(order({ deposits, delivery: { date, sale } }))).toEqual([]);
+    const kept = order({ deposits, cancellation: { date, refunded: false } });
+    expect(orderMovements(kept).length).toBe(1);
+    const refunded = order({ deposits, cancellation: { date, refunded: true } });
+    expect(dayTotals('2026-12-02', [], [], [refunded]).payments.cash).toBe(25);
+    expect(dayTotals('2026-12-05', [], [], [refunded]).refunds.cash).toBe(25);
+  });
+
+  it('is confirmed to the customer, who is told when it is ready', () => {
+    const data = { deposits: [deposit(20)], deliveryDate: '2026-12-15' };
+    const text = orderMessage(order(data), 'en-US');
+    expect(text).toContain('• 3 × Taza: $60.00\nTotal: $60.00\nAnticipo: $20.00\n');
+    expect(text).toContain('Falta por pagar: $40.00\nEntrega: 15 de');
+    expect(orderMessage(order({ ...data, readyAt: 'x' }), 'en-US')).toContain(
+      'tu pedido P-0001 ya está listo. Falta por pagar $40.00. ¡Gracias!',
+    );
+    expect(orderMessage(order(), 'en-US')).not.toContain('Anticipo');
+  });
+
+  it('has a receipt', () => {
+    const { rows, columns } = orderTicket(
+      order({ deposits: [deposit(20)], deliveryDate: '2026-12-15', notes: 'Azul\ncon moño' }),
+      'en-US',
+    );
+    const text = rows.map((r) => r.text).join('\n');
+    expect(text).toMatch(/Anticipo +\$20\.00\nFalta por pagar +\$40\.00/);
+    expect(text).toMatch(/Fecha de entrega +15 Dec 2026/);
+    expect(rows.every((r) => r.text.length <= columns)).toBe(true);
+  });
+});
+
+describe('OrdersService', () => {
+  let api: TestApi;
+  beforeEach(() => open((api = new TestApi())));
+
+  async function prepare() {
+    const inventory = TestBed.inject(InventoryService);
+    const orders = TestBed.inject(OrdersService);
+    const customer = await TestBed.inject(CustomersService).add({
+      name: 'Ana',
+      phone: '',
+      email: '',
+      address: '',
+    });
+    const data = { category: 'Hogar', description: '', cost: 10, minStock: 0 };
+    const cup = await inventory.add({ ...data, name: 'Taza', price: 20, stock: 2 });
+    const plate = await inventory.add({ ...data, name: 'Plato', price: 5.5, stock: 0 });
+    const input: OrderInput = {
+      customerId: customer.id,
+      lines: [
+        { productId: cup.id, quantity: 3 },
+        { productId: plate.id, quantity: 2 },
+      ],
+      total: 71,
+      deliveryDate: '2026-12-20',
+      notes: ' Azul ',
+    };
+    return { inventory, orders, customer, cup, plate, input };
+  }
+  const types = () =>
+    TestBed.inject(HistoryService)
+      .entries()
+      .map((e) => e.type);
+
+  it('records an order without touching the inventory, even if there is not enough', async () => {
+    const { inventory, orders, cup, plate, input } = await prepare();
+    const recorded = await orders.record(input, { amount: 30, paymentMethod: 'card' });
+    expect(recorded).toMatchObject({
+      folio: 'P-0001',
+      customer: { name: 'Ana' },
+      total: 71,
+      deliveryDate: '2026-12-20',
+      notes: 'Azul',
+    });
+    expect(orderBalance(recorded)).toBe(41);
+    expect([inventory.get(cup.id)?.stock, inventory.get(plate.id)?.stock]).toEqual([2, 0]);
+    expect(orders.missing(recorded)).toMatchObject([
+      { name: 'Taza', quantity: 1, removed: false },
+      { name: 'Plato', quantity: 2, removed: false },
+    ]);
+    expect(TestBed.inject(CashService).days()[0].totals.payments.card).toBe(30);
+    expect(types().slice(-2)).toEqual(['order', 'deposit']);
+    expect((await orders.record({ ...input, notes: ' ' })).folio).toBe('P-0002');
+    expect(api.data.orders[1]).not.toHaveProperty('notes');
+    await open(api);
+    expect(TestBed.inject(OrdersService).get(recorded.id)?.deposits?.length).toBe(1);
+  });
+
+  it('rejects invalid orders without changing anything', async () => {
+    const { orders, cup, input } = await prepare();
+    const line = (quantity: number) => ({ lines: [{ productId: cup.id, quantity }], total: 20 });
+    for (const change of [
+      { customerId: 'x' },
+      { lines: [] },
+      line(0),
+      line(1.5),
+      line(NaN),
+      { total: 70 },
+      { deliveryDate: 'x' },
+      { discountId: 'x' },
+      { lines: [{ productId: 'x', quantity: 1 }] },
+    ]) {
+      await expect(orders.record({ ...input, ...change })).rejects.toThrow();
+    }
+    for (const amount of [0, -1, NaN, 71.01]) {
+      await expect(orders.record(input, { amount, paymentMethod: 'cash' })).rejects.toThrow();
+    }
+    expect(api.data.orders).toEqual([]);
+  });
+
+  it('keeps the agreed prices when it is changed', async () => {
+    const { inventory, orders, cup, plate, input } = await prepare();
+    const { id } = await orders.record(input, { amount: 30, paymentMethod: 'cash' });
+    await inventory.update(cup.id, { ...cup, price: 100 });
+    await inventory.update(plate.id, { ...plate, price: 6 });
+    const only = (productId: string, quantity: number, total: number) =>
+      orders.update(id, { ...input, lines: [{ productId, quantity }], total });
+    await only(cup.id, 2, 40);
+    expect(orders.get(id)).toMatchObject({ total: 40, lines: [{ price: 20, quantity: 2 }] });
+    // Less than what was already paid.
+    await expect(only(cup.id, 1, 20)).rejects.toThrow();
+    // What was taken off is added again at its current price.
+    const lines = [...input.lines.slice(0, 1), { productId: plate.id, quantity: 1 }];
+    await orders.update(id, { ...input, lines, total: 66, deliveryDate: undefined });
+    expect(orders.get(id)).toMatchObject({ total: 66, deposits: [{ amount: 30 }] });
+    expect(orders.get(id)).not.toHaveProperty('deliveryDate');
+    const revision = api.revision;
+    await orders.update(id, { ...input, lines, total: 66, deliveryDate: undefined });
+    expect(api.revision).toBe(revision);
+  });
+
+  it('keeps its discount when it is changed', async () => {
+    const { orders, cup, input } = await prepare();
+    const discounts = TestBed.inject(DiscountsService);
+    const { id: discountId } = await discounts.add({
+      name: 'Navidad',
+      type: 'percentage',
+      value: 10,
+      scope: 'sale',
+      category: '',
+      products: [],
+      minPurchase: 0,
+      from: '',
+      to: '',
+      active: true,
+    });
+    const lines = (quantity: number) => [{ productId: cup.id, quantity }];
+    const { id } = await orders.record({ ...input, lines: lines(2), discountId, total: 36 });
+    await discounts.setActive(discountId, false);
+    const draft = TestBed.inject(OrderDraft);
+    draft.load(orders.get(id)!);
+    draft.update(cup.id, 3);
+    expect([draft.subtotal(), draft.total()]).toEqual([60, 54]);
+    await orders.update(id, { ...input, lines: lines(3), discountId, total: 54 });
+    expect(orders.get(id)?.discount?.amount).toBe(6);
+    await expect(
+      orders.record({ ...input, lines: lines(2), discountId, total: 36 }),
+    ).rejects.toThrow();
+  });
+
+  it('becomes a sale when it is delivered', async () => {
+    const { inventory, orders, cup, plate, input } = await prepare();
+    const sales = TestBed.inject(SalesService);
+    const { id } = await orders.record(input);
+    await expect(orders.deliver(id, 'cash')).rejects.toThrow();
+    expect(isOpen(orders.get(id)!)).toBe(true);
+    expect(sales.sales()).toEqual([]);
+
+    await inventory.update(cup.id, { ...cup, price: 100, stock: 5, cost: 12 });
+    await inventory.addStock(plate.id, 2);
+    const delivered = await orders.deliver(id, 'card');
+    expect(delivered).toMatchObject({
+      folio: 'V-0001',
+      customer: { name: 'Ana' },
+      total: 71,
+      paymentMethod: 'card',
+      order: { id, folio: 'P-0001' },
+      lines: [{ price: 20, cost: 12 }, { price: 5.5 }],
+    });
+    expect(delivered).not.toHaveProperty('payments');
+    expect(orders.get(id)?.delivery?.sale).toEqual({ id: delivered.id, folio: 'V-0001' });
+    expect([inventory.get(cup.id)?.stock, inventory.get(plate.id)?.stock]).toEqual([2, 0]);
+    expect(types().at(-1)).toBe('orderDelivered');
+
+    await expect(orders.deliver(id, 'card')).rejects.toThrow();
+    await expect(orders.cancel(id, true)).rejects.toThrow();
+    await expect(orders.update(id, input)).rejects.toThrow();
+    expect(sales.sales().length).toBe(1);
+  });
+
+  it('its deposits count only once in the cash cut', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-10T10:00') });
+    const { orders, cup, input } = await prepare();
+    const cash = TestBed.inject(CashService);
+    const lines = [{ productId: cup.id, quantity: 2 }];
+    const data = { ...input, lines, total: 40 };
+    const { id } = await orders.record(data, { amount: 15, paymentMethod: 'cash' });
+    const other = await orders.record({ ...data, customerId: input.customerId });
+    vi.setSystemTime(new Date('2026-12-11T10:00'));
+    await cash.closeDays();
+    const delivered = await orders.deliver(id, 'transfer');
+    expect(balance(delivered)).toBe(0);
+    expect(delivered.payments).toMatchObject([
+      { amount: 15, paymentMethod: 'cash' },
+      { amount: 25, paymentMethod: 'transfer' },
+    ]);
+    expect(cash.get('2026-12-10')?.totals.payments.cash).toBe(15);
+    expect(cash.get('2026-12-11')?.totals.payments).toEqual({ cash: 0, card: 0, transfer: 25 });
+
+    await TestBed.inject(InventoryService).addStock(cup.id, 2);
+    await orders.recordDeposit(other.id, { amount: 10, paymentMethod: 'card' });
+    const pending = await orders.deliver(other.id, 'pending');
+    expect([pending.paymentMethod, balance(pending)]).toEqual(['pending', 30]);
+    vi.useRealTimers();
+  });
+
+  it('can be canceled, giving back its deposits or not', async () => {
+    const { orders, input } = await prepare();
+    const cash = TestBed.inject(CashService);
+    const first = await orders.record(input, { amount: 10, paymentMethod: 'cash' });
+    const second = await orders.record(input, { amount: 5, paymentMethod: 'cash' });
+    const third = await orders.record(input);
+    await orders.cancel(first.id, true);
+    await orders.cancel(second.id, false);
+    await orders.cancel(third.id, true);
+    expect(cash.days()[0].totals.refunds.cash).toBe(10);
+    expect(orders.get(third.id)?.cancellation?.refunded).toBe(false);
+    await expect(
+      orders.recordDeposit(first.id, { amount: 1, paymentMethod: 'cash' }),
+    ).rejects.toThrow();
+  });
+
+  it('can be marked as ready, and its deposits removed', async () => {
+    const { orders, input } = await prepare();
+    const { id } = await orders.record(input, { amount: 10, paymentMethod: 'cash' });
+    await orders.setReady(id, true);
+    await orders.setReady(id, true);
+    expect(orderStatus(orders.get(id)!)).toBe('ready');
+    await orders.setReady(id, false);
+    expect(orderStatus(orders.get(id)!)).toBe('pending');
+    await orders.removeDeposit(id, orders.get(id)!.deposits![0].id);
+    await orders.removeDeposit(id, 'x');
+    expect(orderBalance(orders.get(id)!)).toBe(71);
+    expect(types().slice(-3)).toEqual(['orderReady', 'orderNotReady', 'depositRemoved']);
+  });
+
+  it('the draft points out what is missing', async () => {
+    const { inventory, orders, cup, plate, input } = await prepare();
+    const draft = TestBed.inject(OrderDraft);
+    draft.add(plate.id);
+    draft.add(plate.id);
+    expect([draft.valid(), draft.total()]).toEqual([true, 11]);
+    draft.deposit.set(12);
+    expect(draft.depositError()).not.toBe('');
+    draft.update(plate.id, NaN);
+    expect([draft.valid(), draft.total()]).toEqual([false, 0]);
+
+    const recorded = await orders.record(input, { amount: 30, paymentMethod: 'cash' });
+    await inventory.remove(plate.id);
+    draft.load(recorded);
+    expect(draft.valid()).toBe(false);
+    draft.remove(plate.id);
+    expect([draft.valid(), draft.total(), draft.excess()]).toEqual([true, 60, 0]);
+    draft.update(cup.id, 1);
+    expect(draft.excess()).toBe(30);
+  });
+
+  it('warns about what is late or for today', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${today}T09:00`) });
+    api.data.orders = ['2026-12-01', today, '2026-12-11'].map((deliveryDate, i) =>
+      order({ id: String(i), deliveryDate }),
+    );
+    await open(api);
+    const alerts = TestBed.inject(OrderAlerts);
+    expect([alerts.count(), alerts.text()]).toEqual([2, '1 pedido atrasado y 1 para hoy']);
+    vi.useRealTimers();
+  });
+});

@@ -34,7 +34,7 @@ describe('cutTicket', () => {
     for (const text of [
       'Ventas del día 5',
       'Efectivo $554.50',
-      'Pagos de pendientes $100.00',
+      'Pagos y anticipos $100.00',
       'Gastos -$45.50',
       'Tarjeta $0.00',
       'Transferencia $826.00',

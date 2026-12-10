@@ -1,5 +1,5 @@
 <dialog #dialog aria-labelledby="record-payment-title">
-  <h2 id="record-payment-title">Registrar pago</h2>
+  <h2 id="record-payment-title">{{ title() }}</h2>
   <button
     class="icon-button close"
     type="button"
@@ -10,8 +10,8 @@
     <app-icon name="close" />
   </button>
   <p>
-    Venta {{ sale()?.folio }}
-    @if (sale()?.customer; as c) {
+    {{ isOrder() ? 'Pedido' : 'Venta' }} {{ target()?.folio }}
+    @if (target()?.customer; as c) {
       de <strong>{{ c.name }}</strong>
     }
     · Falta <strong>{{ balance() | currency }}</strong>
@@ -48,7 +48,7 @@
     </fieldset>
     <div class="actions">
       <button class="button" type="submit" [disabled]="submission.inProgress()">
-        Registrar pago
+        {{ title() }}
       </button>
       <button class="button secondary" type="button" (click)="close()">Cancelar</button>
     </div>

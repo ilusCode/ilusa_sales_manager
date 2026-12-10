@@ -68,6 +68,49 @@
     </div>
   </dl>
 
+  @if (openOrders().length) {
+    <h2 class="subtitle">Pedidos por entregar</h2>
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Folio</th>
+            <th scope="col">Entrega</th>
+            <th scope="col">Productos</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="number">Total</th>
+            <th scope="col" class="number">Falta</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of openOrders(); track o.id) {
+            <tr appRowLink>
+              <td class="nowrap">
+                <a class="folio" [routerLink]="['/orders', o.id]">{{ o.folio }}</a>
+              </td>
+              <td class="nowrap">
+                {{ o.deliveryDate ? (o.deliveryDate | date: 'd MMM y') : 'Sin fecha' }}
+                <app-delivery-badge [order]="o" />
+              </td>
+              <td>
+                <app-product-name
+                  [name]="truncate(o.lines[0].name, maxNameLength)"
+                  [attr.data-tooltip]="o.lines[0].name"
+                />
+                @if (o.lines.length > 1) {
+                  y {{ o.lines.length - 1 }} más
+                }
+              </td>
+              <td><app-order-status [order]="o" /></td>
+              <td class="number">{{ o.total | currency }}</td>
+              <td class="number">{{ orderBalance(o) | currency }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
   <h2 class="subtitle">Compras</h2>
   @if (sales().length === 0) {
     <div class="panel empty"><p>Este cliente todavía no ha comprado nada.</p></div>
@@ -142,7 +185,9 @@
       </table>
     </div>
     <app-pagination [paginator]="salesPaginator" />
+  }
 
+  @if (sales().length || payments().length) {
     <h2 class="subtitle">Pagos</h2>
     @if (payments().length === 0) {
       <div class="panel empty"><p>Este cliente todavía no ha hecho ningún pago.</p></div>
@@ -151,7 +196,7 @@
         <table>
           <thead>
             <tr>
-              <th scope="col">Venta</th>
+              <th scope="col">Folio</th>
               <th scope="col">Fecha</th>
               <th scope="col">Concepto</th>
               <th scope="col">Forma de pago</th>
@@ -162,7 +207,7 @@
             @for (p of paymentsPaginator.visible(); track $index) {
               <tr appRowLink>
                 <td class="nowrap">
-                  <a class="folio" [routerLink]="['/sales', p.sale.id]">{{ p.sale.folio }}</a>
+                  <a class="folio" [routerLink]="p.link">{{ p.folio }}</a>
                 </td>
                 <td class="nowrap">{{ p.date | date: 'd MMM y, h:mm a' }}</td>
                 <td>{{ p.concept }}</td>

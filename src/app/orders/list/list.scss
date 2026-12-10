@@ -1,0 +1,36 @@
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  margin: -0.4rem 0;
+}
+
+.customer {
+  min-width: 6rem;
+}
+
+.error {
+  margin: 0 0 1rem;
+  color: var(--error);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.none,
+.note {
+  color: var(--text-muted);
+}
+
+.note {
+  font-size: 0.875rem;
+}
+
+.badge {
+  margin-right: 0;
+}
+
+th,
+td {
+  padding-inline: 0.55rem;
+}

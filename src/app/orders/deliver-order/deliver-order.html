@@ -1,0 +1,68 @@
+<dialog #dialog aria-labelledby="deliver-order-title">
+  <h2 id="deliver-order-title">Entregar pedido</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    (click)="close()"
+  >
+    <app-icon name="close" />
+  </button>
+  <p>
+    Pedido {{ order()?.folio }} de <strong>{{ order()?.customer?.name }}</strong>
+  </p>
+
+  @if (missing().length) {
+    <p>No se puede entregar todavía porque falta mercancía:</p>
+    <ul>
+      @for (m of missing(); track m.productId) {
+        <li>
+          {{ m.name }}:
+          <strong>
+            @if (m.removed) {
+              ya no está en el inventario
+            } @else {
+              {{ m.quantity === 1 ? 'falta' : 'faltan' }} {{ m.quantity | number }}
+            }
+          </strong>
+        </li>
+      }
+    </ul>
+    <div class="actions">
+      <a class="button" routerLink="/inventory/purchases/new">Registrar entrada</a>
+      <a class="button secondary" [routerLink]="['/orders', order()?.id, 'edit']"
+        >Modificar pedido</a
+      >
+    </div>
+  } @else {
+    <form (submit)="$event.preventDefault(); save()" novalidate>
+      @if (balance() > 0) {
+        <fieldset>
+          <legend class="title">¿Cómo paga {{ balance() | currency }}?</legend>
+          <div class="segments">
+            @for (f of paymentMethods; track f[0]) {
+              <label>
+                <input
+                  type="radio"
+                  name="deliver-payment-method"
+                  [checked]="f[0] === paymentMethod()"
+                  (change)="paymentMethod.set(f[0])"
+                />
+                {{ f[1] }}
+              </label>
+            }
+          </div>
+        </fieldset>
+      } @else {
+        <p>Ya está pagado.</p>
+      }
+      <p class="note">Se registrará como venta y los productos saldrán del inventario.</p>
+      <p class="error" role="alert">{{ error() }}</p>
+      <div class="actions">
+        <button class="button" type="submit" [disabled]="submission.inProgress()">Entregar</button>
+        <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+      </div>
+    </form>
+  }
+</dialog>

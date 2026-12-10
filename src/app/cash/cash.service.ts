@@ -27,6 +27,7 @@ export class CashService {
   private readonly notifications = inject(NotificationsService);
   private readonly locale = inject(LOCALE_ID);
   private readonly sales = this.store.list('sales');
+  private readonly orders = this.store.list('orders');
   private readonly cuts = this.store.list('cashCuts');
   readonly expenses = this.store.list('expenses');
   private readonly clock = inject(Today);
@@ -38,7 +39,7 @@ export class CashService {
   readonly days = computed(() => {
     const days = [
       this.today(),
-      ...activeDays(this.sales(), this.expenses()),
+      ...activeDays(this.sales(), this.expenses(), this.orders()),
       ...this.cuts().map((c) => c.id),
     ];
     return [...new Set(days)]
@@ -173,7 +174,10 @@ export class CashService {
 
   private daysToClose(): string[] {
     const today = dayOf(new Date());
-    const days = [...activeDays(this.sales(), this.expenses()), ...this.cuts().map((c) => c.id)];
+    const days = [
+      ...activeDays(this.sales(), this.expenses(), this.orders()),
+      ...this.cuts().map((c) => c.id),
+    ];
     return [...new Set(days)].filter((day) => day < today && !this.isClosed(day)).sort();
   }
 
@@ -186,7 +190,7 @@ export class CashService {
     return {
       day,
       closed: !!cut?.closedAt,
-      totals: cut?.totals ?? dayTotals(day, this.sales(), this.expenses()),
+      totals: cut?.totals ?? dayTotals(day, this.sales(), this.expenses(), this.orders()),
       counted: cut?.counted,
     };
   }

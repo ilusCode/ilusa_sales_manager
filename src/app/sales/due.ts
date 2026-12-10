@@ -6,7 +6,11 @@ export type DueStatus = 'overdue' | 'today' | 'soon' | 'later';
 /** How close its due date is; `undefined` if it has none or nothing is owed. */
 export function dueStatus(sale: Sale, today: string): DueStatus | undefined {
   if (!sale.dueDate || balance(sale) <= 0) return undefined;
-  const days = daysBetween(today, sale.dueDate);
+  return closeness(sale.dueDate, today);
+}
+
+export function closeness(day: string, today: string): DueStatus {
+  const days = daysBetween(today, day);
   if (days < 0) return 'overdue';
   if (days === 0) return 'today';
   return days <= 3 ? 'soon' : 'later';

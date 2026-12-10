@@ -1,0 +1,27 @@
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  .title {
+    margin-top: 0;
+    padding: 0;
+  }
+}
+
+p {
+  overflow-wrap: anywhere;
+}
+
+form .note {
+  margin-top: 1rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+ul {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}

@@ -1,4 +1,5 @@
 import { dayOf } from '../day';
+import { Order } from '../orders/order';
 import { balance, PaymentMethod, Sale, subtract, sum } from '../sales/sale';
 
 export interface ExpenseData {
@@ -18,7 +19,7 @@ export type Amounts = Record<PaymentMethod, number>;
 export interface DayTotals {
   /** What was charged right away. */
   sales: Amounts;
-  /** What was paid of the sales left pending. */
+  /** What was paid of the sales left pending, and the deposits of the orders. */
   payments: Amounts;
   /** What was given back for canceled sales and returns, whichever day they were sold. */
   refunds: Amounts;
@@ -48,7 +49,7 @@ export interface DayCut {
   counted?: number;
 }
 
-/** Money that came in or went out because of a sale. */
+/** Money that came in or went out because of a sale or an order. */
 export type Movement = {
   date: string;
   type: 'sales' | 'payments' | 'refunds';
@@ -57,17 +58,22 @@ export type Movement = {
 };
 
 /** The days with something to report, from oldest to newest. */
-export function activeDays(sales: Sale[], expenses: Expense[]): string[] {
+export function activeDays(sales: Sale[], expenses: Expense[], orders: Order[] = []): string[] {
   const dates = [
     ...sales.map((s) => s.date),
-    ...sales.flatMap(movementsOf).map((m) => m.date),
+    ...allMovements(sales, orders).map((m) => m.date),
     ...expenses.map((e) => e.date),
   ];
   return [...new Set(dates.map(dayOf))].sort();
 }
 
-export function dayTotals(day: string, sales: Sale[], expenses: Expense[]): DayTotals {
-  const movements = sales.flatMap(movementsOf).filter((m) => dayOf(m.date) === day);
+export function dayTotals(
+  day: string,
+  sales: Sale[],
+  expenses: Expense[],
+  orders: Order[] = [],
+): DayTotals {
+  const movements = allMovements(sales, orders).filter((m) => dayOf(m.date) === day);
   const total = (type: Movement['type'], method: PaymentMethod) =>
     sum(
       movements.filter((m) => m.type === type && m.paymentMethod === method).map((m) => m.amount),
@@ -102,6 +108,19 @@ export function netTotal(totals: DayTotals): number {
 /** Positive if there is extra cash, negative if some is missing; `undefined` if not counted. */
 export function cashDifference({ counted, totals }: DayCut): number | undefined {
   return counted === undefined ? undefined : subtract(counted, netOf(totals, 'cash'));
+}
+
+function allMovements(sales: Sale[], orders: Order[]): Movement[] {
+  return [...sales.flatMap(movementsOf), ...orders.flatMap(orderMovements)];
+}
+
+/** Once it is delivered, its deposits belong to its sale. */
+export function orderMovements({ deposits = [], delivery, cancellation }: Order): Movement[] {
+  if (delivery) return [];
+  const received = deposits.map((d): Movement => ({ ...d, type: 'payments' }));
+  if (!cancellation?.refunded) return received;
+  const { date } = cancellation;
+  return [...received, ...received.map((m): Movement => ({ ...m, type: 'refunds', date }))];
 }
 
 export function movementsOf(sale: Sale): Movement[] {

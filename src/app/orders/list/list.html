@@ -1,0 +1,157 @@
+<div class="page-header">
+  <h1>Pedidos</h1>
+  <a
+    class="icon-button bordered primary"
+    data-tooltip="Nuevo pedido"
+    aria-label="Nuevo pedido"
+    routerLink="/orders/new"
+    ><app-icon name="plus"
+  /></a>
+</div>
+
+<app-deliver-order #deliverOrder />
+<p class="error" role="alert">{{ submission.error() }}</p>
+
+@if (orders().length === 0) {
+  <div class="panel empty">
+    <p>
+      Aún no hay pedidos. Cuando un cliente te encargue algo, regístralo con el botón
+      <strong>+</strong>: al entregarlo se convertirá en una venta.
+    </p>
+  </div>
+} @else {
+  <dl class="summary">
+    @for (r of summary(); track r.name) {
+      <div class="panel">
+        <dt>{{ r.name }}</dt>
+        <dd>
+          <strong>{{ r.total | currency }}</strong>
+          {{ r.quantity | number }} {{ r.quantity === 1 ? 'pedido' : 'pedidos' }}
+        </dd>
+      </div>
+    }
+  </dl>
+
+  <div class="filters">
+    <input
+      #searchInput
+      type="search"
+      aria-label="Buscar por folio, cliente o producto"
+      placeholder="Buscar por folio, cliente o producto"
+      [value]="search()"
+      (input)="search.set(searchInput.value)"
+    />
+    <select #status aria-label="Estado" (change)="filter.set(status.value)">
+      @for (f of filters; track f[0]) {
+        <option [value]="f[0]" [selected]="f[0] === filter()">{{ f[1] }}</option>
+      }
+    </select>
+  </div>
+
+  @if (filtered().length === 0) {
+    <div class="panel empty">
+      <p>
+        {{
+          filter() === 'open' && !search()
+            ? 'No hay pedidos por entregar.'
+            : 'Ningún pedido coincide con los filtros.'
+        }}
+      </p>
+      <button class="button secondary" type="button" (click)="clearFilters()">
+        Ver todos los pedidos
+      </button>
+    </div>
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Folio</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Productos</th>
+            <th scope="col">Entrega</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="number">Total</th>
+            <th scope="col" class="number">Funciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of paginator.visible(); track o.id) {
+            <tr appRowLink [class.canceled]="o.cancellation">
+              <td class="nowrap">
+                <a class="folio" [routerLink]="['/orders', o.id]">{{ o.folio }}</a>
+              </td>
+              <td class="customer">{{ o.customer.name }}</td>
+              <td>
+                <app-product-name
+                  [name]="truncate(o.lines[0].name, maxNameLength)"
+                  [attr.data-tooltip]="o.lines[0].name"
+                />
+                @if (o.lines.length > 1) {
+                  y {{ o.lines.length - 1 }} más
+                }
+              </td>
+              <td class="nowrap">
+                @if (o.deliveryDate) {
+                  {{ o.deliveryDate | date: 'd MMM y' }}
+                  <app-delivery-badge [order]="o" />
+                } @else {
+                  <span class="none">Sin fecha</span>
+                }
+              </td>
+              <td class="nowrap">
+                <app-order-status [order]="o" />
+                @if (missingText(o); as text) {
+                  <span class="badge" role="img" [attr.data-tooltip]="text" [attr.aria-label]="text"
+                    ><app-icon name="alert"
+                  /></span>
+                }
+              </td>
+              <td class="number">
+                <span class="total">{{ o.total | currency }}</span>
+                @if (isOpen(o)) {
+                  <div class="note">
+                    {{ orderBalance(o) > 0 ? 'Falta ' + (orderBalance(o) | currency) : 'Pagado' }}
+                  </div>
+                }
+              </td>
+              <td>
+                @if (isOpen(o)) {
+                  <div class="buttons">
+                    <app-order-message-link [order]="o" />
+                    <button
+                      class="icon-button"
+                      type="button"
+                      [attr.data-tooltip]="
+                        o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo'
+                      "
+                      [attr.aria-label]="
+                        (o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo') +
+                        ' el pedido ' +
+                        o.folio
+                      "
+                      (click)="setReady(o)"
+                    >
+                      <app-icon [name]="o.readyAt ? 'restore' : 'current'" />
+                    </button>
+                    <button
+                      class="icon-button success"
+                      type="button"
+                      data-tooltip="Entregar"
+                      [attr.aria-label]="'Entregar el pedido ' + o.folio"
+                      (click)="deliverOrder.open(o)"
+                    >
+                      <app-icon name="deliver" />
+                    </button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [paginator]="paginator" />
+  }
+}

@@ -19,7 +19,7 @@ export function cutTicket(
   const breakdown = (method: PaymentMethod): PdfRow[] => {
     const entries: [string, number][] = [
       ['Ventas', totals.sales[method]],
-      ['Pagos de pendientes', totals.payments[method]],
+      ['Pagos y anticipos', totals.payments[method]],
       ['Devoluciones', -totals.refunds[method]],
       ['Gastos', method === 'cash' ? -totals.expenses : 0],
     ];

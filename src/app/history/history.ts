@@ -12,6 +12,7 @@ import { ProductName } from '../product-name';
 import { Pagination } from '../pagination/pagination';
 import { Paginator } from '../pagination/paginator';
 import { normalize } from '../text';
+import { OrdersService } from '../orders/orders.service';
 import { SalesService } from '../sales/sales.service';
 import { HistoryService } from './history.service';
 import { Change, PRODUCT_FIELDS, EntryType, ENTRY_TYPES } from './history-entry';
@@ -25,6 +26,7 @@ import { Change, PRODUCT_FIELDS, EntryType, ENTRY_TYPES } from './history-entry'
 export class HistoryPage {
   private readonly inventory = inject(InventoryService);
   private readonly sales = inject(SalesService);
+  private readonly orders = inject(OrdersService);
   private readonly locale = inject(LOCALE_ID);
 
   protected readonly entries = inject(HistoryService).entries;
@@ -46,9 +48,9 @@ export class HistoryPage {
         const day = formatDate(m.date, 'yyyy-MM-dd', this.locale);
         return (
           (!text ||
-            normalize(`${m.name} ${m.sku ?? ''} ${m.sale?.folio ?? ''} ${m.detail ?? ''}`).includes(
-              text,
-            )) &&
+            normalize(
+              [m.name, m.sku, m.sale?.folio, m.order?.folio, m.detail].filter(Boolean).join(' '),
+            ).includes(text)) &&
           (!type || m.type === type) &&
           (!from || day >= from) &&
           (!to || day <= to)
@@ -70,6 +72,10 @@ export class HistoryPage {
 
   protected saleExists(id: string | undefined): boolean {
     return !!id && !!this.sales.get(id);
+  }
+
+  protected orderExists(id: string | undefined): boolean {
+    return !!id && !!this.orders.get(id);
   }
 
   protected fieldName(field: Change['field']): string {

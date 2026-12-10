@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { Icon } from '../../icon';
 import { Submission } from '../../data/submission';
+import { OrderDraft } from '../../orders/order-draft.service';
 import { CartService } from '../../sales/cart.service';
 import { CustomerData, isEmail, parsePhone, phoneText } from '../customer';
 import { CustomersService } from '../customers.service';
@@ -15,6 +16,12 @@ type Field = keyof CustomerData;
 const FIELDS: Field[] = ['name', 'phone', 'email', 'address'];
 const LIMITS: Partial<Record<Field, number>> = { name: 120, email: 120, address: 300 };
 
+/** Where it can be opened from, to return there. */
+const ORIGINS: Record<string, { link: string; text: string }> = {
+  sale: { link: '/sales/new', text: 'Volver a la venta' },
+  order: { link: '/orders/new', text: 'Volver al pedido' },
+};
+
 @Component({
   selector: 'app-customer-form',
   imports: [Icon, ReactiveFormsModule, RouterLink],
@@ -24,17 +31,25 @@ const LIMITS: Partial<Record<Field, number>> = { name: 120, email: 120, address:
 export class CustomerForm implements OnInit {
   private readonly customers = inject(CustomersService);
   private readonly cart = inject(CartService);
+  private readonly orderDraft = inject(OrderDraft);
   private readonly router = inject(Router);
 
   /** Comes from the route; without an id a new customer is added. */
   readonly id = input<string>();
-  /** Comes from the URL; with "sale" it returns to the sale with the customer already selected. */
+  /** Comes from the URL; it returns to that sale or order with the customer already selected. */
   readonly from = input<string>();
+  private readonly origin = computed(() => ORIGINS[this.from() ?? '']);
   protected readonly backLink = computed(() => {
-    if (this.from() === 'sale') return '/sales/new';
+    const origin = this.origin();
+    if (origin) return origin.link;
     const id = this.id();
     return id && !this.notFound() ? `/customers/${id}` : '/customers';
   });
+  protected readonly backText = computed(
+    () =>
+      this.origin()?.text ??
+      (this.id() && !this.notFound() ? 'Volver al cliente' : 'Volver a clientes'),
+  );
   protected readonly notFound = computed(() => {
     const id = this.id();
     return id !== undefined && !this.customers.get(id);
@@ -80,9 +95,10 @@ export class CustomerForm implements OnInit {
       if (id) return this.customers.update(id, this.data());
       const created = await this.customers.add(this.data());
       if (this.from() === 'sale') this.cart.customerId.set(created.id);
+      if (this.from() === 'order') this.orderDraft.customerId.set(created.id);
     });
     if (!saved) return;
-    this.router.navigateByUrl(this.backLink(), { replaceUrl: this.from() === 'sale' });
+    this.router.navigateByUrl(this.backLink(), { replaceUrl: !!this.origin() });
   }
 
   private data(): CustomerData {

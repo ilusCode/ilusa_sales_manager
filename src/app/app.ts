@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CashService } from './cash/cash.service';
 import { Store } from './data/store.service';
 import { Migration } from './data/migration.service';
+import { OrderAlerts } from './orders/order-alerts.service';
 import { DueAlerts } from './sales/due-alerts.service';
 import { Today } from './today.service';
 import { Tooltip } from './tooltip';
@@ -20,13 +21,19 @@ export class App {
   private readonly cash = inject(CashService);
   private readonly today = inject(Today).day;
   protected readonly dueAlerts = inject(DueAlerts);
+  protected readonly orderAlerts = inject(OrderAlerts);
   protected readonly status = signal<'loading' | 'ready' | 'offline'>('loading');
 
   constructor() {
     this.open();
     // When the app is opened and every time the day changes.
     effect(() => {
-      if (this.status() === 'ready' && this.today()) untracked(() => this.dueAlerts.announce());
+      if (this.status() === 'ready' && this.today()) {
+        untracked(() => {
+          this.dueAlerts.announce();
+          this.orderAlerts.announce();
+        });
+      }
     });
   }
 

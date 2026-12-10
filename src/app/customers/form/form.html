@@ -1,13 +1,5 @@
 <p>
-  <a class="back" [routerLink]="backLink()">
-    <app-icon name="back" />{{
-      from() === 'sale'
-        ? 'Volver a la venta'
-        : id() && !notFound()
-          ? 'Volver al cliente'
-          : 'Volver a clientes'
-    }}
-  </a>
+  <a class="back" [routerLink]="backLink()"> <app-icon name="back" />{{ backText() }} </a>
 </p>
 
 @if (notFound()) {

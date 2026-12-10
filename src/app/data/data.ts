@@ -5,6 +5,7 @@ import type { Discount } from '../discounts/discount';
 import type { HistoryEntry } from '../history/history-entry';
 import type { ProductImages } from '../images/images.service';
 import type { Product } from '../inventory/product';
+import type { Order } from '../orders/order';
 import type { Purchase } from '../purchases/purchase';
 import type { Sale } from '../sales/sale';
 
@@ -20,6 +21,7 @@ export interface AppData {
   expenses: Expense[];
   cashCuts: CashCut[];
   purchases: Purchase[];
+  orders: Order[];
 }
 
 export type Collection = keyof AppData;
@@ -39,6 +41,7 @@ export const COLLECTIONS: Collection[] = [
   'expenses',
   'cashCuts',
   'purchases',
+  'orders',
 ];
 
 export function emptyData(): AppData {
@@ -53,6 +56,7 @@ export function emptyData(): AppData {
     expenses: [],
     cashCuts: [],
     purchases: [],
+    orders: [],
   };
 }
 
