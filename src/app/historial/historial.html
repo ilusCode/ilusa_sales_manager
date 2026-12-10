@@ -1,0 +1,113 @@
+<div class="encabezado">
+  <h1>Historial</h1>
+</div>
+
+<ng-template #lista let-cambios>
+  <ul>
+    @for (c of cambios; track c.campo) {
+      <li>
+        {{ nombreCampo(c.campo) }}:
+        @if (c.antes !== undefined && c.despues !== undefined) {
+          {{ valor(c.campo, c.antes) }} → <strong>{{ valor(c.campo, c.despues) }}</strong>
+        } @else {
+          {{ valor(c.campo, c.despues ?? c.antes) }}
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
+
+@if (movimientos().length === 0) {
+  <div class="panel vacio">
+    <p>Aún no hay movimientos. Aquí aparecerá cada cambio que hagas a partir de ahora.</p>
+  </div>
+} @else {
+  <div class="filtros">
+    <input
+      #buscar
+      type="search"
+      aria-label="Buscar por nombre, SKU o folio"
+      placeholder="Buscar por nombre, SKU o folio"
+      [value]="busqueda()"
+      (input)="busqueda.set(buscar.value)"
+    />
+    <select #filtro aria-label="Movimiento" (change)="tipo.set(filtro.value)">
+      <option value="" [selected]="!tipo()">Todos los movimientos</option>
+      @for (t of tipos; track t[0]) {
+        <option [value]="t[0]" [selected]="t[0] === tipo()">{{ t[1] }}</option>
+      }
+    </select>
+    <label>
+      Desde
+      <input #d type="date" [value]="desde()" [max]="hasta()" (change)="desde.set(d.value)" />
+    </label>
+    <label>
+      Hasta
+      <input #h type="date" [value]="hasta()" [min]="desde()" (change)="hasta.set(h.value)" />
+    </label>
+  </div>
+
+  @if (filtrados().length === 0) {
+    <div class="panel vacio">
+      <p>Ningún movimiento coincide con los filtros.</p>
+      <button class="boton secundario" type="button" (click)="limpiar()">Quitar filtros</button>
+    </div>
+  } @else {
+    <div class="panel tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Movimiento</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of paginador.visibles(); track m.id) {
+            <tr>
+              <td class="fecha">{{ m.fecha | date: 'd MMM y, h:mm a' }}</td>
+              <td>
+                <span class="tipo" [attr.data-tipo]="m.tipo">{{ nombresTipo[m.tipo] }}</span>
+              </td>
+              <td>
+                @if (existe(m.productoId)) {
+                  <a [routerLink]="['/inventario', m.productoId]">{{ m.nombre }}</a>
+                } @else {
+                  {{ m.nombre }}
+                }
+                @if (m.sku) {
+                  <div class="sku">{{ m.sku }}</div>
+                }
+              </td>
+              <td>
+                @if (existeVenta(m.venta?.id)) {
+                  <a [routerLink]="['/ventas', m.venta?.id]">{{ m.venta?.folio }}</a>
+                } @else {
+                  {{ m.venta?.folio }}
+                }
+                {{ m.detalle }}
+                @if (m.tipo === 'agregar' || m.tipo === 'eliminar') {
+                  <details>
+                    <summary>Ver datos</summary>
+                    <ng-container
+                      [ngTemplateOutlet]="lista"
+                      [ngTemplateOutletContext]="{ $implicit: m.cambios }"
+                    />
+                  </details>
+                } @else {
+                  <ng-container
+                    [ngTemplateOutlet]="lista"
+                    [ngTemplateOutletContext]="{ $implicit: m.cambios }"
+                  />
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginado [paginador]="paginador" />
+  }
+}
