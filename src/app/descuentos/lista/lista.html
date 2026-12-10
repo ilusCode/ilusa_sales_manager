@@ -1,0 +1,109 @@
+<div class="encabezado">
+  <h1>Descuentos</h1>
+  <a class="boton" routerLink="/descuentos/nuevo"><app-icono nombre="mas" />Nuevo descuento</a>
+</div>
+
+<p class="error" role="alert">{{ errorActivar() }}</p>
+
+@if (descuentos().length === 0) {
+  <div class="panel vacio">
+    <p>Aún no hay descuentos. Crea el primero y podrás aplicarlo al cobrar una venta.</p>
+  </div>
+} @else {
+  <div class="panel tabla">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Descuento</th>
+          <th scope="col">Se aplica a</th>
+          <th scope="col">Vigencia</th>
+          <th scope="col">Estado</th>
+          <th scope="col"><span class="oculto">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of paginador.visibles(); track d.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/descuentos', d.id, 'editar']">{{ d.nombre }}</a>
+            </td>
+            <td class="junto">{{ textoValor(d, locale) }}</td>
+            <td>
+              {{ textoAlcance(d) }}
+              @if (d.compraMinima) {
+                <div class="nota">Compra mínima: {{ d.compraMinima | currency }}</div>
+              }
+            </td>
+            <td>{{ textoVigencia(d, locale) }}</td>
+            <td>
+              <span class="estado" [attr.data-estado]="estado(d)">{{
+                nombresEstado[estado(d)]
+              }}</span>
+            </td>
+            <td>
+              <div class="botones">
+                <button
+                  class="boton-icono"
+                  [class.exito]="d.activo"
+                  type="button"
+                  [title]="d.activo ? 'Desactivar' : 'Activar'"
+                  [attr.aria-label]="(d.activo ? 'Desactivar ' : 'Activar ') + d.nombre"
+                  (click)="activar(d)"
+                >
+                  <app-icono nombre="encender" />
+                </button>
+                <a
+                  class="boton-icono"
+                  title="Modificar"
+                  [routerLink]="['/descuentos', d.id, 'editar']"
+                  [attr.aria-label]="'Modificar ' + d.nombre"
+                >
+                  <app-icono nombre="modificar" />
+                </a>
+                <button
+                  class="boton-icono peligro"
+                  type="button"
+                  title="Eliminar"
+                  [attr.aria-label]="'Eliminar ' + d.nombre"
+                  (click)="confirmar(d)"
+                >
+                  <app-icono nombre="eliminar" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginado [paginador]="paginador" />
+}
+
+<dialog
+  #dialogo
+  aria-labelledby="eliminar-descuento-titulo"
+  aria-describedby="eliminar-descuento-texto"
+>
+  <h2 id="eliminar-descuento-titulo">¿Eliminar este descuento?</h2>
+  <button
+    class="boton-icono cerrar"
+    type="button"
+    title="Cerrar"
+    aria-label="Cerrar"
+    autofocus
+    (click)="cerrar()"
+  >
+    <app-icono nombre="cerrar" />
+  </button>
+  <p id="eliminar-descuento-texto">
+    Se eliminará <strong>{{ porEliminar()?.nombre }}</strong>. Las ventas que ya lo usaron no
+    cambian. Esta acción no se puede deshacer.
+  </p>
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="acciones">
+    <button class="boton peligro" type="button" (click)="eliminar()">Eliminar</button>
+    <button class="boton secundario" type="button" (click)="cerrar()">Cancelar</button>
+  </div>
+</dialog>

@@ -1,0 +1,61 @@
+.junto {
+  white-space: nowrap;
+}
+
+.nota {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.estado {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--texto-suave) 12%, transparent);
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+
+  &[data-estado='vigente'] {
+    background: color-mix(in srgb, var(--exito) 12%, transparent);
+    color: var(--exito);
+  }
+
+  &[data-estado='programado'] {
+    background: color-mix(in srgb, var(--acento) 12%, transparent);
+    color: var(--acento);
+  }
+}
+
+.botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin: -0.25rem 0;
+
+  // Apagado.
+  button:not(.exito, .peligro) {
+    color: var(--texto-suave);
+  }
+}
+
+.error {
+  margin: 0 0 1rem;
+  color: var(--error);
+
+  &:empty {
+    display: none;
+  }
+}
+
+dialog {
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .acciones {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+}
