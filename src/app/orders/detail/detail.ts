@@ -54,7 +54,7 @@ import { OrdersService } from '../orders.service';
 })
 export class OrderDetail {
   private readonly locale = inject(LOCALE_ID);
-  private readonly today = inject(Today).day;
+  private readonly now = inject(Today).now;
   private readonly service = inject(OrdersService);
   private readonly categories = inject(CategoriesService);
   private readonly customers = inject(CustomersService);
@@ -83,7 +83,7 @@ export class OrderDetail {
 
   protected readonly needsReminder = computed(() => {
     const order = this.order();
-    return !!order && needsReminder(order, this.today());
+    return !!order && needsReminder(order, this.now());
   });
 
   protected readonly readySubmission = new Submission();

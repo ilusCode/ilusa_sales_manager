@@ -39,7 +39,8 @@ export class OrderForm implements OnInit {
   protected readonly draft = inject(OrderDraft);
   protected readonly categories = inject(CategoriesService);
   protected readonly images = inject(ImagesService);
-  protected readonly today = inject(Today).day;
+  private readonly clock = inject(Today);
+  protected readonly today = this.clock.day;
 
   /** Comes from the route; without an id a new order is added. */
   readonly id = input<string>();
@@ -91,6 +92,14 @@ export class OrderForm implements OnInit {
       ? 'Elige hoy o un día posterior.'
       : '';
   });
+  protected readonly timeError = computed(() => {
+    const [day, time] = [this.draft.deliveryDate(), this.draft.deliveryTime()];
+    const original = this.draft.original();
+    if (!time || day !== this.today() || `${day}T${time}` >= this.clock.now()) return '';
+    return day === original?.deliveryDate && time === original.deliveryTime
+      ? ''
+      : 'Esa hora ya pasó.';
+  });
   private readonly submission = new Submission();
   protected readonly error = this.submission.error;
   protected readonly canSave = computed(
@@ -99,6 +108,7 @@ export class OrderForm implements OnInit {
       this.draft.valid() &&
       !!this.draft.customer() &&
       !this.dateError() &&
+      !this.timeError() &&
       !this.draft.depositError() &&
       !this.draft.excess(),
   );
@@ -121,6 +131,12 @@ export class OrderForm implements OnInit {
     this.search.set('');
   }
 
+  /** Without a date, it cannot have a time. */
+  protected setDate(day: string): void {
+    this.draft.deliveryDate.set(day);
+    if (!day) this.draft.deliveryTime.set('');
+  }
+
   protected isNumber(value: number): boolean {
     return !Number.isNaN(value);
   }
@@ -139,6 +155,7 @@ export class OrderForm implements OnInit {
       total: draft.total(),
       discountId: draft.discount()?.id,
       deliveryDate: draft.deliveryDate() || undefined,
+      deliveryTime: draft.deliveryTime() || undefined,
       notes: draft.notes(),
     };
     const amount = draft.deposit();

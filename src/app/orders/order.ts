@@ -15,6 +15,8 @@ export interface Order {
   discount?: AppliedDiscount;
   /** The day it must be delivered, as `yyyy-MM-dd`. */
   deliveryDate?: string;
+  /** The time of that day, as `HH:mm`. */
+  deliveryTime?: string;
   notes?: string;
   /** What was paid before the delivery, from oldest to newest. */
   deposits?: Payment[];

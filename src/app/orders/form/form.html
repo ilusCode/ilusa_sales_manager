@@ -193,23 +193,42 @@
           </div>
         }
 
-        <div>
-          <label class="title" for="delivery-date">Fecha de entrega (opcional)</label>
-          <input
-            #deliveryDate
-            id="delivery-date"
-            type="date"
-            [min]="today()"
-            [attr.aria-invalid]="!!dateError()"
-            aria-describedby="delivery-date-error delivery-date-note"
-            [value]="draft.deliveryDate()"
-            (change)="draft.deliveryDate.set(deliveryDate.value)"
-          />
-          <p class="error" id="delivery-date-error" role="alert">{{ dateError() }}</p>
-          <p class="note" id="delivery-date-note">
-            Un día antes te recordaremos contactar al cliente.
+        <fieldset>
+          <legend class="title">Entrega (opcional)</legend>
+          <div class="delivery">
+            <div>
+              <label for="delivery-date">Fecha</label>
+              <input
+                #deliveryDate
+                id="delivery-date"
+                type="date"
+                [min]="today()"
+                [attr.aria-invalid]="!!dateError()"
+                aria-describedby="delivery-error delivery-note"
+                [value]="draft.deliveryDate()"
+                (change)="setDate(deliveryDate.value)"
+              />
+            </div>
+            <div>
+              <label for="delivery-time">Hora</label>
+              <input
+                #deliveryTime
+                id="delivery-time"
+                type="time"
+                [disabled]="!draft.deliveryDate()"
+                [attr.aria-invalid]="!!timeError()"
+                aria-describedby="delivery-error delivery-note"
+                [value]="draft.deliveryTime()"
+                (change)="draft.deliveryTime.set(deliveryTime.value)"
+              />
+            </div>
+          </div>
+          <p class="error" id="delivery-error" role="alert">{{ dateError() || timeError() }}</p>
+          <p class="note" id="delivery-note">
+            Te recordaremos contactar al cliente
+            {{ draft.deliveryTime() ? '24 horas antes.' : 'desde un día antes.' }}
           </p>
-        </div>
+        </fieldset>
 
         @if (!id()) {
           <div>

@@ -19,7 +19,7 @@ export class App {
   private readonly store = inject(Store);
   private readonly migration = inject(Migration);
   private readonly cash = inject(CashService);
-  private readonly today = inject(Today).day;
+  private readonly clock = inject(Today);
   protected readonly dueAlerts = inject(DueAlerts);
   protected readonly orderAlerts = inject(OrderAlerts);
   protected readonly status = signal<'loading' | 'ready' | 'offline'>('loading');
@@ -28,11 +28,14 @@ export class App {
     this.open();
     // When the app is opened and every time the day changes.
     effect(() => {
-      if (this.status() === 'ready' && this.today()) {
-        untracked(() => {
-          this.dueAlerts.announce();
-          this.orderAlerts.announce();
-        });
+      if (this.status() === 'ready' && this.clock.day()) {
+        untracked(() => this.dueAlerts.announce());
+      }
+    });
+    // Every minute, since the orders may have a delivery time.
+    effect(() => {
+      if (this.status() === 'ready' && this.clock.now()) {
+        untracked(() => this.orderAlerts.announce());
       }
     });
   }

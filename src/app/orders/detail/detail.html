@@ -101,9 +101,13 @@
       </dd>
     </div>
     <div>
-      <dt>Fecha de entrega</dt>
+      <dt>Entrega</dt>
       <dd class="due">
-        {{ o.deliveryDate ? (o.deliveryDate | date: 'd MMM y') : 'Sin fecha' }}
+        @if (o.deliveryDate && o.deliveryTime) {
+          {{ o.deliveryDate + 'T' + o.deliveryTime | date: 'd MMM y, h:mm a' }}
+        } @else {
+          {{ o.deliveryDate ? (o.deliveryDate | date: 'd MMM y') : 'Sin fecha' }}
+        }
         <app-delivery-badge [order]="o" />
       </dd>
     </div>

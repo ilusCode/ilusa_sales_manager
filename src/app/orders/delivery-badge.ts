@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
 import { Icon } from '../icon';
 import { Today } from '../today.service';
 import { deliveryStatus, deliveryText } from './delivery';
@@ -23,15 +23,14 @@ import { Order } from './order';
   `,
 })
 export class DeliveryBadge {
-  private readonly today = inject(Today).day;
+  private readonly now = inject(Today).now;
+  private readonly locale = inject(LOCALE_ID);
 
   readonly order = input.required<Order>();
-  protected readonly status = computed(() => deliveryStatus(this.order(), this.today()));
+  protected readonly status = computed(() => deliveryStatus(this.order(), this.now()));
   protected readonly visible = computed(() => {
     const status = this.status();
     return status !== undefined && status !== 'later';
   });
-  protected readonly text = computed(() =>
-    deliveryText(this.order().deliveryDate ?? '', this.today()),
-  );
+  protected readonly text = computed(() => deliveryText(this.order(), this.now(), this.locale));
 }

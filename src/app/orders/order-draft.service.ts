@@ -22,6 +22,8 @@ export class OrderDraft {
   readonly discountId = signal('');
   /** The day it must be delivered, or empty. */
   readonly deliveryDate = signal('');
+  /** The time of that day, or empty. */
+  readonly deliveryTime = signal('');
   readonly notes = signal('');
   /** What is paid in advance; `NaN` if it was not entered. Only for new orders. */
   readonly deposit = signal(NaN);
@@ -103,6 +105,7 @@ export class OrderDraft {
     this.customerId.set(order.customer.id);
     this.discountId.set(order.discount?.id ?? '');
     this.deliveryDate.set(order.deliveryDate ?? '');
+    this.deliveryTime.set(order.deliveryTime ?? '');
     this.notes.set(order.notes ?? '');
   }
 
@@ -112,6 +115,7 @@ export class OrderDraft {
     this.customerId.set('');
     this.discountId.set('');
     this.deliveryDate.set('');
+    this.deliveryTime.set('');
     this.notes.set('');
     this.deposit.set(NaN);
     this.depositMethod.set('cash');

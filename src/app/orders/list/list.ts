@@ -45,7 +45,7 @@ type Filter = keyof typeof FILTERS;
 })
 export class OrderList {
   private readonly service = inject(OrdersService);
-  private readonly today = inject(Today).day;
+  private readonly now = inject(Today).now;
   protected readonly orders = this.service.orders;
 
   protected readonly filters = Object.entries(FILTERS) as [Filter, string][];
@@ -70,7 +70,7 @@ export class OrderList {
 
   protected readonly summary = computed(() => {
     const open = this.open();
-    const late = open.filter((o) => deliveryStatus(o, this.today()) === 'overdue');
+    const late = open.filter((o) => deliveryStatus(o, this.now()) === 'overdue');
     return [
       { name: 'Por entregar', ...sumOrders(open, (o) => o.total) },
       { name: 'Atrasados', ...sumOrders(late, (o) => o.total) },

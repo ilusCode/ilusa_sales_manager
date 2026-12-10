@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, LOCALE_ID } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { phoneText } from '../../customers/customer';
 import { CustomersService } from '../../customers/customers.service';
@@ -21,13 +21,14 @@ import { OrdersService } from '../orders.service';
 export class ContactList {
   private readonly service = inject(OrdersService);
   private readonly customers = inject(CustomersService);
-  private readonly today = inject(Today).day;
+  private readonly now = inject(Today).now;
+  private readonly locale = inject(LOCALE_ID);
   protected readonly orders = inject(OrderAlerts).toContact;
   protected readonly submission = new Submission();
   protected readonly phoneText = phoneText;
 
   protected when(order: Order): string {
-    return deliveryText(order.deliveryDate ?? '', this.today());
+    return deliveryText(order, this.now(), this.locale);
   }
 
   protected phone(order: Order): string | undefined {

@@ -35,12 +35,12 @@ export class OrderMessageLink {
   private readonly customers = inject(CustomersService);
   private readonly locale = inject(LOCALE_ID);
 
-  private readonly today = inject(Today).day;
+  private readonly now = inject(Today).now;
 
   readonly order = input.required<Order>();
   readonly bordered = input(false);
 
-  private readonly reminds = computed(() => needsReminder(this.order(), this.today()));
+  private readonly reminds = computed(() => needsReminder(this.order(), this.now()));
   protected readonly text = computed(() =>
     this.reminds()
       ? 'Recordar la entrega por WhatsApp'
@@ -53,7 +53,7 @@ export class OrderMessageLink {
     const phone = this.customers.get(order.customer.id)?.phone;
     if (!phone || !isOpen(order)) return undefined;
     const text = this.reminds()
-      ? deliveryReminder(order, this.locale, this.today())
+      ? deliveryReminder(order, this.locale, this.now())
       : orderMessage(order, this.locale);
     return whatsAppUrl(phone, text);
   });

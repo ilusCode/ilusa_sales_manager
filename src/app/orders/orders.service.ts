@@ -2,7 +2,7 @@ import { formatCurrency, formatDate } from '@angular/common';
 import { inject, Injectable, LOCALE_ID } from '@angular/core';
 import { CustomersService } from '../customers/customers.service';
 import { Store } from '../data/store.service';
-import { isDay } from '../day';
+import { isDay, isTime } from '../day';
 import { DiscountableLine } from '../discounts/discount';
 import { DiscountsService } from '../discounts/discounts.service';
 import { HistoryService } from '../history/history.service';
@@ -36,6 +36,8 @@ export interface OrderInput {
   total: number;
   discountId?: string;
   deliveryDate?: string;
+  /** Only with a date. */
+  deliveryTime?: string;
   notes?: string;
 }
 
@@ -266,13 +268,14 @@ export class OrdersService {
   }
 
   private content(
-    { lines, total, discountId, deliveryDate, notes }: OrderInput,
+    { lines, total, discountId, deliveryDate, deliveryTime, notes }: OrderInput,
     customer: SaleCustomer,
     previous?: Order,
   ) {
     if (!lines.length || lines.some((l) => !Number.isInteger(l.quantity) || l.quantity < 1)) {
       throw new Error('The quantity is not valid.');
     }
+    if (deliveryTime && !isTime(deliveryTime)) throw new Error('The time is not valid.');
     if (deliveryDate && !isDay(deliveryDate)) throw new Error('The date is not valid.');
     const quote = this.quote(lines, discountId, previous);
     if (discountId && !quote.discount) throw new Error('The discount no longer applies.');
@@ -282,6 +285,7 @@ export class OrdersService {
       customer,
       ...quote,
       ...(deliveryDate && { deliveryDate }),
+      ...(deliveryDate && deliveryTime && { deliveryTime }),
       ...(text && { notes: text }),
     };
   }

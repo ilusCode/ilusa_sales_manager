@@ -96,6 +96,11 @@
                 @if (o.deliveryDate) {
                   {{ o.deliveryDate | date: 'd MMM y' }}
                   <app-delivery-badge [order]="o" />
+                  @if (o.deliveryTime) {
+                    <div class="note">
+                      {{ o.deliveryDate + 'T' + o.deliveryTime | date: 'h:mm a' }}
+                    </div>
+                  }
                 } @else {
                   <span class="none">Sin fecha</span>
                 }

@@ -11,11 +11,12 @@ import {
   wrap,
 } from '../downloads/ticket';
 import { amount, countItems, subtract } from '../sales/sale';
+import { timeText } from './delivery';
 import { amountDeposited, isOpen, Order, orderBalance } from './order';
 
 /** An order's receipt. */
 export function orderTicket(order: Order, locale: string): Ticket {
-  const { folio, customer, lines, total, discount, deliveryDate, notes } = order;
+  const { folio, customer, lines, total, discount, deliveryDate, deliveryTime, notes } = order;
   const money = (amount: number) => formatCurrency(amount, locale, '$', 'MXN');
   const numberText = (value: number) => formatNumber(value, locale);
   const dayText = (day: string) => formatDate(day, 'd MMM y', locale);
@@ -29,6 +30,7 @@ export function orderTicket(order: Order, locale: string): Ticket {
     ...spread('Fecha', formatDate(order.date, 'd MMM y, h:mm a', locale)),
     ...labeled('Cliente', customer.name),
     ...(deliveryDate ? spread('Fecha de entrega', dayText(deliveryDate)) : []),
+    ...(deliveryTime ? spread('Hora de entrega', timeText(deliveryTime, locale)) : []),
     ...(order.delivery ? spread('Entregado', dayText(order.delivery.date)) : []),
     SEPARATOR,
     ...lines.flatMap((l) => [

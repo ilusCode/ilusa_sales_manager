@@ -91,6 +91,11 @@
               <td class="nowrap">
                 {{ o.deliveryDate ? (o.deliveryDate | date: 'd MMM y') : 'Sin fecha' }}
                 <app-delivery-badge [order]="o" />
+                @if (o.deliveryTime) {
+                  <div class="note">
+                    {{ o.deliveryDate + 'T' + o.deliveryTime | date: 'h:mm a' }}
+                  </div>
+                }
               </td>
               <td>
                 <app-product-name

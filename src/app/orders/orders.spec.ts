@@ -18,6 +18,7 @@ import { orderTicket } from './order-ticket';
 import { OrderInput, OrdersService } from './orders.service';
 
 const today = '2026-12-10';
+const now = `${today}T09:00`;
 const order = (data: Partial<Order> = {}): Order => ({
   id: 'a',
   folio: 'P-0001',
@@ -46,7 +47,7 @@ describe('order', () => {
   });
 
   it('tells how close its delivery is', () => {
-    const status = (deliveryDate?: string) => deliveryStatus(order({ deliveryDate }), today);
+    const status = (deliveryDate?: string) => deliveryStatus(order({ deliveryDate }), now);
     expect(status()).toBeUndefined();
     expect([status('2026-12-09'), status(today), status('2026-12-30')]).toEqual([
       'overdue',
@@ -54,11 +55,20 @@ describe('order', () => {
       'later',
     ]);
     const delivered = order({ deliveryDate: '2026-12-09', delivery: { date: '', sale } });
-    expect(deliveryStatus(delivered, today)).toBeUndefined();
-    expect(deliveryText('2026-12-08', today)).toBe('Debió entregarse hace 2 días');
-    expect(deliveryText('2026-12-11', today)).toBe('Se entrega mañana');
+    expect(deliveryStatus(delivered, now)).toBeUndefined();
+    const text = (deliveryDate: string, deliveryTime?: string) =>
+      deliveryText({ deliveryDate, deliveryTime }, now, 'en-US');
+    expect(text('2026-12-08')).toBe('Debió entregarse hace 2 días');
+    expect(text('2026-12-11')).toBe('Se entrega mañana');
+    expect(text('2026-12-11', '17:00')).toBe('Se entrega mañana a las 5:00 PM');
+    expect(text(today, '13:30')).toBe('Se entrega hoy a la 1:30 PM');
+    expect(text(today, '08:59')).toBe('Debió entregarse hoy a las 8:59 AM');
     const orders = [order({ id: 'none' }), order({ id: 'late', deliveryDate: '2026-12-01' })];
-    expect(orders.sort(byDeliveryDate)[0].id).toBe('late');
+    orders.push(order({ id: 'noon', deliveryDate: '2026-12-01', deliveryTime: '12:00' }));
+    expect(orders.sort(byDeliveryDate).map((o) => o.id)).toEqual(['noon', 'late', 'none']);
+    const at = (deliveryTime: string) =>
+      deliveryStatus(order({ deliveryDate: today, deliveryTime }), now);
+    expect([at('08:59'), at('09:00')]).toEqual(['overdue', 'today']);
   });
 
   it('counts its deposits until it is delivered, and when they are given back', () => {
@@ -85,7 +95,7 @@ describe('order', () => {
   });
 
   it('its customer is to be contacted 24 hours before, until they are', () => {
-    const needs = (data: Partial<Order>) => needsReminder(order(data), today);
+    const needs = (data: Partial<Order>) => needsReminder(order(data), now);
     expect(
       [undefined, '2026-12-09', today, '2026-12-11', '2026-12-12'].map((deliveryDate) =>
         needs({ deliveryDate }),
@@ -100,11 +110,18 @@ describe('order', () => {
     expect(needs({ deliveryDate: today, date: new Date(`${today}T08:00`).toISOString() })).toBe(
       false,
     );
+    const at = (deliveryDate: string, deliveryTime: string) =>
+      needs({ deliveryDate, deliveryTime });
+    expect([at('2026-12-11', '09:00'), at('2026-12-11', '09:01')]).toEqual([true, false]);
+    expect([at(today, '09:00'), at(today, '08:59')]).toEqual([true, false]);
     const data = order({ ...tomorrow, deposits: [deposit(20)] });
-    expect(deliveryReminder(data, 'en-US', today)).toContain(
+    expect(deliveryReminder(data, 'en-US', now)).toContain(
       'recordarte que mañana, 11 de December, se entrega tu pedido P-0001. Falta por pagar $40.00.',
     );
-    expect(deliveryReminder(data, 'en-US', '2026-12-11')).toContain('que hoy, 11');
+    expect(deliveryReminder(data, 'en-US', '2026-12-11T09:00')).toContain('que hoy, 11');
+    expect(deliveryReminder({ ...data, deliveryTime: '17:00' }, 'en-US', now)).toContain(
+      '11 de December, a las 5:00 PM, se entrega',
+    );
   });
 
   it('has a receipt', () => {
@@ -361,6 +378,7 @@ describe('OrdersService', () => {
     api.data.orders = ['2026-12-01', today, '2026-12-11'].map((deliveryDate, i) =>
       order({ id: String(i), deliveryDate }),
     );
+    api.data.orders[2].deliveryTime = '09:00';
     await open(api);
     const alerts = TestBed.inject(OrderAlerts);
     expect(alerts.count()).toBe(3);
@@ -369,10 +387,13 @@ describe('OrdersService', () => {
     const messages = TestBed.inject(NotificationsService).visible();
     expect(messages.map((m) => m.message)).toEqual([
       'Por entregar: 1 pedido atrasado y 1 para hoy. Revisa «Pedidos».',
-      'Contacta a Ana (hoy) y Ana (mañana) para recordarles su entrega. Revisa «Pedidos».',
+      'Contacta a Ana (hoy) y Ana (mañana a las 9:00 AM) para recordarles su entrega. Revisa «Pedidos».',
     ]);
 
     const orders = TestBed.inject(OrdersService);
+    // It is not repeated.
+    alerts.announce();
+    expect(TestBed.inject(NotificationsService).visible().length).toBe(2);
     await orders.setContacted('2', true);
     await orders.setContacted('2', true);
     expect([alerts.count(), alerts.toContact().length]).toEqual([2, 1]);
