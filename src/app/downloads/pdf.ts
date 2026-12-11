@@ -79,7 +79,7 @@ export function createPdf({ title, columns, rows, logo }: PdfContent): Uint8Arra
   return Uint8Array.from(pdf, (c) => c.charCodeAt(0));
 }
 
-function font(name: string): string {
+export function font(name: string): string {
   return `<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`;
 }
 
@@ -92,12 +92,25 @@ function image({ jpeg, width, height }: PdfImage): string {
   );
 }
 
-function n(value: number): string {
+export function n(value: number): string {
   return value.toFixed(2);
 }
 
+/** Where the basic PDF fonts keep these signs. */
+const WIN_ANSI: Record<string, string> = {
+  '€': '\x80',
+  '…': '\x85',
+  '‘': '\x91',
+  '’': '\x92',
+  '“': '\x93',
+  '”': '\x94',
+  '•': '\x95',
+  '–': '\x96',
+  '—': '\x97',
+};
+
 /** The basic PDF fonts only have Latin letters; anything else, such as emoji, comes out as "?". */
-function pdfString(text: string): string {
-  const latin = text.normalize('NFC').replace(/[^\x20-\x7E\xA1-\xFF]/gu, '?');
+export function pdfString(text: string): string {
+  const latin = text.normalize('NFC').replace(/[^\x20-\x7E\xA1-\xFF]/gu, (c) => WIN_ANSI[c] ?? '?');
   return `(${latin.replace(/[\\()]/g, '\\$&')})`;
 }
