@@ -70,9 +70,9 @@
             <th scope="col">Fecha</th>
             <th scope="col">Cliente</th>
             <th scope="col">Productos</th>
-            <th scope="col">Forma de pago</th>
+            <th scope="col">Pago</th>
             <th scope="col" class="number">Total</th>
-            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            <th scope="col" class="number">Funciones</th>
           </tr>
         </thead>
         <tbody>
@@ -85,7 +85,7 @@
                 {{ v.date | date: 'd MMM y' }}
                 <div class="time">{{ v.date | date: 'h:mm a' }}</div>
               </td>
-              <td class="customer">{{ v.customer?.name ?? noCustomer }}</td>
+              <td>{{ v.customer?.name ?? noCustomer }}</td>
               <td>
                 <app-product-name
                   [name]="truncate(v.lines[0].name, maxNameLength)"
@@ -109,7 +109,7 @@
                   </span>
                 }
               </td>
-              <td class="number">
+              <td class="number marks">
                 @if (v.canceledAt) {
                   <span class="badge">Cancelada</span>
                 }

@@ -35,13 +35,13 @@
   }
 }
 
-.time {
-  color: var(--text-muted);
-  font-size: 0.875rem;
-}
+.marks {
+  // The marks may go above the amount, so the table fits.
+  white-space: normal;
 
-.customer {
-  overflow-wrap: anywhere;
+  .total {
+    white-space: nowrap;
+  }
 }
 
 .nowrap {
