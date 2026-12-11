@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, LOCALE_ID, OnInit, signal } from '@angular/core';
+import { SearchInput } from '../../ui/search-input';
 import { BackLink } from '../../ui/back-link';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -28,7 +29,7 @@ const FIELDS: Field[] = ['name', 'value', 'category', 'products', 'minPurchase',
 
 @Component({
   selector: 'app-discount-form',
-  imports: [BackLink, DecimalPipe, ReactiveFormsModule, RouterLink],
+  imports: [SearchInput, BackLink, DecimalPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './form.html',
   styleUrl: './form.scss',
 })

@@ -16,14 +16,12 @@
         <div class="with-icon">
           <app-icon name="barcode" />
           <input
-            #searchInput
-            type="search"
-            aria-label="Escanea el código o busca por nombre o SKU"
+            appSearch
+            [(query)]="search"
             placeholder="Escanea el código o busca por nombre o SKU"
             autocomplete="off"
             spellcheck="false"
-            [value]="search()"
-            (input)="search.set(searchInput.value); scan.clear()"
+            (input)="scan.clear()"
             (keydown.enter)="addFromSearch()"
           />
         </div>

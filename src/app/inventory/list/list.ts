@@ -1,6 +1,7 @@
 import { ReservationsService } from '../../orders/reservations.service';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { SearchInput } from '../../ui/search-input';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { CategoriesService } from '../../categories/categories.service';
@@ -25,6 +26,7 @@ type Column = 'name' | 'sku' | 'category' | 'price' | 'stock';
 @Component({
   selector: 'app-product-list',
   imports: [
+    SearchInput,
     IconButton,
     CreateCategory,
     CurrencyPipe,

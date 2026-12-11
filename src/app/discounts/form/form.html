@@ -104,14 +104,12 @@
           {{ selected().size === 1 ? 'elegido' : 'elegidos' }})
         </legend>
         <input
-          #searchInput
+          appSearch
           id="products"
-          type="search"
-          aria-label="Buscar producto por nombre o SKU"
+          [(query)]="search"
           placeholder="Buscar por nombre o SKU"
+          label="Buscar producto por nombre o SKU"
           autocomplete="off"
-          [value]="search()"
-          (input)="search.set(searchInput.value)"
           (keydown.enter)="$event.preventDefault()"
         />
         <div class="products">

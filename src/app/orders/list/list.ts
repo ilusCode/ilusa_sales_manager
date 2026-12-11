@@ -1,6 +1,7 @@
 import { ReservationsService } from '../reservations.service';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { SearchInput } from '../../ui/search-input';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { Submission } from '../../data/submission';
@@ -28,6 +29,7 @@ type Filter = keyof typeof FILTERS;
 @Component({
   selector: 'app-order-list',
   imports: [
+    SearchInput,
     IconButton,
     ContactList,
     CurrencyPipe,

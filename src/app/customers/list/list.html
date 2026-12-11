@@ -15,14 +15,7 @@
   </div>
 } @else {
   <div class="filters">
-    <input
-      #searchInput
-      type="search"
-      aria-label="Buscar por nombre, teléfono o correo"
-      placeholder="Buscar por nombre, teléfono o correo"
-      [value]="search()"
-      (input)="search.set(searchInput.value)"
-    />
+    <input appSearch [(query)]="search" placeholder="Buscar por nombre, teléfono o correo" />
   </div>
 
   @if (filtered().length === 0) {

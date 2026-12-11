@@ -23,14 +23,7 @@
   </div>
 } @else {
   <div class="filters">
-    <input
-      #searchInput
-      type="search"
-      aria-label="Buscar por nombre, SKU, código o folio"
-      placeholder="Buscar por nombre, SKU, código o folio"
-      [value]="search()"
-      (input)="search.set(searchInput.value)"
-    />
+    <input appSearch [(query)]="search" placeholder="Buscar por nombre, SKU, código o folio" />
     <select #filter aria-label="Movimiento" (change)="type.set(filter.value)">
       <option value="" [selected]="!type()">Todos los movimientos</option>
       @for (t of types; track t[0]) {

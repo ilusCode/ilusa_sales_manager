@@ -30,14 +30,7 @@
   </dl>
 
   <div class="filters">
-    <input
-      #searchInput
-      type="search"
-      aria-label="Buscar por folio, cliente o producto"
-      placeholder="Buscar por folio, cliente o producto"
-      [value]="search()"
-      (input)="search.set(searchInput.value)"
-    />
+    <input appSearch [(query)]="search" placeholder="Buscar por folio, cliente o producto" />
     <select #payment aria-label="Forma de pago" (change)="paymentMethod.set(payment.value)">
       <option value="" [selected]="!paymentMethod()">Todos los pagos</option>
       @for (f of paymentMethods; track f[0]) {

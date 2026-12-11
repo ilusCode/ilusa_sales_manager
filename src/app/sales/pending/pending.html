@@ -34,14 +34,7 @@
   </dl>
 
   <div class="filters">
-    <input
-      #searchInput
-      type="search"
-      aria-label="Buscar por folio o cliente"
-      placeholder="Buscar por folio o cliente"
-      [value]="search()"
-      (input)="search.set(searchInput.value)"
-    />
+    <input appSearch [(query)]="search" placeholder="Buscar por folio o cliente" />
   </div>
 
   @if (filtered().length === 0) {

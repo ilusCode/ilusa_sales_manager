@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { SearchInput } from '../../ui/search-input';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { dayOf } from '../../day';
@@ -17,6 +18,7 @@ import { PurchasesService } from '../purchases.service';
 @Component({
   selector: 'app-purchase-list',
   imports: [
+    SearchInput,
     IconButton,
     CurrencyPipe,
     DatePipe,

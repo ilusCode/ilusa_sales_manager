@@ -32,14 +32,7 @@
   </dl>
 
   <div class="filters">
-    <input
-      #searchInput
-      type="search"
-      aria-label="Buscar por folio, proveedor o producto"
-      placeholder="Buscar por folio, proveedor o producto"
-      [value]="search()"
-      (input)="search.set(searchInput.value)"
-    />
+    <input appSearch [(query)]="search" placeholder="Buscar por folio, proveedor o producto" />
     <label>
       Desde
       <input #d type="date" [value]="from()" [max]="to()" (change)="from.set(d.value)" />

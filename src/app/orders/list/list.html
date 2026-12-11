@@ -34,14 +34,7 @@
   </dl>
 
   <div class="filters">
-    <input
-      #searchInput
-      type="search"
-      aria-label="Buscar por folio, cliente o producto"
-      placeholder="Buscar por folio, cliente o producto"
-      [value]="search()"
-      (input)="search.set(searchInput.value)"
-    />
+    <input appSearch [(query)]="search" placeholder="Buscar por folio, cliente o producto" />
     <select #status aria-label="Estado" (change)="filter.set(status.value)">
       @for (f of filters; track f[0]) {
         <option [value]="f[0]" [selected]="f[0] === filter()">{{ f[1] }}</option>

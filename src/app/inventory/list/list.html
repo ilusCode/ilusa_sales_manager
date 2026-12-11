@@ -50,14 +50,7 @@
   </div>
 } @else {
   <div class="filters">
-    <input
-      #searchInput
-      type="search"
-      aria-label="Buscar por nombre, SKU o código de barras"
-      placeholder="Buscar por nombre, SKU o código de barras"
-      [value]="search()"
-      (input)="search.set(searchInput.value)"
-    />
+    <input appSearch [(query)]="search" placeholder="Buscar por nombre, SKU o código de barras" />
     <select #filter aria-label="Categoría" (change)="category.set(filter.value)">
       <option value="" [selected]="!category()">Todas las categorías</option>
       @for (c of categories(); track c) {
