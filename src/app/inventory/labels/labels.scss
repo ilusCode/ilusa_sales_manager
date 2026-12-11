@@ -1,0 +1,47 @@
+:host dialog:has(.products) {
+  width: min(34rem, calc(100% - 2rem));
+}
+
+.products {
+  max-height: min(22rem, 50dvh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+
+    & + li {
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  input {
+    flex: none;
+    width: 5rem;
+    text-align: right;
+  }
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.code {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.total {
+  margin: 0.75rem 0 0;
+  font-weight: 600;
+}

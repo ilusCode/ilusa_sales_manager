@@ -20,9 +20,11 @@ const BARS = { top: 52, bottom: 19 };
 /** In Courier every character is 0.6 times as wide as the font size. */
 const CHAR_RATIO = 0.6;
 
+export const LABELS_PER_PAGE = GRID.columns * GRID.rows;
+
 /** One page for every 30 labels. */
 export function createLabels(title: string, labels: Label[]): Uint8Array<ArrayBuffer> {
-  const perPage = GRID.columns * GRID.rows;
+  const perPage = LABELS_PER_PAGE;
   const pages = Array.from({ length: Math.ceil(labels.length / perPage) }, (_, i) =>
     labels.slice(i * perPage, (i + 1) * perPage),
   );

@@ -11,7 +11,7 @@
         type="button"
         data-tooltip="Descargar etiquetas"
         aria-label="Descargar etiquetas"
-        (click)="labels.open(p)"
+        (click)="labels.open([{ product: p, quantity: p.stock > 0 ? p.stock : 1 }], p.sku)"
       >
         <app-icon name="barcode" />
       </button>

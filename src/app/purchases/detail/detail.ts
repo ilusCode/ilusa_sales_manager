@@ -7,6 +7,7 @@ import { Icon, IconName } from '../../icon';
 import { ImagesService } from '../../images/images.service';
 import { ProductImage } from '../../images/product-image/product-image';
 import { InventoryService } from '../../inventory/inventory.service';
+import { LabelRequest, Labels } from '../../inventory/labels/labels';
 import { ProductName } from '../../product-name';
 import { RowLink } from '../../row-link';
 import { amount, countItems } from '../../sales/sale';
@@ -16,6 +17,7 @@ import { PurchasesService } from '../purchases.service';
 @Component({
   selector: 'app-purchase-detail',
   imports: [
+    Labels,
     CurrencyPipe,
     DatePipe,
     DecimalPipe,
@@ -37,6 +39,21 @@ export class PurchaseDetail {
 
   readonly id = input.required<string>();
   protected readonly purchase = computed(() => this.service.get(this.id()));
+  private readonly labels = viewChild.required(Labels);
+
+  /** One for each piece received, of the products that still exist. */
+  protected openLabels(): void {
+    const purchase = this.purchase();
+    if (!purchase) return;
+    const requests = new Map<string, LabelRequest>();
+    for (const { productId, quantity } of purchase.lines) {
+      const product = this.inventory.get(productId);
+      if (!product) continue;
+      const previous = requests.get(productId)?.quantity ?? 0;
+      requests.set(productId, { product, quantity: previous + quantity });
+    }
+    this.labels().open([...requests.values()], purchase.folio);
+  }
   /** The products that keep it from being canceled. */
   protected readonly missing = computed(() => {
     const purchase = this.purchase();

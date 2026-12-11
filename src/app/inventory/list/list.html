@@ -4,6 +4,16 @@
     <button
       class="icon-button bordered"
       type="button"
+      data-tooltip="Descargar etiquetas"
+      aria-label="Descargar etiquetas"
+      [disabled]="filtered().length === 0"
+      (click)="openLabels()"
+    >
+      <app-icon name="barcode" />
+    </button>
+    <button
+      class="icon-button bordered"
+      type="button"
       data-tooltip="Descargar inventario"
       aria-label="Descargar inventario"
       [disabled]="filtered().length === 0"
@@ -37,6 +47,7 @@
   [filtered]="filtered().length < products().length"
 />
 <app-create-category #createCategory />
+<app-labels #labels />
 <app-delete-product #deleteProduct />
 
 @if (products().length === 0) {

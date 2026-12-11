@@ -15,6 +15,15 @@
     <div class="actions">
       @if (!p.canceledAt) {
         <button
+          class="icon-button bordered"
+          type="button"
+          data-tooltip="Descargar etiquetas"
+          aria-label="Descargar etiquetas"
+          (click)="openLabels()"
+        >
+          <app-icon name="barcode" />
+        </button>
+        <button
           class="icon-button bordered danger"
           type="button"
           data-tooltip="Cancelar entrada"
@@ -99,6 +108,8 @@
       </tfoot>
     </table>
   </div>
+
+  <app-labels #labels />
 } @else {
   <h1>Entrada no encontrada</h1>
   <p>No hay ninguna entrada con esta dirección.</p>

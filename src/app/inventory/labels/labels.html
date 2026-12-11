@@ -9,18 +9,28 @@
   >
     <app-icon name="close" />
   </button>
-  @if (product(); as p) {
-    <div id="labels-text">
+  <div id="labels-text">
+    @if (rows().length === 1) {
+      @let p = rows()[0].product;
       <p>
         Cada etiqueta lleva el nombre, el precio y el código
-        <strong>{{ p.barcode ?? p.sku }}</strong>
+        <strong>{{ code(p) }}</strong>
         {{ p.barcode ? '(su código de barras).' : '(su SKU, porque no tiene código de barras).' }}
       </p>
-      <p class="note">
-        Es un PDF tamaño carta con 30 etiquetas por hoja, para hojas adhesivas como las Avery 5160.
-        Al imprimirlo, elige tamaño real (100 %).
+    } @else {
+      <p>
+        Cada etiqueta lleva el nombre, el precio y el código de barras del producto; si no tiene, su
+        SKU. Escribe 0 en los que no quieras.
       </p>
-    </div>
+    }
+    <p class="note">
+      Es un PDF tamaño carta con 30 etiquetas por hoja, para hojas adhesivas como las Avery 5160. Al
+      imprimirlo, elige tamaño real (100 %).
+    </p>
+  </div>
+
+  @if (rows().length === 1) {
+    @let r = rows()[0];
     <label class="title" for="labels-quantity">¿Cuántas?</label>
     <input
       #quantityInput
@@ -32,12 +42,38 @@
       autofocus
       aria-describedby="labels-error"
       [attr.aria-invalid]="!!error()"
-      [value]="quantity()"
-      (input)="quantity.set(quantityInput.valueAsNumber); error.set('')"
+      [value]="r.quantity"
+      (input)="setQuantity(r.product.id, quantityInput.valueAsNumber)"
       (keydown.enter)="download()"
     />
-    <p class="error" id="labels-error" role="alert">{{ error() }}</p>
+  } @else {
+    <ul class="products">
+      @for (r of rows(); track r.product.id) {
+        <li>
+          <span class="name">
+            {{ r.product.name }}
+            <span class="code">{{ code(r.product) }}</span>
+          </span>
+          <input
+            #quantityInput
+            type="number"
+            min="0"
+            [max]="max"
+            step="1"
+            [attr.aria-label]="'Etiquetas de ' + r.product.name"
+            [attr.aria-invalid]="!r.valid"
+            [value]="r.quantity"
+            (input)="setQuantity(r.product.id, quantityInput.valueAsNumber)"
+          />
+        </li>
+      }
+    </ul>
+    <p class="total" role="status">
+      {{ total() | number }} {{ total() === 1 ? 'etiqueta' : 'etiquetas' }} en
+      {{ pages() | number }} {{ pages() === 1 ? 'hoja' : 'hojas' }}
+    </p>
   }
+  <p class="error" id="labels-error" role="alert">{{ error() }}</p>
   <div class="actions">
     <button class="button" type="button" (click)="download()">Descargar</button>
     <button class="button secondary" type="button" (click)="close()">Cancelar</button>

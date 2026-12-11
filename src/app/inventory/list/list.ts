@@ -1,6 +1,6 @@
 import { ReservationsService } from '../../orders/reservations.service';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CategoriesService } from '../../categories/categories.service';
 import { CreateCategory } from '../../categories/create-category/create-category';
@@ -16,6 +16,7 @@ import { DownloadInventory } from '../download-inventory/download-inventory';
 import { DeleteProduct } from '../delete-product/delete-product';
 import { InventoryTabs } from '../tabs/tabs';
 import { InventoryService } from '../inventory.service';
+import { Labels } from '../labels/labels';
 import { hasLowStock, searchText } from '../product';
 
 type Column = 'name' | 'sku' | 'category' | 'price' | 'stock';
@@ -30,6 +31,7 @@ type Column = 'name' | 'sku' | 'category' | 'price' | 'stock';
     DeleteProduct,
     Icon,
     InventoryTabs,
+    Labels,
     ProductImage,
     ProductName,
     Pagination,
@@ -103,6 +105,17 @@ export class ProductList {
 
   protected categoryIcon(name: string): IconName {
     return this.categoriesService.icon(name);
+  }
+
+  private readonly labels = viewChild.required(Labels);
+
+  /** For the products in the list, one for each piece there is. */
+  protected openLabels(): void {
+    const products = this.filtered();
+    this.labels().open(
+      products.map((product) => ({ product, quantity: product.stock })),
+      'inventario',
+    );
   }
 
   protected clearFilters(): void {
