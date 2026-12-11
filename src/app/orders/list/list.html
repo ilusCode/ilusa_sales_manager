@@ -1,12 +1,12 @@
 <div class="page-header">
   <h1>Pedidos</h1>
   <a
-    class="icon-button bordered primary"
-    data-tooltip="Nuevo pedido"
-    aria-label="Nuevo pedido"
+    appIconButton
+    icon="plus"
+    tooltip="Nuevo pedido"
+    class="bordered primary"
     routerLink="/orders/new"
-    ><app-icon name="plus"
-  /></a>
+  ></a>
 </div>
 
 <app-deliver-order #deliverOrder />
@@ -126,29 +126,24 @@
                   <div class="buttons">
                     <app-order-message-link [order]="o" />
                     <button
-                      class="icon-button"
-                      type="button"
-                      [attr.data-tooltip]="
-                        o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo'
-                      "
-                      [attr.aria-label]="
+                      appIconButton
+                      [icon]="o.readyAt ? 'restore' : 'current'"
+                      [tooltip]="o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo'"
+                      [label]="
                         (o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo') +
                         ' el pedido ' +
                         o.folio
                       "
                       (click)="setReady(o)"
-                    >
-                      <app-icon [name]="o.readyAt ? 'restore' : 'current'" />
-                    </button>
+                    ></button>
                     <button
-                      class="icon-button success"
-                      type="button"
-                      data-tooltip="Entregar"
-                      [attr.aria-label]="'Entregar el pedido ' + o.folio"
+                      appIconButton
+                      icon="deliver"
+                      tooltip="Entregar"
+                      [label]="'Entregar el pedido ' + o.folio"
+                      class="success"
                       (click)="deliverOrder.open(o)"
-                    >
-                      <app-icon name="deliver" />
-                    </button>
+                    ></button>
                   </div>
                 }
               </td>

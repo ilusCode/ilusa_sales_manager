@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { CategoriesService } from '../../categories/categories.service';
 import { CustomersService } from '../../customers/customers.service';
@@ -52,6 +53,7 @@ import { SalesService } from '../sales.service';
 @Component({
   selector: 'app-sale-detail',
   imports: [
+    IconButton,
     Receipt,
     CurrencyPipe,
     DatePipe,

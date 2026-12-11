@@ -8,9 +8,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { download } from '../../downloads/download';
 import { createLabels, Label, LABELS_PER_PAGE } from '../../downloads/labels';
-import { Icon } from '../../icon';
 import { NotificationsService } from '../../notifications/notifications.service';
 import { truncate } from '../../text';
 import { Product } from '../product';
@@ -29,7 +29,7 @@ export interface LabelRequest {
  */
 @Component({
   selector: 'app-labels',
-  imports: [DecimalPipe, Icon],
+  imports: [IconButton, DecimalPipe],
   templateUrl: './labels.html',
   styleUrls: ['../../cash/dialog.scss', './labels.scss'],
 })

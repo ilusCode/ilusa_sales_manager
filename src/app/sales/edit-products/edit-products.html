@@ -22,15 +22,13 @@
             <td>
               <div class="quantity">
                 <button
-                  class="icon-button"
-                  type="button"
-                  data-tooltip="Quitar uno"
-                  [attr.aria-label]="'Quitar uno de ' + l.name"
+                  appIconButton
+                  icon="minus"
+                  tooltip="Quitar uno"
+                  [label]="'Quitar uno de ' + l.name"
                   [disabled]="!(l.quantity > 1)"
                   (click)="change(l.productId, l.quantity - 1)"
-                >
-                  <app-icon name="minus" />
-                </button>
+                ></button>
                 <input
                   #quantity
                   type="number"
@@ -42,15 +40,13 @@
                   (input)="change(l.productId, quantity.valueAsNumber)"
                 />
                 <button
-                  class="icon-button"
-                  type="button"
-                  data-tooltip="Agregar uno"
-                  [attr.aria-label]="'Agregar uno de ' + l.name"
+                  appIconButton
+                  icon="plus"
+                  tooltip="Agregar uno"
+                  [label]="'Agregar uno de ' + l.name"
                   [disabled]="l.quantity >= l.max"
                   (click)="change(l.productId, (l.quantity || 0) + 1)"
-                >
-                  <app-icon name="plus" />
-                </button>
+                ></button>
               </div>
               <p class="error" role="alert">{{ l.error }}</p>
             </td>
@@ -58,19 +54,18 @@
             <td class="number">{{ l.amount | currency }}</td>
             <td class="number">
               <button
-                class="icon-button danger remove"
-                type="button"
-                [attr.data-tooltip]="
+                appIconButton
+                icon="delete"
+                [tooltip]="
                   lines().length > 1
                     ? 'Quitar'
                     : 'Es el único producto. Para quitarlo, cancela la venta.'
                 "
-                [attr.aria-label]="'Quitar ' + l.name"
+                [label]="'Quitar ' + l.name"
+                class="danger remove"
                 [disabled]="lines().length === 1"
                 (click)="remove(l.productId)"
-              >
-                <app-icon name="delete" />
-              </button>
+              ></button>
             </td>
           </tr>
         }

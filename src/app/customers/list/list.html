@@ -1,12 +1,12 @@
 <div class="page-header">
   <h1>Clientes</h1>
   <a
-    class="icon-button bordered primary"
-    data-tooltip="Nuevo cliente"
-    aria-label="Nuevo cliente"
+    appIconButton
+    icon="plus"
+    tooltip="Nuevo cliente"
+    class="bordered primary"
     routerLink="/customers/new"
-    ><app-icon name="plus"
-  /></a>
+  ></a>
 </div>
 
 @if (customers().length === 0) {
@@ -78,22 +78,20 @@
               <td>
                 <div class="buttons">
                   <a
-                    class="icon-button"
-                    data-tooltip="Modificar"
+                    appIconButton
+                    icon="edit"
+                    tooltip="Modificar"
+                    [label]="'Modificar ' + c.name"
                     [routerLink]="['/customers', c.id, 'edit']"
-                    [attr.aria-label]="'Modificar ' + c.name"
-                  >
-                    <app-icon name="edit" />
-                  </a>
+                  ></a>
                   <button
-                    class="icon-button danger"
-                    type="button"
-                    data-tooltip="Eliminar"
-                    [attr.aria-label]="'Eliminar ' + c.name"
+                    appIconButton
+                    icon="delete"
+                    tooltip="Eliminar"
+                    [label]="'Eliminar ' + c.name"
+                    class="danger"
                     (click)="confirm(c)"
-                  >
-                    <app-icon name="delete" />
-                  </button>
+                  ></button>
                 </div>
               </td>
             </tr>
@@ -109,15 +107,13 @@
 <dialog #dialog aria-labelledby="delete-customer-title" aria-describedby="delete-customer-text">
   <h2 id="delete-customer-title">¿Eliminar este cliente?</h2>
   <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
+    appIconButton
+    icon="close"
+    tooltip="Cerrar"
+    class="close"
     autofocus
     (click)="close()"
-  >
-    <app-icon name="close" />
-  </button>
+  ></button>
   <p id="delete-customer-text">
     Se eliminará <strong>{{ toRemove()?.name }}</strong> con todos sus datos. Las ventas que ya se
     le hicieron conservan su nombre. Esta acción no se puede deshacer.

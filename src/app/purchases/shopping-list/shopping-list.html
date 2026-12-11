@@ -3,15 +3,13 @@
   @if (rows().length) {
     <div class="actions">
       <button
-        class="icon-button bordered"
-        type="button"
-        data-tooltip="Descargar lista"
-        aria-label="Descargar lista"
+        appIconButton
+        icon="download"
+        tooltip="Descargar lista"
+        class="bordered"
         [disabled]="!chosen().length"
         (click)="download()"
-      >
-        <app-icon name="download" />
-      </button>
+      ></button>
     </div>
   }
 </div>

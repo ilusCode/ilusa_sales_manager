@@ -13,25 +13,21 @@
   </label>
   <nav aria-label="Páginas">
     <button
-      class="icon-button bordered"
-      data-tooltip="Anterior"
-      aria-label="Anterior"
-      type="button"
+      appIconButton
+      icon="previous"
+      tooltip="Anterior"
+      class="bordered"
       [disabled]="p.page() === 1"
       (click)="p.goTo(p.page() - 1)"
-    >
-      <app-icon name="previous" />
-    </button>
+    ></button>
     <span>Página {{ p.page() }} de {{ p.totalPages() }}</span>
     <button
-      class="icon-button bordered"
-      data-tooltip="Siguiente"
-      aria-label="Siguiente"
-      type="button"
+      appIconButton
+      icon="next"
+      tooltip="Siguiente"
+      class="bordered"
       [disabled]="p.page() === p.totalPages()"
       (click)="p.goTo(p.page() + 1)"
-    >
-      <app-icon name="next" />
-    </button>
+    ></button>
   </nav>
 </div>

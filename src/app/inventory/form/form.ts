@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -33,7 +34,15 @@ const notBlank = Validators.pattern(/\S/);
 
 @Component({
   selector: 'app-product-form',
-  imports: [CreateCategory, Icon, ProductImage, ReactiveFormsModule, RouterLink, StockWarning],
+  imports: [
+    IconButton,
+    CreateCategory,
+    Icon,
+    ProductImage,
+    ReactiveFormsModule,
+    RouterLink,
+    StockWarning,
+  ],
   templateUrl: './form.html',
   styleUrl: './form.scss',
 })

@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { Submission } from '../../data/submission';
 import { Icon } from '../../icon';
@@ -20,7 +21,7 @@ import { DiscountsService } from '../discounts.service';
 
 @Component({
   selector: 'app-discount-list',
-  imports: [CurrencyPipe, Icon, Pagination, RouterLink, RowLink],
+  imports: [IconButton, CurrencyPipe, Icon, Pagination, RouterLink, RowLink],
   templateUrl: './list.html',
   styleUrl: './list.scss',
 })

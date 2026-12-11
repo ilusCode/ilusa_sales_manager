@@ -22,65 +22,55 @@
     <div class="actions">
       @if (balance(v) > 0) {
         <button
-          class="icon-button bordered success"
-          type="button"
-          data-tooltip="Registrar pago"
-          aria-label="Registrar pago"
+          appIconButton
+          icon="payment"
+          tooltip="Registrar pago"
+          class="bordered success"
           (click)="recordPayment.open(v)"
-        >
-          <app-icon name="payment" />
-        </button>
+        ></button>
         <app-reminder-link [sales]="[v]" [bordered]="true" />
       }
       @if (balance(v) > 0 && !editing()) {
         <button
-          class="icon-button bordered"
-          type="button"
-          data-tooltip="Modificar productos"
-          aria-label="Modificar productos"
+          appIconButton
+          icon="edit"
+          tooltip="Modificar productos"
+          class="bordered"
           (click)="editingId.set(v.id)"
-        >
-          <app-icon name="edit" />
-        </button>
+        ></button>
       }
       @if (canReturn(v)) {
         <button
-          class="icon-button bordered"
-          type="button"
-          data-tooltip="Devolver productos"
-          aria-label="Devolver productos"
+          appIconButton
+          icon="return"
+          tooltip="Devolver productos"
+          class="bordered"
           (click)="returnProducts.open(v)"
-        >
-          <app-icon name="return" />
-        </button>
+        ></button>
       }
       @if (!v.canceledAt && !v.returns?.length) {
         <button
-          class="icon-button bordered danger"
-          type="button"
-          data-tooltip="Cancelar venta"
-          aria-label="Cancelar venta"
+          appIconButton
+          icon="cancel"
+          tooltip="Cancelar venta"
+          class="bordered danger"
           (click)="confirm()"
-        >
-          <app-icon name="cancel" />
-        </button>
+        ></button>
       }
       <button
-        class="icon-button bordered"
-        type="button"
-        data-tooltip="Comprobante"
-        aria-label="Comprobante"
+        appIconButton
+        icon="receipt"
+        tooltip="Comprobante"
+        class="bordered"
         (click)="receipt.open(ticket(v))"
-      >
-        <app-icon name="receipt" />
-      </button>
+      ></button>
       <a
-        class="icon-button bordered primary"
-        data-tooltip="Nueva venta"
-        aria-label="Nueva venta"
+        appIconButton
+        icon="plus"
+        tooltip="Nueva venta"
+        class="bordered primary"
         routerLink="/sales/new"
-        ><app-icon name="plus"
-      /></a>
+      ></a>
     </div>
   </div>
 
@@ -143,14 +133,11 @@
               Sin fecha
             }
             <button
-              class="icon-button"
-              type="button"
-              [attr.data-tooltip]="v.dueDate ? 'Cambiar fecha límite' : 'Poner fecha límite'"
-              [attr.aria-label]="v.dueDate ? 'Cambiar fecha límite' : 'Poner fecha límite'"
+              appIconButton
+              [icon]="v.dueDate ? 'edit' : 'add'"
+              [tooltip]="v.dueDate ? 'Cambiar fecha límite' : 'Poner fecha límite'"
               (click)="dueDate.open(v)"
-            >
-              <app-icon [name]="v.dueDate ? 'edit' : 'add'" />
-            </button>
+            ></button>
           </dd>
         </div>
       }
@@ -262,14 +249,13 @@
               @if (!v.canceledAt && !v.returns?.length) {
                 <td class="number">
                   <button
-                    class="icon-button danger remove"
-                    type="button"
-                    data-tooltip="Quitar pago"
-                    [attr.aria-label]="'Quitar el pago de ' + (p.amount | currency)"
+                    appIconButton
+                    icon="delete"
+                    tooltip="Quitar pago"
+                    [label]="'Quitar el pago de ' + (p.amount | currency)"
+                    class="danger remove"
                     (click)="confirmRemove(p)"
-                  >
-                    <app-icon name="delete" />
-                  </button>
+                  ></button>
                 </td>
               }
             </tr>
@@ -330,15 +316,13 @@
 >
   <h2 id="remove-payment-title">¿Quitar este pago?</h2>
   <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
+    appIconButton
+    icon="close"
+    tooltip="Cerrar"
+    class="close"
     autofocus
     (click)="closePaymentDialog()"
-  >
-    <app-icon name="close" />
-  </button>
+  ></button>
   <p id="remove-payment-text">
     Se quitará el pago de <strong>{{ paymentToRemove()?.amount | currency }}</strong> y la venta
     volverá a deber esa cantidad.

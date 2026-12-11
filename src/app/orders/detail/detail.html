@@ -19,68 +19,58 @@
     <div class="actions">
       @if (isOpen(o)) {
         <button
-          class="icon-button bordered success"
-          type="button"
-          data-tooltip="Entregar"
-          aria-label="Entregar"
+          appIconButton
+          icon="deliver"
+          tooltip="Entregar"
+          class="bordered success"
           (click)="deliverOrder.open(o)"
-        >
-          <app-icon name="deliver" />
-        </button>
+        ></button>
         <button
-          class="icon-button bordered"
-          type="button"
-          [attr.data-tooltip]="o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo'"
-          [attr.aria-label]="o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo'"
+          appIconButton
+          [icon]="o.readyAt ? 'restore' : 'current'"
+          [tooltip]="o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo'"
+          class="bordered"
           (click)="setReady(o)"
-        >
-          <app-icon [name]="o.readyAt ? 'restore' : 'current'" />
-        </button>
+        ></button>
         @if (orderBalance(o) > 0) {
           <button
-            class="icon-button bordered success"
-            type="button"
-            data-tooltip="Registrar anticipo"
-            aria-label="Registrar anticipo"
+            appIconButton
+            icon="payment"
+            tooltip="Registrar anticipo"
+            class="bordered success"
             (click)="recordPayment.openOrder(o)"
-          >
-            <app-icon name="payment" />
-          </button>
+          ></button>
         }
         <app-order-message-link [order]="o" [bordered]="true" />
         <a
-          class="icon-button bordered"
-          data-tooltip="Modificar"
-          aria-label="Modificar"
+          appIconButton
+          icon="edit"
+          tooltip="Modificar"
+          class="bordered"
           [routerLink]="['/orders', o.id, 'edit']"
-          ><app-icon name="edit"
-        /></a>
+        ></a>
         <button
-          class="icon-button bordered danger"
-          type="button"
-          data-tooltip="Cancelar pedido"
-          aria-label="Cancelar pedido"
+          appIconButton
+          icon="cancel"
+          tooltip="Cancelar pedido"
+          class="bordered danger"
           (click)="confirm()"
-        >
-          <app-icon name="cancel" />
-        </button>
+        ></button>
       }
       <button
-        class="icon-button bordered"
-        type="button"
-        data-tooltip="Comprobante"
-        aria-label="Comprobante"
+        appIconButton
+        icon="receipt"
+        tooltip="Comprobante"
+        class="bordered"
         (click)="receipt.open(ticket(o))"
-      >
-        <app-icon name="receipt" />
-      </button>
+      ></button>
       <a
-        class="icon-button bordered primary"
-        data-tooltip="Nuevo pedido"
-        aria-label="Nuevo pedido"
+        appIconButton
+        icon="plus"
+        tooltip="Nuevo pedido"
+        class="bordered primary"
         routerLink="/orders/new"
-        ><app-icon name="plus"
-      /></a>
+      ></a>
     </div>
   </div>
   <p class="ready-error" role="alert">{{ readySubmission.error() }}</p>
@@ -118,14 +108,12 @@
           <dd class="due contact">
             Falta contactar al cliente
             <button
-              class="icon-button"
-              type="button"
-              data-tooltip="Ya lo contacté"
-              aria-label="Ya contacté al cliente"
+              appIconButton
+              icon="check"
+              tooltip="Ya lo contacté"
+              label="Ya contacté al cliente"
               (click)="setContacted(o, true)"
-            >
-              <app-icon name="check" />
-            </button>
+            ></button>
           </dd>
         </div>
       } @else if (o.contactedFor === o.deliveryDate) {
@@ -134,14 +122,12 @@
           <dd class="due">
             Cliente contactado
             <button
-              class="icon-button"
-              type="button"
-              data-tooltip="Todavía no lo contacto"
-              aria-label="Todavía no contacto al cliente"
+              appIconButton
+              icon="restore"
+              tooltip="Todavía no lo contacto"
+              label="Todavía no contacto al cliente"
               (click)="setContacted(o, false)"
-            >
-              <app-icon name="restore" />
-            </button>
+            ></button>
           </dd>
         </div>
       }
@@ -282,14 +268,13 @@
               @if (isOpen(o)) {
                 <td class="number">
                   <button
-                    class="icon-button danger remove"
-                    type="button"
-                    data-tooltip="Quitar anticipo"
-                    [attr.aria-label]="'Quitar el anticipo de ' + (d.amount | currency)"
+                    appIconButton
+                    icon="delete"
+                    tooltip="Quitar anticipo"
+                    [label]="'Quitar el anticipo de ' + (d.amount | currency)"
+                    class="danger remove"
                     (click)="confirmRemove(d)"
-                  >
-                    <app-icon name="delete" />
-                  </button>
+                  ></button>
                 </td>
               }
             </tr>
@@ -314,15 +299,13 @@
 >
   <h2 id="remove-deposit-title">¿Quitar este anticipo?</h2>
   <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
+    appIconButton
+    icon="close"
+    tooltip="Cerrar"
+    class="close"
     autofocus
     (click)="closeDepositDialog()"
-  >
-    <app-icon name="close" />
-  </button>
+  ></button>
   <p id="remove-deposit-text">
     Se quitará el anticipo de <strong>{{ depositToRemove()?.amount | currency }}</strong>, como si
     nunca se hubiera recibido.
@@ -344,15 +327,13 @@
 <dialog #dialog aria-labelledby="cancel-title" aria-describedby="cancel-text">
   <h2 id="cancel-title">¿Cancelar este pedido?</h2>
   <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
+    appIconButton
+    icon="close"
+    tooltip="Cerrar"
+    class="close"
     autofocus
     (click)="close()"
-  >
-    <app-icon name="close" />
-  </button>
+  ></button>
   <p id="cancel-text">
     El pedido <strong>{{ order()?.folio }}</strong> ya no se entregará. Esta acción no se puede
     deshacer.

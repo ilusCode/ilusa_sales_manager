@@ -1,14 +1,14 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { Submission } from '../../data/submission';
-import { Icon } from '../../icon';
 import { netOf } from '../cash-cut';
 import { CashService } from '../cash.service';
 
 /** Dialog to enter the cash there is in the drawer. Opened with `open(day)`. */
 @Component({
   selector: 'app-count-cash',
-  imports: [CurrencyPipe, DatePipe, Icon],
+  imports: [IconButton, CurrencyPipe, DatePipe],
   templateUrl: './count-cash.html',
   styleUrl: '../dialog.scss',
 })

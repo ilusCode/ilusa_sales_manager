@@ -13,33 +13,27 @@
     <div class="buttons">
       @if (isToday()) {
         <button
-          class="icon-button bordered"
-          type="button"
-          data-tooltip="Registrar gasto"
-          aria-label="Registrar gasto"
+          appIconButton
+          icon="expense"
+          tooltip="Registrar gasto"
+          class="bordered"
           (click)="expenseForm.open()"
-        >
-          <app-icon name="expense" />
-        </button>
+        ></button>
       }
       <button
-        class="icon-button bordered"
-        type="button"
-        data-tooltip="Comprobante"
-        aria-label="Comprobante"
+        appIconButton
+        icon="receipt"
+        tooltip="Comprobante"
+        class="bordered"
         (click)="receipt.open(ticket(c))"
-      >
-        <app-icon name="receipt" />
-      </button>
+      ></button>
       <button
-        class="icon-button bordered primary"
-        type="button"
-        data-tooltip="Contar efectivo"
-        aria-label="Contar efectivo"
+        appIconButton
+        icon="cash"
+        tooltip="Contar efectivo"
+        class="bordered primary"
         (click)="countCash.open(c.day)"
-      >
-        <app-icon name="cash" />
-      </button>
+      ></button>
     </div>
   </div>
 
@@ -140,23 +134,21 @@
               <td class="number">{{ e.amount | currency }}</td>
               <td class="number">
                 <button
-                  class="icon-button action"
-                  type="button"
-                  data-tooltip="Modificar"
-                  [attr.aria-label]="'Modificar el gasto ' + e.description"
+                  appIconButton
+                  icon="edit"
+                  tooltip="Modificar"
+                  [label]="'Modificar el gasto ' + e.description"
+                  class="action"
                   (click)="expenseForm.open(e)"
-                >
-                  <app-icon name="edit" />
-                </button>
+                ></button>
                 <button
-                  class="icon-button danger action"
-                  type="button"
-                  data-tooltip="Eliminar"
-                  [attr.aria-label]="'Eliminar el gasto ' + e.description"
+                  appIconButton
+                  icon="delete"
+                  tooltip="Eliminar"
+                  [label]="'Eliminar el gasto ' + e.description"
+                  class="danger action"
                   (click)="confirm(e)"
-                >
-                  <app-icon name="delete" />
-                </button>
+                ></button>
               </td>
             </tr>
           }
@@ -176,15 +168,13 @@
 <dialog #dialog aria-labelledby="delete-expense-title" aria-describedby="delete-expense-text">
   <h2 id="delete-expense-title">¿Eliminar este gasto?</h2>
   <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
+    appIconButton
+    icon="close"
+    tooltip="Cerrar"
+    class="close"
     autofocus
     (click)="close()"
-  >
-    <app-icon name="close" />
-  </button>
+  ></button>
   <p id="delete-expense-text">
     Se eliminará <strong>{{ toRemove()?.description }}</strong> por
     <strong>{{ toRemove()?.amount | currency }}</strong>. Esta acción no se puede deshacer.

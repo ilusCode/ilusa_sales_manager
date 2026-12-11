@@ -15,31 +15,27 @@
     <div class="actions">
       @if (!p.canceledAt) {
         <button
-          class="icon-button bordered"
-          type="button"
-          data-tooltip="Descargar etiquetas"
-          aria-label="Descargar etiquetas"
+          appIconButton
+          icon="barcode"
+          tooltip="Descargar etiquetas"
+          class="bordered"
           (click)="openLabels()"
-        >
-          <app-icon name="barcode" />
-        </button>
+        ></button>
         <button
-          class="icon-button bordered danger"
-          type="button"
-          data-tooltip="Cancelar entrada"
-          aria-label="Cancelar entrada"
+          appIconButton
+          icon="cancel"
+          tooltip="Cancelar entrada"
+          class="bordered danger"
           (click)="confirm()"
-        >
-          <app-icon name="cancel" />
-        </button>
+        ></button>
       }
       <a
-        class="icon-button bordered primary"
-        data-tooltip="Nueva entrada"
-        aria-label="Nueva entrada"
+        appIconButton
+        icon="plus"
+        tooltip="Nueva entrada"
+        class="bordered primary"
         routerLink="/inventory/purchases/new"
-        ><app-icon name="plus"
-      /></a>
+      ></a>
     </div>
   </div>
 
@@ -118,15 +114,13 @@
 <dialog #dialog aria-labelledby="cancel-title" aria-describedby="cancel-text">
   <h2 id="cancel-title">¿Cancelar esta entrada?</h2>
   <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
+    appIconButton
+    icon="close"
+    tooltip="Cerrar"
+    class="close"
     autofocus
     (click)="close()"
-  >
-    <app-icon name="close" />
-  </button>
+  ></button>
   <p id="cancel-text">
     @if (missing().length) {
       No se puede cancelar porque ya se vendieron algunos artículos. Falta existencia de:

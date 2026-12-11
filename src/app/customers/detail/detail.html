@@ -8,12 +8,12 @@
     <div class="buttons">
       <app-reminder-link [sales]="pending()" [bordered]="true" />
       <a
-        class="icon-button bordered"
-        data-tooltip="Modificar"
-        aria-label="Modificar"
+        appIconButton
+        icon="edit"
+        tooltip="Modificar"
+        class="bordered"
         [routerLink]="['/customers', c.id, 'edit']"
-        ><app-icon name="edit"
-      /></a>
+      ></a>
     </div>
   </div>
 
@@ -174,14 +174,13 @@
               <td class="number">
                 @if (balance(s) > 0) {
                   <button
-                    class="icon-button success action"
-                    type="button"
-                    data-tooltip="Registrar pago"
-                    [attr.aria-label]="'Registrar pago de la venta ' + s.folio"
+                    appIconButton
+                    icon="payment"
+                    tooltip="Registrar pago"
+                    [label]="'Registrar pago de la venta ' + s.folio"
+                    class="success action"
                     (click)="recordPayment.open(s)"
-                  >
-                    <app-icon name="payment" />
-                  </button>
+                  ></button>
                 }
               </td>
             </tr>

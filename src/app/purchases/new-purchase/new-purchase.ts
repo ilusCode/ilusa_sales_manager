@@ -3,6 +3,7 @@ import { ScanFeedback } from '../../scan/scan-feedback';
 import { ScanStatus } from '../../scan/scan-status';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { Router, RouterLink } from '@angular/router';
 import { CategoriesService } from '../../categories/categories.service';
 import { Submission } from '../../data/submission';
@@ -21,6 +22,7 @@ import { PurchasesService } from '../purchases.service';
 @Component({
   selector: 'app-new-purchase',
   imports: [
+    IconButton,
     ScanStatus,
     CurrencyPipe,
     DecimalPipe,

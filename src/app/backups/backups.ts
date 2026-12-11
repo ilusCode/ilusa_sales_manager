@@ -8,16 +8,16 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { IconButton } from '../ui/icon-button';
 import { Api, Backup, BackupList } from '../data/api';
 import { Submission } from '../data/submission';
-import { Icon } from '../icon';
 import { NotificationsService } from '../notifications/notifications.service';
 import { Pagination } from '../pagination/pagination';
 import { Paginator } from '../pagination/paginator';
 
 @Component({
   selector: 'app-backups',
-  imports: [DatePipe, Icon, Pagination],
+  imports: [IconButton, DatePipe, Pagination],
   templateUrl: './backups.html',
   styleUrl: './backups.scss',
 })

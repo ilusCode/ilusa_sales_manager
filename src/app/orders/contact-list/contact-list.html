@@ -23,15 +23,13 @@
           <div class="buttons">
             <app-order-message-link [order]="o" />
             <button
-              class="icon-button"
-              type="button"
-              data-tooltip="Ya lo contacté"
-              [attr.aria-label]="'Ya contacté a ' + o.customer.name"
+              appIconButton
+              icon="check"
+              tooltip="Ya lo contacté"
+              [label]="'Ya contacté a ' + o.customer.name"
               [disabled]="submission.inProgress()"
               (click)="setContacted(o)"
-            >
-              <app-icon name="check" />
-            </button>
+            ></button>
           </div>
         </li>
       }

@@ -1,14 +1,14 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, output, signal, viewChild } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { Submission } from '../../data/submission';
-import { Icon } from '../../icon';
 import { InventoryService } from '../inventory.service';
 import { Product, canDelete } from '../product';
 
 /** Dialog that asks for confirmation before deleting. Opened with `open(product)`. */
 @Component({
   selector: 'app-delete-product',
-  imports: [DecimalPipe, Icon],
+  imports: [IconButton, DecimalPipe],
   templateUrl: './delete-product.html',
   styleUrl: './delete-product.scss',
 })

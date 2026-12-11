@@ -1,15 +1,13 @@
 <div class="page-header">
   <h1>Respaldos</h1>
   <button
-    class="icon-button bordered primary"
-    type="button"
-    data-tooltip="Respaldar ahora"
-    aria-label="Respaldar ahora"
+    appIconButton
+    icon="backup"
+    tooltip="Respaldar ahora"
+    class="bordered primary"
     [disabled]="creating.inProgress()"
     (click)="create()"
-  >
-    <app-icon name="backup" />
-  </button>
+  ></button>
 </div>
 
 <p class="error" role="alert">{{ creating.error() || reading.error() }}</p>
@@ -50,16 +48,13 @@
               <td>{{ content(b) }}</td>
               <td class="number">
                 <button
-                  class="icon-button restore"
-                  type="button"
-                  data-tooltip="Restaurar"
-                  [attr.aria-label]="
-                    'Restaurar el respaldo del ' + (b.date | date: 'd MMM y, h:mm a')
-                  "
+                  appIconButton
+                  icon="restore"
+                  tooltip="Restaurar"
+                  [label]="'Restaurar el respaldo del ' + (b.date | date: 'd MMM y, h:mm a')"
+                  class="restore"
                   (click)="confirm(b)"
-                >
-                  <app-icon name="restore" />
-                </button>
+                ></button>
               </td>
             </tr>
           }
@@ -74,15 +69,13 @@
 <dialog #dialog aria-labelledby="restore-title" aria-describedby="restore-text">
   <h2 id="restore-title">¿Restaurar este respaldo?</h2>
   <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
+    appIconButton
+    icon="close"
+    tooltip="Cerrar"
+    class="close"
     autofocus
     (click)="close()"
-  >
-    <app-icon name="close" />
-  </button>
+  ></button>
   @if (toRestore(); as b) {
     <p id="restore-text">
       Todo quedará como estaba el <strong>{{ b.date | date: 'd MMM y, h:mm a' }}</strong>:

@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../icon';
 import { OrderAlerts } from '../../orders/order-alerts.service';
@@ -9,7 +10,7 @@ import { NotificationsService } from '../notifications.service';
 /** Button that opens what is to be taken care of and the recent notifications. */
 @Component({
   selector: 'app-bell',
-  imports: [DatePipe, Icon, RouterLink],
+  imports: [IconButton, DatePipe, Icon, RouterLink],
   templateUrl: './bell.html',
   styleUrl: './bell.scss',
 })

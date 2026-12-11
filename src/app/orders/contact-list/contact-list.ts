@@ -1,4 +1,5 @@
 import { Component, inject, LOCALE_ID } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { phoneText } from '../../customers/customer';
 import { CustomersService } from '../../customers/customers.service';
@@ -14,7 +15,7 @@ import { OrdersService } from '../orders.service';
 /** The customers to contact, since their order is delivered within 24 hours; hidden if none. */
 @Component({
   selector: 'app-contact-list',
-  imports: [Icon, OrderMessageLink, RouterLink],
+  imports: [IconButton, Icon, OrderMessageLink, RouterLink],
   templateUrl: './contact-list.html',
   styleUrl: './contact-list.scss',
 })

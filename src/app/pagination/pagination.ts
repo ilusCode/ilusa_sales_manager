@@ -1,10 +1,10 @@
 import { Component, input } from '@angular/core';
-import { Icon } from '../icon';
+import { IconButton } from '../ui/icon-button';
 import { Paginator } from './paginator';
 
 @Component({
   selector: 'app-pagination',
-  imports: [Icon],
+  imports: [IconButton],
   templateUrl: './pagination.html',
   styleUrl: './pagination.scss',
 })

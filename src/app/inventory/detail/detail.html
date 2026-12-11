@@ -7,31 +7,26 @@
     <h1><app-product-name [name]="p.name" /></h1>
     <div class="actions">
       <button
-        class="icon-button bordered"
-        type="button"
-        data-tooltip="Descargar etiquetas"
-        aria-label="Descargar etiquetas"
+        appIconButton
+        icon="barcode"
+        tooltip="Descargar etiquetas"
+        class="bordered"
         (click)="labels.open([{ product: p, quantity: p.stock > 0 ? p.stock : 1 }], p.sku)"
-      >
-        <app-icon name="barcode" />
-      </button>
+      ></button>
       <a
-        class="icon-button bordered"
-        data-tooltip="Modificar"
-        aria-label="Modificar"
+        appIconButton
+        icon="edit"
+        tooltip="Modificar"
+        class="bordered"
         [routerLink]="['/inventory', p.id, 'edit']"
-      >
-        <app-icon name="edit" />
-      </a>
+      ></a>
       <button
-        class="icon-button bordered danger"
-        type="button"
-        data-tooltip="Eliminar"
-        aria-label="Eliminar"
+        appIconButton
+        icon="delete"
+        tooltip="Eliminar"
+        class="bordered danger"
         (click)="deleteProduct.open(p)"
-      >
-        <app-icon name="delete" />
-      </button>
+      ></button>
     </div>
   </div>
 

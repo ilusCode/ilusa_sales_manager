@@ -1,14 +1,6 @@
 <dialog #dialog aria-labelledby="record-payment-title">
   <h2 id="record-payment-title">{{ title() }}</h2>
-  <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
-    (click)="close()"
-  >
-    <app-icon name="close" />
-  </button>
+  <button appIconButton icon="close" tooltip="Cerrar" class="close" (click)="close()"></button>
   <p>
     {{ isOrder() ? 'Pedido' : 'Venta' }} {{ target()?.folio }}
     @if (target()?.customer; as c) {

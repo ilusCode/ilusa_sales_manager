@@ -1,6 +1,6 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { Submission } from '../../data/submission';
-import { Icon } from '../../icon';
 import { toCents } from '../../sales/sale';
 import { Expense } from '../cash-cut';
 import { CashService } from '../cash.service';
@@ -8,7 +8,7 @@ import { CashService } from '../cash.service';
 /** Dialog to record or change money taken out of the cash drawer. Opened with `open(expense?)`. */
 @Component({
   selector: 'app-expense-form',
-  imports: [Icon],
+  imports: [IconButton],
   templateUrl: './expense-form.html',
   styleUrl: '../dialog.scss',
 })

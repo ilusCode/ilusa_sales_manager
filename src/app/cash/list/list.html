@@ -1,14 +1,12 @@
 <div class="page-header">
   <h1>Corte de caja</h1>
   <button
-    class="icon-button bordered primary"
-    type="button"
-    data-tooltip="Registrar gasto"
-    aria-label="Registrar gasto"
+    appIconButton
+    icon="expense"
+    tooltip="Registrar gasto"
+    class="bordered primary"
     (click)="expenseForm.open()"
-  >
-    <app-icon name="expense" />
-  </button>
+  ></button>
 </div>
 
 <app-expense-form #expenseForm />
@@ -84,14 +82,13 @@
           </td>
           <td class="number">
             <button
-              class="icon-button receipt"
-              type="button"
-              data-tooltip="Comprobante"
-              [attr.aria-label]="'Comprobante del corte del ' + (c.day | date: 'd MMM y')"
+              appIconButton
+              icon="receipt"
+              tooltip="Comprobante"
+              [label]="'Comprobante del corte del ' + (c.day | date: 'd MMM y')"
+              class="receipt"
               (click)="receipt.open(ticket(c))"
-            >
-              <app-icon name="receipt" />
-            </button>
+            ></button>
           </td>
         </tr>
       }

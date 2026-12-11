@@ -1,9 +1,9 @@
 import { ReservationsService } from '../reservations.service';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { Submission } from '../../data/submission';
-import { Icon } from '../../icon';
 import { SALE_PAYMENT_METHODS, SalePaymentMethod } from '../../sales/sale';
 import { isOpen, Order, orderBalance } from '../order';
 import { OrdersService } from '../orders.service';
@@ -11,7 +11,7 @@ import { OrdersService } from '../orders.service';
 /** Dialog to deliver an order, which turns it into a sale. Opened with `open(order)`. */
 @Component({
   selector: 'app-deliver-order',
-  imports: [CurrencyPipe, DecimalPipe, Icon, RouterLink],
+  imports: [IconButton, CurrencyPipe, DecimalPipe, RouterLink],
   templateUrl: './deliver-order.html',
   styleUrls: ['../../cash/dialog.scss', './deliver-order.scss'],
 })

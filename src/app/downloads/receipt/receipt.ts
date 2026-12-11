@@ -1,5 +1,5 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Icon } from '../../icon';
+import { IconButton } from '../../ui/icon-button';
 import { NotificationsService } from '../../notifications/notifications.service';
 import { download } from '../download';
 import { loadLogo, LOGO } from '../logo';
@@ -11,7 +11,7 @@ const MIME_TYPE = 'application/pdf';
 /** Dialog with a receipt, to download or share it. Opened with `open(ticket)`. */
 @Component({
   selector: 'app-receipt',
-  imports: [Icon],
+  imports: [IconButton],
   templateUrl: './receipt.html',
   styleUrl: './receipt.scss',
 })

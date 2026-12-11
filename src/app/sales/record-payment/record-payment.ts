@@ -1,7 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { Submission } from '../../data/submission';
-import { Icon } from '../../icon';
 import { toCents, PaymentMethod, PAYMENT_METHODS, balance, Sale } from '../sale';
 import { amountDeposited, Order, orderBalance } from '../../orders/order';
 import { OrdersService } from '../../orders/orders.service';
@@ -10,7 +10,7 @@ import { SalesService } from '../sales.service';
 /** Dialog to record a payment for a pending sale, or a deposit for an order. */
 @Component({
   selector: 'app-record-payment',
-  imports: [CurrencyPipe, Icon],
+  imports: [IconButton, CurrencyPipe],
   templateUrl: './record-payment.html',
   styleUrl: './record-payment.scss',
 })

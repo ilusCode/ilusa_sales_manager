@@ -1,8 +1,8 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { dayOf } from '../../day';
-import { Icon } from '../../icon';
 import { InventoryTabs } from '../../inventory/tabs/tabs';
 import { Pagination } from '../../pagination/pagination';
 import { Paginator } from '../../pagination/paginator';
@@ -17,10 +17,10 @@ import { PurchasesService } from '../purchases.service';
 @Component({
   selector: 'app-purchase-list',
   imports: [
+    IconButton,
     CurrencyPipe,
     DatePipe,
     DecimalPipe,
-    Icon,
     InventoryTabs,
     Pagination,
     ProductName,

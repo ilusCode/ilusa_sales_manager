@@ -97,14 +97,13 @@
           </select>
           @if (!id()) {
             <a
-              class="icon-button bordered"
-              data-tooltip="Nuevo cliente"
-              aria-label="Nuevo cliente"
+              appIconButton
+              icon="newCustomer"
+              tooltip="Nuevo cliente"
+              class="bordered"
               routerLink="/customers/new"
               [queryParams]="{ from: 'order' }"
-            >
-              <app-icon name="newCustomer" />
-            </a>
+            ></a>
           }
         </div>
       </div>
@@ -118,27 +117,24 @@
               <div class="row">
                 <span class="name">{{ l.name }}</span>
                 <button
-                  class="icon-button danger"
-                  type="button"
-                  data-tooltip="Quitar"
-                  [attr.aria-label]="'Quitar ' + l.name"
+                  appIconButton
+                  icon="delete"
+                  tooltip="Quitar"
+                  [label]="'Quitar ' + l.name"
+                  class="danger"
                   (click)="draft.remove(l.productId)"
-                >
-                  <app-icon name="delete" />
-                </button>
+                ></button>
               </div>
               <div class="row">
                 <div class="quantity">
                   <button
-                    class="icon-button"
-                    type="button"
-                    data-tooltip="Quitar uno"
-                    [attr.aria-label]="'Quitar uno de ' + l.name"
+                    appIconButton
+                    icon="minus"
+                    tooltip="Quitar uno"
+                    [label]="'Quitar uno de ' + l.name"
                     [disabled]="!(l.quantity > 1)"
                     (click)="draft.update(l.productId, l.quantity - 1)"
-                  >
-                    <app-icon name="minus" />
-                  </button>
+                  ></button>
                   <input
                     #quantity
                     type="number"
@@ -150,14 +146,12 @@
                     (input)="draft.update(l.productId, quantity.valueAsNumber)"
                   />
                   <button
-                    class="icon-button"
-                    type="button"
-                    data-tooltip="Agregar uno"
-                    [attr.aria-label]="'Agregar uno de ' + l.name"
+                    appIconButton
+                    icon="plus"
+                    tooltip="Agregar uno"
+                    [label]="'Agregar uno de ' + l.name"
                     (click)="draft.add(l.productId)"
-                  >
-                    <app-icon name="plus" />
-                  </button>
+                  ></button>
                 </div>
                 <span class="note">× {{ l.price | currency }}</span>
                 <span class="number">{{ l.subtotal | currency }}</span>

@@ -1,9 +1,9 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { phoneText } from '../../customers/customer';
 import { CustomersService } from '../../customers/customers.service';
-import { Icon } from '../../icon';
 import { Pagination } from '../../pagination/pagination';
 import { Paginator } from '../../pagination/paginator';
 import { RowLink } from '../../row-link';
@@ -21,12 +21,12 @@ import { SalesService } from '../sales.service';
 @Component({
   selector: 'app-pending-sales',
   imports: [
+    IconButton,
     CurrencyPipe,
     DatePipe,
     DecimalPipe,
     DueBadge,
     DueDate,
-    Icon,
     Pagination,
     SalesTabs,
     RecordPayment,

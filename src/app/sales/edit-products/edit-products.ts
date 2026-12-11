@@ -1,9 +1,10 @@
 import { ReservationsService } from '../../orders/reservations.service';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { CategoriesService } from '../../categories/categories.service';
 import { Submission } from '../../data/submission';
-import { Icon, IconName } from '../../icon';
+import { IconName } from '../../icon';
 import { ProductImage } from '../../images/product-image/product-image';
 import { ImagesService } from '../../images/images.service';
 import { InventoryService } from '../../inventory/inventory.service';
@@ -23,7 +24,7 @@ import { SalesService } from '../sales.service';
 /** Changes the quantities of a pending sale or takes products off it; nothing until saved. */
 @Component({
   selector: 'app-edit-products',
-  imports: [CurrencyPipe, DecimalPipe, Icon, ProductImage, ProductName],
+  imports: [IconButton, CurrencyPipe, DecimalPipe, ProductImage, ProductName],
   templateUrl: './edit-products.html',
   styleUrl: './edit-products.scss',
 })

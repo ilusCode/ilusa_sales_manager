@@ -25,12 +25,12 @@
         />
       </div>
       <a
-        class="icon-button bordered"
-        data-tooltip="Agregar un producto nuevo"
-        aria-label="Agregar un producto nuevo"
+        appIconButton
+        icon="plus"
+        tooltip="Agregar un producto nuevo"
+        class="bordered"
         routerLink="/inventory/new"
-        ><app-icon name="plus"
-      /></a>
+      ></a>
     </div>
     <app-scan-status [feedback]="scan" (scanned)="addCode($event)" />
 
@@ -101,14 +101,13 @@
             <div class="row">
               <span class="name">{{ l.product.name }}</span>
               <button
-                class="icon-button danger"
-                type="button"
-                data-tooltip="Quitar"
-                [attr.aria-label]="'Quitar ' + l.product.name"
+                appIconButton
+                icon="delete"
+                tooltip="Quitar"
+                [label]="'Quitar ' + l.product.name"
+                class="danger"
                 (click)="draft.remove(l.product.id)"
-              >
-                <app-icon name="delete" />
-              </button>
+              ></button>
             </div>
             <div class="fields">
               <label>

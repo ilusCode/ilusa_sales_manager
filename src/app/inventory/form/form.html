@@ -26,26 +26,23 @@
                 <span class="note">Principal</span>
               } @else {
                 <button
-                  class="icon-button"
-                  type="button"
-                  data-tooltip="Hacer principal"
-                  [attr.aria-label]="'Hacer principal la imagen ' + ($index + 1)"
+                  appIconButton
+                  icon="main"
+                  tooltip="Hacer principal"
+                  [label]="'Hacer principal la imagen ' + ($index + 1)"
                   [disabled]="busy()"
                   (click)="makeMain($index)"
-                >
-                  <app-icon name="main" />
-                </button>
+                ></button>
               }
               <button
-                class="icon-button danger"
-                type="button"
-                data-tooltip="Quitar imagen"
-                [attr.aria-label]="'Quitar la imagen ' + ($index + 1)"
+                appIconButton
+                icon="delete"
+                tooltip="Quitar imagen"
+                [label]="'Quitar la imagen ' + ($index + 1)"
+                class="danger"
                 [disabled]="busy()"
                 (click)="removeImage($index)"
-              >
-                <app-icon name="delete" />
-              </button>
+              ></button>
             </div>
           </div>
         }
@@ -101,14 +98,12 @@
                 <option [value]="c">{{ c }}</option>
               }</select
             ><button
-              class="icon-button bordered"
-              type="button"
-              data-tooltip="Crear categoría"
-              aria-label="Crear categoría"
+              appIconButton
+              icon="createCategory"
+              tooltip="Crear categoría"
+              class="bordered"
               (click)="createCategory.open()"
-            >
-              <app-icon name="createCategory" />
-            </button>
+            ></button>
           </div>
         } @else if (field.key === 'barcode') {
           <div class="with-icon">

@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
+import { IconButton } from '../ui/icon-button';
 import { CustomersService } from '../customers/customers.service';
-import { Icon } from '../icon';
 import { whatsAppUrl } from '../sales/reminder';
 import { Today } from '../today.service';
 import { needsReminder } from './delivery';
@@ -10,19 +10,20 @@ import { deliveryReminder, orderMessage } from './order-message';
 /** To write to an order's customer through WhatsApp; hidden if there is no phone to write to. */
 @Component({
   selector: 'app-order-message-link',
-  imports: [Icon],
+  imports: [IconButton],
   template: `
     @if (url(); as u) {
       <a
-        class="icon-button success"
+        appIconButton
+        icon="whatsapp"
+        [tooltip]="text()"
+        [label]="text() + ' a ' + order().customer.name"
+        class="success"
         [class.bordered]="bordered()"
         [href]="u"
         target="_blank"
         rel="noopener noreferrer"
-        [attr.data-tooltip]="text()"
-        [attr.aria-label]="text() + ' a ' + order().customer.name"
-        ><app-icon name="whatsapp"
-      /></a>
+      ></a>
     }
   `,
   styles: `

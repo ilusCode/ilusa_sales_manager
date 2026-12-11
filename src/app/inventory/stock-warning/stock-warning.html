@@ -3,15 +3,13 @@
     {{ raised() ? 'No puedes aumentar la existencia' : '¿Disminuir la existencia?' }}
   </h2>
   <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
+    appIconButton
+    icon="close"
+    tooltip="Cerrar"
+    class="close"
     autofocus
     (click)="close()"
-  >
-    <app-icon name="close" />
-  </button>
+  ></button>
   <div id="stock-warning-text">
     @if (raised()) {
       <p>

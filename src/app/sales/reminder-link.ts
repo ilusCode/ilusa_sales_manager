@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
+import { IconButton } from '../ui/icon-button';
 import { CustomersService } from '../customers/customers.service';
-import { Icon } from '../icon';
 import { Today } from '../today.service';
 import { reminderText, whatsAppUrl } from './reminder';
 import { Sale } from './sale';
@@ -8,19 +8,20 @@ import { Sale } from './sale';
 /** To collect a customer's sales through WhatsApp; hidden if there is no phone to write to. */
 @Component({
   selector: 'app-reminder-link',
-  imports: [Icon],
+  imports: [IconButton],
   template: `
     @if (url(); as u) {
       <a
-        class="icon-button success"
+        appIconButton
+        icon="whatsapp"
+        tooltip="Cobrar por WhatsApp"
+        [label]="'Cobrar por WhatsApp a ' + sales()[0].customer?.name"
+        class="success"
         [class.bordered]="bordered()"
         [href]="u"
         target="_blank"
         rel="noopener noreferrer"
-        data-tooltip="Cobrar por WhatsApp"
-        [attr.aria-label]="'Cobrar por WhatsApp a ' + sales()[0].customer?.name"
-        ><app-icon name="whatsapp"
-      /></a>
+      ></a>
     }
   `,
   styles: `

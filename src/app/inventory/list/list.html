@@ -2,41 +2,35 @@
   <h1>Inventario</h1>
   <div class="actions">
     <button
-      class="icon-button bordered"
-      type="button"
-      data-tooltip="Descargar etiquetas"
-      aria-label="Descargar etiquetas"
+      appIconButton
+      icon="barcode"
+      tooltip="Descargar etiquetas"
+      class="bordered"
       [disabled]="filtered().length === 0"
       (click)="openLabels()"
-    >
-      <app-icon name="barcode" />
-    </button>
+    ></button>
     <button
-      class="icon-button bordered"
-      type="button"
-      data-tooltip="Descargar inventario"
-      aria-label="Descargar inventario"
+      appIconButton
+      icon="download"
+      tooltip="Descargar inventario"
+      class="bordered"
       [disabled]="filtered().length === 0"
       (click)="downloadInventory.open()"
-    >
-      <app-icon name="download" />
-    </button>
+    ></button>
     <button
-      class="icon-button bordered"
-      type="button"
-      data-tooltip="Crear categoría"
-      aria-label="Crear categoría"
+      appIconButton
+      icon="createCategory"
+      tooltip="Crear categoría"
+      class="bordered"
       (click)="createCategory.open()"
-    >
-      <app-icon name="createCategory" />
-    </button>
+    ></button>
     <a
-      class="icon-button bordered primary"
-      data-tooltip="Agregar producto"
-      aria-label="Agregar producto"
+      appIconButton
+      icon="plus"
+      tooltip="Agregar producto"
+      class="bordered primary"
       routerLink="/inventory/new"
-      ><app-icon name="plus"
-    /></a>
+    ></a>
   </div>
 </div>
 
@@ -144,22 +138,20 @@
               <td class="number">
                 <div class="buttons">
                   <a
-                    class="icon-button"
-                    data-tooltip="Modificar"
+                    appIconButton
+                    icon="edit"
+                    tooltip="Modificar"
+                    [label]="'Modificar ' + p.name"
                     [routerLink]="['/inventory', p.id, 'edit']"
-                    [attr.aria-label]="'Modificar ' + p.name"
-                  >
-                    <app-icon name="edit" />
-                  </a>
+                  ></a>
                   <button
-                    class="icon-button danger"
-                    type="button"
-                    data-tooltip="Eliminar"
-                    [attr.aria-label]="'Eliminar ' + p.name"
+                    appIconButton
+                    icon="delete"
+                    tooltip="Eliminar"
+                    [label]="'Eliminar ' + p.name"
+                    class="danger"
                     (click)="deleteProduct.open(p)"
-                  >
-                    <app-icon name="delete" />
-                  </button>
+                  ></button>
                 </div>
               </td>
             </tr>

@@ -1,6 +1,6 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { Submission } from '../../data/submission';
-import { Icon } from '../../icon';
 import { Today } from '../../today.service';
 import { Sale } from '../sale';
 import { SalesService } from '../sales.service';
@@ -8,7 +8,7 @@ import { SalesService } from '../sales.service';
 /** Dialog to choose by when a pending sale must be paid. Opened with `open(sale)`. */
 @Component({
   selector: 'app-due-date',
-  imports: [Icon],
+  imports: [IconButton],
   templateUrl: './due-date.html',
   styleUrl: '../../cash/dialog.scss',
 })

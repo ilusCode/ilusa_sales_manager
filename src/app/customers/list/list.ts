@@ -1,8 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { Submission } from '../../data/submission';
-import { Icon } from '../../icon';
 import { Pagination } from '../../pagination/pagination';
 import { Paginator } from '../../pagination/paginator';
 import { RowLink } from '../../row-link';
@@ -14,7 +14,7 @@ import { CustomersService } from '../customers.service';
 
 @Component({
   selector: 'app-customer-list',
-  imports: [CurrencyPipe, Icon, Pagination, RouterLink, RowLink],
+  imports: [IconButton, CurrencyPipe, Pagination, RouterLink, RowLink],
   templateUrl: './list.html',
   styleUrl: './list.scss',
 })

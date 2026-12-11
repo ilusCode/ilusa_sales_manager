@@ -1,12 +1,12 @@
 <div class="page-header">
   <h1>Ventas</h1>
   <a
-    class="icon-button bordered primary"
-    data-tooltip="Nueva venta"
-    aria-label="Nueva venta"
+    appIconButton
+    icon="plus"
+    tooltip="Nueva venta"
+    class="bordered primary"
     routerLink="/sales/new"
-    ><app-icon name="plus"
-  /></a>
+  ></a>
 </div>
 
 <app-sales-tabs />
@@ -98,23 +98,20 @@
                 <div class="buttons">
                   <app-reminder-link [sales]="[v]" />
                   <button
-                    class="icon-button"
-                    type="button"
-                    data-tooltip="Fecha límite de pago"
-                    [attr.aria-label]="'Fecha límite de pago de la venta ' + v.folio"
+                    appIconButton
+                    icon="scheduled"
+                    tooltip="Fecha límite de pago"
+                    [label]="'Fecha límite de pago de la venta ' + v.folio"
                     (click)="dueDate.open(v)"
-                  >
-                    <app-icon name="scheduled" />
-                  </button>
+                  ></button>
                   <button
-                    class="icon-button success"
-                    type="button"
-                    data-tooltip="Registrar pago"
-                    [attr.aria-label]="'Registrar pago de la venta ' + v.folio"
+                    appIconButton
+                    icon="payment"
+                    tooltip="Registrar pago"
+                    [label]="'Registrar pago de la venta ' + v.folio"
+                    class="success"
                     (click)="recordPayment.open(v)"
-                  >
-                    <app-icon name="payment" />
-                  </button>
+                  ></button>
                 </div>
               </td>
             </tr>

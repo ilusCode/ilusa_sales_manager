@@ -1,12 +1,12 @@
 <div class="page-header">
   <h1>Ventas</h1>
   <a
-    class="icon-button bordered primary"
-    data-tooltip="Nueva venta"
-    aria-label="Nueva venta"
+    appIconButton
+    icon="plus"
+    tooltip="Nueva venta"
+    class="bordered primary"
     routerLink="/sales/new"
-    ><app-icon name="plus"
-  /></a>
+  ></a>
 </div>
 
 <app-sales-tabs />
@@ -136,14 +136,13 @@
               </td>
               <td class="number">
                 <button
-                  class="icon-button view"
-                  type="button"
-                  data-tooltip="Comprobante"
-                  [attr.aria-label]="'Comprobante de la venta ' + v.folio"
+                  appIconButton
+                  icon="receipt"
+                  tooltip="Comprobante"
+                  [label]="'Comprobante de la venta ' + v.folio"
+                  class="view"
                   (click)="receipt.open(ticket(v))"
-                >
-                  <app-icon name="receipt" />
-                </button>
+                ></button>
               </td>
             </tr>
           }

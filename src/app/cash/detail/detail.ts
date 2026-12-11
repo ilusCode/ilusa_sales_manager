@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { Submission } from '../../data/submission';
 import { Receipt } from '../../downloads/receipt/receipt';
@@ -25,6 +26,7 @@ import { CountCash } from '../count-cash/count-cash';
 @Component({
   selector: 'app-cash-cut-detail',
   imports: [
+    IconButton,
     ExpenseForm,
     CashStatus,
     CountCash,

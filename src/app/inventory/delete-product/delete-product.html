@@ -3,15 +3,13 @@
     {{ locked() ? 'No se puede eliminar' : '¿Eliminar este producto?' }}
   </h2>
   <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
+    appIconButton
+    icon="close"
+    tooltip="Cerrar"
+    class="close"
     autofocus
     (click)="close()"
-  >
-    <app-icon name="close" />
-  </button>
+  ></button>
   <p id="delete-product-text">
     @if (locked()) {
       <strong>{{ product()?.name }}</strong> (SKU {{ product()?.sku }}) todavía tiene existencia:

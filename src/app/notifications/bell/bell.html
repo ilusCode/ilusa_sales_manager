@@ -17,14 +17,12 @@
 <section #panel id="bell-panel" popover aria-labelledby="bell-title">
   <h2 id="bell-title">Avisos</h2>
   <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
+    appIconButton
+    icon="close"
+    tooltip="Cerrar"
+    class="close"
     (click)="panel.hidePopover()"
-  >
-    <app-icon name="close" />
-  </button>
+  ></button>
 
   @for (a of alerts(); track a.title) {
     <a class="alert" [routerLink]="a.link" (click)="panel.hidePopover()">
@@ -42,14 +40,11 @@
     <div class="recent">
       <h3>Recientes</h3>
       <button
-        class="icon-button"
-        type="button"
-        data-tooltip="Borrar recientes"
-        aria-label="Borrar recientes"
+        appIconButton
+        icon="delete"
+        tooltip="Borrar recientes"
         (click)="notifications.clear()"
-      >
-        <app-icon name="delete" />
-      </button>
+      ></button>
     </div>
     <ul>
       @for (n of notifications.recent(); track n.id) {

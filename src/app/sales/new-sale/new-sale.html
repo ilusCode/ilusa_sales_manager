@@ -96,14 +96,13 @@
           }
         </select>
         <a
-          class="icon-button bordered"
-          data-tooltip="Nuevo cliente"
-          aria-label="Nuevo cliente"
+          appIconButton
+          icon="newCustomer"
+          tooltip="Nuevo cliente"
+          class="bordered"
           routerLink="/customers/new"
           [queryParams]="{ from: 'sale' }"
-        >
-          <app-icon name="newCustomer" />
-        </a>
+        ></a>
       </div>
     </div>
 
@@ -116,27 +115,24 @@
             <div class="row">
               <span class="name">{{ l.product.name }}</span>
               <button
-                class="icon-button danger"
-                type="button"
-                data-tooltip="Quitar"
-                [attr.aria-label]="'Quitar ' + l.product.name"
+                appIconButton
+                icon="delete"
+                tooltip="Quitar"
+                [label]="'Quitar ' + l.product.name"
+                class="danger"
                 (click)="cart.remove(l.product.id)"
-              >
-                <app-icon name="delete" />
-              </button>
+              ></button>
             </div>
             <div class="row">
               <div class="quantity">
                 <button
-                  class="icon-button"
-                  type="button"
-                  data-tooltip="Quitar uno"
-                  [attr.aria-label]="'Quitar uno de ' + l.product.name"
+                  appIconButton
+                  icon="minus"
+                  tooltip="Quitar uno"
+                  [label]="'Quitar uno de ' + l.product.name"
                   [disabled]="!(l.quantity > 1)"
                   (click)="cart.update(l.product.id, l.quantity - 1)"
-                >
-                  <app-icon name="minus" />
-                </button>
+                ></button>
                 <input
                   #quantity
                   type="number"
@@ -148,15 +144,13 @@
                   (input)="cart.update(l.product.id, quantity.valueAsNumber)"
                 />
                 <button
-                  class="icon-button"
-                  type="button"
-                  data-tooltip="Agregar uno"
-                  [attr.aria-label]="'Agregar uno de ' + l.product.name"
+                  appIconButton
+                  icon="plus"
+                  tooltip="Agregar uno"
+                  [label]="'Agregar uno de ' + l.product.name"
                   [disabled]="l.quantity >= reservations.available(l.product)"
                   (click)="cart.add(l.product)"
-                >
-                  <app-icon name="plus" />
-                </button>
+                ></button>
               </div>
               <span class="note">× {{ l.product.price | currency }}</span>
               <span class="number">{{ l.subtotal | currency }}</span>

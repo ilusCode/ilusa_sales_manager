@@ -1,12 +1,12 @@
 <div class="page-header">
   <h1>Descuentos</h1>
   <a
-    class="icon-button bordered primary"
-    data-tooltip="Nuevo descuento"
-    aria-label="Nuevo descuento"
+    appIconButton
+    icon="plus"
+    tooltip="Nuevo descuento"
+    class="bordered primary"
     routerLink="/discounts/new"
-    ><app-icon name="plus"
-  /></a>
+  ></a>
 </div>
 
 <p class="error" role="alert">{{ toggleError() }}</p>
@@ -77,32 +77,28 @@
               <td>
                 <div class="buttons">
                   <button
-                    class="icon-button"
+                    appIconButton
+                    icon="power"
+                    [tooltip]="d.active ? 'Desactivar' : 'Activar'"
+                    [label]="(d.active ? 'Desactivar ' : 'Activar ') + d.name"
                     [class.success]="d.active"
-                    type="button"
-                    [attr.data-tooltip]="d.active ? 'Desactivar' : 'Activar'"
-                    [attr.aria-label]="(d.active ? 'Desactivar ' : 'Activar ') + d.name"
                     (click)="setActive(d)"
-                  >
-                    <app-icon name="power" />
-                  </button>
+                  ></button>
                   <a
-                    class="icon-button"
-                    data-tooltip="Modificar"
+                    appIconButton
+                    icon="edit"
+                    tooltip="Modificar"
+                    [label]="'Modificar ' + d.name"
                     [routerLink]="['/discounts', d.id, 'edit']"
-                    [attr.aria-label]="'Modificar ' + d.name"
-                  >
-                    <app-icon name="edit" />
-                  </a>
+                  ></a>
                   <button
-                    class="icon-button danger"
-                    type="button"
-                    data-tooltip="Eliminar"
-                    [attr.aria-label]="'Eliminar ' + d.name"
+                    appIconButton
+                    icon="delete"
+                    tooltip="Eliminar"
+                    [label]="'Eliminar ' + d.name"
+                    class="danger"
                     (click)="confirm(d)"
-                  >
-                    <app-icon name="delete" />
-                  </button>
+                  ></button>
                 </div>
               </td>
             </tr>
@@ -118,15 +114,13 @@
 <dialog #dialog aria-labelledby="delete-discount-title" aria-describedby="delete-discount-text">
   <h2 id="delete-discount-title">¿Eliminar este descuento?</h2>
   <button
-    class="icon-button close"
-    type="button"
-    data-tooltip="Cerrar"
-    aria-label="Cerrar"
+    appIconButton
+    icon="close"
+    tooltip="Cerrar"
+    class="close"
     autofocus
     (click)="close()"
-  >
-    <app-icon name="close" />
-  </button>
+  ></button>
   <p id="delete-discount-text">
     Se eliminará <strong>{{ toRemove()?.code }} {{ toRemove()?.name }}</strong
     >. Las ventas que ya lo usaron no cambian. Esta acción no se puede deshacer.

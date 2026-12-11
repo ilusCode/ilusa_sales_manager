@@ -1,7 +1,7 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { IconButton } from '../../ui/icon-button';
 import { Submission } from '../../data/submission';
-import { Icon } from '../../icon';
 import { ProductName } from '../../product-name';
 import {
   countItems,
@@ -19,7 +19,7 @@ import { SalesService } from '../sales.service';
 /** Dialog to return part of a sale that was already paid. Opened with `open(sale)`. */
 @Component({
   selector: 'app-return-products',
-  imports: [CurrencyPipe, DecimalPipe, Icon, ProductName],
+  imports: [IconButton, CurrencyPipe, DecimalPipe, ProductName],
   templateUrl: './return-products.html',
   styleUrl: './return-products.scss',
 })
