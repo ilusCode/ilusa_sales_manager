@@ -397,3 +397,23 @@ th {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+// The home page takes up the whole window.
+app-root:has(main > .home) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+
+  main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .home {
+    flex: 1;
+  }
+}

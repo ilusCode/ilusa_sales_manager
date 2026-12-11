@@ -1,7 +1,12 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'inventory' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Ilusia',
+    loadComponent: () => import('./home/home').then((m) => m.Home),
+  },
   {
     path: 'inventory',
     loadChildren: () => import('./inventory/inventory.routes').then((m) => m.INVENTORY_ROUTES),
