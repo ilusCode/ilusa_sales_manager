@@ -1,5 +1,8 @@
 <header>
-  <a class="brand" routerLink="/">Ilusia</a>
+  <a class="brand" routerLink="/">
+    <img src="brand.webp" width="48" height="48" alt="" />
+    Ilusia
+  </a>
   <nav aria-label="Principal">
     @for (s of sections; track s.path) {
       <a [routerLink]="s.path" routerLinkActive="active">
