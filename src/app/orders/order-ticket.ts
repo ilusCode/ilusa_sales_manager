@@ -22,7 +22,6 @@ export function orderTicket(order: Order, locale: string): Ticket {
   const dayText = (day: string) => formatDate(day, 'd MMM y', locale);
 
   const rows: PdfRow[] = [
-    ...centered('ILUSIA', true),
     ...centered('Comprobante de pedido'),
     ...(order.cancellation ? [BLANK, ...centered('*** PEDIDO CANCELADO ***', true)] : []),
     BLANK,

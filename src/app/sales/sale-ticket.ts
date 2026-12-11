@@ -28,7 +28,6 @@ export function saleTicket(sale: Sale, locale: string): Ticket {
   const numberText = (value: number) => formatNumber(value, locale);
 
   const rows: PdfRow[] = [
-    ...centered('ILUSIA', true),
     ...centered('Comprobante de venta'),
     ...(sale.canceledAt ? [BLANK, ...centered('*** VENTA CANCELADA ***', true)] : []),
     BLANK,

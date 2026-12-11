@@ -18,6 +18,14 @@
   }
 }
 
+img {
+  display: block;
+  width: 12rem;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 0.5rem;
+}
+
 .bold {
   font-weight: 700;
 }

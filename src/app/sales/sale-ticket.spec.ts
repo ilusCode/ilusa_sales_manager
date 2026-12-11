@@ -68,11 +68,24 @@ describe('receipt', () => {
 
   it('the PDF escapes parentheses and its index points to every object', () => {
     const bytes = createPdf({ ...saleTicket(sale, 'en-US'), title: 'Café 🎧' });
-    const pdf = String.fromCharCode(...bytes);
+    const pdf = checkIndex(bytes, 7);
     expect(pdf).toContain('L\xE1mpara \\(grande\\)');
     expect(pdf).toContain('(Caf\xE9 ?)');
-    const positions = [...pdf.matchAll(/^(\d{10}) 00000 n /gm)].map((m) => Number(m[1]));
-    expect(positions.length).toBe(7);
-    positions.forEach((p, i) => expect(pdf.slice(p).startsWith(`${i + 1} 0 obj`)).toBe(true));
   });
+
+  it('the PDF includes the logo', () => {
+    const jpeg = Uint8Array.of(0xff, 0xd8, 0, 10, 0xff, 0xd9);
+    const logo = { jpeg, width: 20, height: 10 };
+    const pdf = checkIndex(createPdf({ ...saleTicket(sale, 'en-US'), logo }), 8);
+    expect(pdf).toContain('/Length 6 >>\nstream\n\xFF\xD8\0\n\xFF\xD9\nendstream');
+    expect(pdf).toContain('/Logo Do');
+  });
+
+  function checkIndex(bytes: Uint8Array, objects: number): string {
+    const pdf = String.fromCharCode(...bytes);
+    const positions = [...pdf.matchAll(/^(\d{10}) 00000 n /gm)].map((m) => Number(m[1]));
+    expect(positions.length).toBe(objects);
+    positions.forEach((p, i) => expect(pdf.slice(p).startsWith(`${i + 1} 0 obj`)).toBe(true));
+    return pdf;
+  }
 });

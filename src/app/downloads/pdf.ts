@@ -3,11 +3,20 @@ export interface PdfRow {
   bold?: boolean;
 }
 
+export interface PdfImage {
+  jpeg: Uint8Array;
+  /** In pixels. */
+  width: number;
+  height: number;
+}
+
 export interface PdfContent {
   title: string;
   /** Characters per row. */
   columns: number;
   rows: PdfRow[];
+  /** Goes at the top. */
+  logo?: PdfImage;
 }
 
 /** Measures in points (1/72 inch): an 80 mm strip, like a receipt. */
@@ -15,14 +24,25 @@ const WIDTH = 226.77;
 const MARGIN = 14;
 /** In Courier every character is 0.6 times as wide as the font size. */
 const CHAR_RATIO = 0.6;
+const LOGO_WIDTH = 150;
+/** Between the logo and the text. */
+const LOGO_GAP = 6;
 
 /** Single-page PDF, as long as needed. */
-export function createPdf({ title, columns, rows }: PdfContent): Uint8Array<ArrayBuffer> {
+export function createPdf({ title, columns, rows, logo }: PdfContent): Uint8Array<ArrayBuffer> {
   const fontSize = (WIDTH - MARGIN * 2) / columns / CHAR_RATIO;
   const lineHeight = fontSize * 1.3;
-  const height = MARGIN * 2 + lineHeight * rows.length;
+  const logoHeight = logo ? (LOGO_WIDTH * logo.height) / logo.width : 0;
+  const header = logo ? logoHeight + LOGO_GAP : 0;
+  const height = MARGIN * 2 + header + lineHeight * rows.length;
   const content = [
-    `BT ${n(lineHeight)} TL ${n(MARGIN)} ${n(height - MARGIN - fontSize)} Td`,
+    ...(logo
+      ? [
+          `q ${n(LOGO_WIDTH)} 0 0 ${n(logoHeight)} ` +
+            `${n((WIDTH - LOGO_WIDTH) / 2)} ${n(height - MARGIN - logoHeight)} cm /Logo Do Q`,
+        ]
+      : []),
+    `BT ${n(lineHeight)} TL ${n(MARGIN)} ${n(height - MARGIN - header - fontSize)} Td`,
     ...rows.map(
       ({ text, bold }) => `/${bold ? 'F2' : 'F1'} ${n(fontSize)} Tf ${pdfString(text)} Tj T*`,
     ),
@@ -33,10 +53,12 @@ export function createPdf({ title, columns, rows }: PdfContent): Uint8Array<Arra
     '<< /Type /Catalog /Pages 2 0 R /Lang (es-MX) >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(WIDTH)} ${n(height)}] ` +
-      '/Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+      '/Resources << /Font << /F1 4 0 R /F2 5 0 R >> ' +
+      `${logo ? '/XObject << /Logo 7 0 R >> ' : ''}>> /Contents 6 0 R >>`,
     font('Courier'),
     font('Courier-Bold'),
     `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    ...(logo ? [image(logo)] : []),
     `<< /Title ${pdfString(title)} >>`,
   ];
 
@@ -59,6 +81,15 @@ export function createPdf({ title, columns, rows }: PdfContent): Uint8Array<Arra
 
 function font(name: string): string {
   return `<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`;
+}
+
+function image({ jpeg, width, height }: PdfImage): string {
+  const bytes = Array.from(jpeg, (byte) => String.fromCharCode(byte)).join('');
+  return (
+    `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} ` +
+    '/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode ' +
+    `/Length ${bytes.length} >>\nstream\n${bytes}\nendstream`
+  );
 }
 
 function n(value: number): string {

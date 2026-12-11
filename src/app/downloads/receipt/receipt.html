@@ -10,6 +10,7 @@
     <app-icon name="close" />
   </button>
   <div class="ticket" tabindex="0" role="group" aria-label="Contenido del comprobante">
+    <img [src]="logo.src" [width]="logo.width" [height]="logo.height" alt="Ilusia" />
     @for (r of ticket()?.rows; track $index) {
       <div [class.bold]="r.bold">{{ r.text }}</div>
     }

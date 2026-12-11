@@ -30,7 +30,6 @@ export function cutTicket(
 
   const difference = cashDifference(cut);
   const rows: PdfRow[] = [
-    ...centered('ILUSIA', true),
     ...centered('Corte de caja'),
     ...(closed ? [] : [BLANK, ...centered('*** DÍA EN CURSO ***', true)]),
     BLANK,
