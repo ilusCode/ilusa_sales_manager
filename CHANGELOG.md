@@ -3,6 +3,14 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- `npm start` takes its settings (`MONGODB_URI`, `BACKUP_FOLDER`) from Infisical, the **dev**
+  environment of the `ilusa_sales_manager` project, and says where it took them from. The
+  `config.env` file is now only a fallback for when Infisical cannot be reached.
+
 ## [1.0.1] - 2026-12-11
 
 ### Changed

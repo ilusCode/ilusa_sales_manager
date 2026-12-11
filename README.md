@@ -15,10 +15,13 @@ stores everything in MongoDB. The screens are in Spanish.
 ## Getting started
 
 1. Start MongoDB.
-2. Create the `config.env` file with the connection (it is never committed):
-   `MONGODB_URI=mongodb://...`
+2. Sign in to Infisical, where the settings live (`MONGODB_URI`, `BACKUP_FOLDER`):
+   `infisical login --domain=https://your-infisical-server --interactive`. Without Infisical, a
+   `config.env` file with `MONGODB_URI=mongodb://...` works too (it is never committed).
 3. Run `npm install` the first time, then `npm start`.
 4. Open <http://localhost:4200/>.
+
+See [Installation and operation](docs/operations.md) for the details.
 
 `npm start` also starts the service in the `server` folder, which saves the data in MongoDB.
 `ng serve` does not start that service, and the app cannot find the database.
@@ -27,7 +30,8 @@ stores everything in MongoDB. The screens are in Spanish.
 
 While the app is running, all the data is backed up every 10 minutes if anything changed. Backups
 go to `backups/auto` and are restored from the «Respaldos» (backups) module. To use another folder,
-such as iCloud or an external drive, add `BACKUP_FOLDER="/path/to/the/folder"` to `config.env`.
+such as iCloud or an external drive, set `BACKUP_FOLDER` in Infisical (or in
+`config.env`).
 
 ## Documentation
 
