@@ -1,3 +1,5 @@
+@use 'styles/dialog-content';
+
 :root {
   --background: #f5f6f8;
   --surface: #fff;
@@ -183,6 +185,10 @@ select {
     no-repeat right 0.6rem center / 1.1rem;
   text-overflow: ellipsis;
   cursor: pointer;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--error);
 }
 
 ::placeholder {

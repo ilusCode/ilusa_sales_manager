@@ -13,7 +13,7 @@ import { OrdersService } from '../orders.service';
   selector: 'app-deliver-order',
   imports: [Dialog, CurrencyPipe, DecimalPipe, RouterLink],
   templateUrl: './deliver-order.html',
-  styleUrls: ['../../cash/dialog.scss', './deliver-order.scss'],
+  styleUrl: './deliver-order.scss',
 })
 export class DeliverOrder {
   private readonly service = inject(OrdersService);

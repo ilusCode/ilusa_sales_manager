@@ -10,7 +10,6 @@ import { SalesService } from '../sales.service';
   selector: 'app-due-date',
   imports: [Dialog],
   templateUrl: './due-date.html',
-  styleUrl: '../../cash/dialog.scss',
 })
 export class DueDate {
   private readonly sales = inject(SalesService);

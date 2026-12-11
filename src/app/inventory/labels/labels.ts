@@ -23,7 +23,7 @@ export interface LabelRequest {
   selector: 'app-labels',
   imports: [Dialog, DecimalPipe],
   templateUrl: './labels.html',
-  styleUrls: ['../../cash/dialog.scss', './labels.scss'],
+  styleUrl: './labels.scss',
 })
 export class Labels {
   private readonly dialog = viewChild.required<Dialog>('dialog');

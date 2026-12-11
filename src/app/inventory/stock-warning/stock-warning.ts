@@ -21,7 +21,6 @@ type Reason = keyof typeof REASONS;
   selector: 'app-stock-warning',
   imports: [Dialog, DecimalPipe, RouterLink],
   templateUrl: './stock-warning.html',
-  styleUrl: '../../cash/dialog.scss',
 })
 export class StockWarning {
   private readonly dialog = viewChild.required<Dialog>('dialog');

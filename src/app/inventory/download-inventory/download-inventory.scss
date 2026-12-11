@@ -35,6 +35,9 @@ p {
 }
 
 .error {
-  color: var(--error);
-  font-size: 0.875rem;
+  margin: 0;
+}
+
+.error:empty {
+  display: block;
 }

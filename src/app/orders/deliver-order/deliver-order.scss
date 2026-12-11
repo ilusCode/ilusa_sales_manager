@@ -1,17 +1,5 @@
-fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-
-  .title {
-    margin-top: 0;
-    padding: 0;
-  }
-}
-
-p {
-  overflow-wrap: anywhere;
+fieldset .title {
+  margin-top: 0;
 }
 
 form .note {

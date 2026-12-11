@@ -10,7 +10,6 @@ import { CashService } from '../cash.service';
   selector: 'app-expense-form',
   imports: [Dialog],
   templateUrl: './expense-form.html',
-  styleUrl: '../dialog.scss',
 })
 export class ExpenseForm {
   private readonly cash = inject(CashService);

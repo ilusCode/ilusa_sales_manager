@@ -10,7 +10,6 @@ import { CashService } from '../cash.service';
   selector: 'app-count-cash',
   imports: [Dialog, CurrencyPipe, DatePipe],
   templateUrl: './count-cash.html',
-  styleUrl: '../dialog.scss',
 })
 export class CountCash {
   private readonly cash = inject(CashService);
