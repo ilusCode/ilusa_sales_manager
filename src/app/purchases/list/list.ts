@@ -38,25 +38,48 @@ export class PurchaseList {
   protected readonly maxNameLength = 50;
 
   protected readonly search = signal('');
+  protected readonly from = signal('');
+  protected readonly to = signal('');
   protected readonly filtered = computed(() => {
     const text = normalize(this.search());
+    const from = this.from();
+    const to = this.to();
     return this.purchases()
       .filter((p) => {
+        const day = dayOf(p.date);
         const products = p.lines.map((l) => `${l.name} ${l.sku}`);
-        return !text || normalize([p.folio, p.supplier, ...products].join(' ')).includes(text);
+        return (
+          (!text || normalize([p.folio, p.supplier, ...products].join(' ')).includes(text)) &&
+          (!from || day >= from) &&
+          (!to || day <= to)
+        );
       })
       .reverse();
   });
-  protected readonly paginator = new Paginator(this.filtered, () => this.search());
+  protected readonly paginator = new Paginator(this.filtered, () => [
+    this.search(),
+    this.from(),
+    this.to(),
+  ]);
 
   protected readonly summary = computed(() => {
-    const month = this.today().slice(0, 7);
-    const thisMonth = this.purchases().filter((p) => dayOf(p.date).startsWith(month));
+    const today = this.today();
+    const purchases = this.purchases();
     return [
-      { name: 'Comprado este mes', ...sumPurchases(thisMonth) },
+      { name: 'Hoy', ...sumPurchases(purchases.filter((p) => dayOf(p.date) === today)) },
+      {
+        name: 'Este mes',
+        ...sumPurchases(purchases.filter((p) => dayOf(p.date).startsWith(today.slice(0, 7)))),
+      },
       { name: 'En esta lista', ...sumPurchases(this.filtered()) },
     ];
   });
+
+  protected clearFilters(): void {
+    this.search.set('');
+    this.from.set('');
+    this.to.set('');
+  }
 }
 
 /** Canceled ones do not count. */

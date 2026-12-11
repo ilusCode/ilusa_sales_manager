@@ -40,13 +40,21 @@
       [value]="search()"
       (input)="search.set(searchInput.value)"
     />
+    <label>
+      Desde
+      <input #d type="date" [value]="from()" [max]="to()" (change)="from.set(d.value)" />
+    </label>
+    <label>
+      Hasta
+      <input #h type="date" [value]="to()" [min]="from()" (change)="to.set(h.value)" />
+    </label>
   </div>
 
   @if (filtered().length === 0) {
     <div class="panel empty">
-      <p>Ninguna entrada coincide con la búsqueda.</p>
-      <button class="button secondary" type="button" (click)="search.set('')">
-        Quitar búsqueda
+      <p>Ninguna entrada coincide con los filtros.</p>
+      <button class="button secondary" type="button" (click)="clearFilters()">
+        Quitar filtros
       </button>
     </div>
   } @else {
