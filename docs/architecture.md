@@ -1,0 +1,233 @@
+# Architecture
+
+Ilusia is a web app that runs on one computer and stores everything in MongoDB. It has three
+parts:
+
+| Part         | What it is                                                                                          | Where               |
+| ------------ | --------------------------------------------------------------------------------------------------- | ------------------- |
+| **App**      | The screens, built with Angular 22. Runs in the browser.                                            | `src/`              |
+| **Service**  | A Node.js program that reads and saves what the app asks for in MongoDB. It also makes the backups. | `server/`           |
+| **Database** | MongoDB, on this computer or on another server.                                                     | Outside the project |
+
+## Overview
+
+```mermaid
+flowchart LR
+  subgraph PC["Computer"]
+    direction LR
+    N["Browser<br/>(Ilusia, Angular)"]
+    NG["ng serve<br/>localhost:4200"]
+    S["Ilusia service<br/>127.0.0.1:4300<br/>(server/)"]
+    B[("Backup folder<br/>backups/auto")]
+  end
+  M[("MongoDB")]
+
+  N -- "screens and code" --> NG
+  N -- "/api/…" --> NG
+  NG -- "forwards /api (proxy.conf.json)" --> S
+  S -- "reads and saves" --> M
+  S -- "every 10 min, if anything changed" --> B
+  S -. "change notices (events)" .-> N
+```
+
+`npm start` runs `server/start.mjs`, which:
+
+1. Reads `config.env` and stops if `MONGODB_URI` is missing.
+2. Starts the service on `127.0.0.1:4300`, connected to MongoDB.
+3. Starts the backup timer (every 10 minutes).
+4. Starts `ng serve` on `localhost:4200`, without passing it the MongoDB password.
+
+The browser only talks to `localhost:4200`; anything under `/api` is forwarded to the service.
+
+## How data flows
+
+### When the app opens
+
+```mermaid
+sequenceDiagram
+  participant A as App
+  participant S as Service
+  participant M as MongoDB
+  A->>S: GET /api/data
+  S->>M: finish any save left halfway
+  S->>M: read the 11 collections
+  S-->>A: { revision, data }
+  A->>S: GET /api/events (stays open)
+  A->>A: move old browser data to the database (only once)
+  A->>A: close the cash cuts of days already over
+  Note over A,S: If another tab saves something,<br/>the new revision arrives and the data is read again.
+```
+
+The app keeps **all the data in memory** (in Angular signals). Screens only read from there, so
+everything responds instantly.
+
+### When a change is saved
+
+Every change, such as a sale, runs inside `Store.save(...)` in
+[store.service.ts](../src/app/data/store.service.ts):
+
+```mermaid
+sequenceDiagram
+  participant P as Screen
+  participant St as Store (app)
+  participant S as Service
+  participant M as MongoDB
+  P->>St: save(() => { sale, inventory, history… })
+  St->>St: rehearse the change without showing it
+  St->>St: compare before and after: what to save and what to remove
+  St->>S: POST /api/changes { revision, changes }
+  S->>M: is the revision still the same?
+  alt Yes
+    S->>M: record the changes as pending and raise the revision
+    S->>M: apply the changes to each collection
+    S->>M: clear the pending mark
+    S-->>St: new revision
+    St-->>P: the result is shown
+    S--)St: notice to the other tabs
+  else Another tab saved first (409)
+    S-->>St: conflict
+    St->>S: read everything again
+    St->>St: redo the change on the new data (up to 5 times)
+  end
+```
+
+What this guarantees:
+
+- **All or nothing.** A sale lowers the stock, records the history and saves the sale in a single
+  request. If something fails halfway, the service's next operation finishes it, because the
+  changes were recorded as pending.
+- **Nothing unsaved is ever shown.** The screen changes only once the service confirms.
+- **Several tabs at once.** The revision number keeps one tab from overwriting what another saved.
+- **One step at a time.** Both the app and the service run their operations in a queue.
+
+### Images
+
+Product photos are not part of the data: they are uploaded separately with `POST /api/files` and
+stored in MongoDB's `files` collection. Products only keep their ids, in the `images` collection.
+On start, the service deletes images no product has used for more than a day.
+
+## Service API
+
+All routes are in [server.mjs](../server/server.mjs).
+
+| Route                | Purpose                                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `GET /api/data`      | All the data and the current revision.                                                          |
+| `POST /api/changes`  | Saves changes: `{ revision, changes }`. Returns the new revision, or `409` if the data changed. |
+| `GET /api/events`    | Live notices (Server-Sent Events) with the revision every time something changes.               |
+| `POST /api/files`    | Uploads an image (JPEG, PNG, WebP, GIF or AVIF; 10 MB at most).                                 |
+| `GET /api/files/:id` | Returns an image.                                                                               |
+| `GET /api/backups`   | Lists the backups.                                                                              |
+| `POST /api/backups`  | Makes a backup now, if anything changed.                                                        |
+| `POST /api/restore`  | Restores a backup: `{ id }`.                                                                    |
+
+### Service security
+
+- It only listens on `127.0.0.1`: other computers on the network cannot reach it.
+- It rejects requests not addressed to `localhost`, so another web page cannot use it through a
+  domain pointing to this computer.
+- It only accepts `application/json` or image types. Other pages cannot send those types without
+  permission, and the service does not grant it.
+- It limits sizes: 15 MB per save and 10 MB per image.
+- It checks the shape of the changes before saving them.
+- The MongoDB password only lives in `config.env`, which is never committed.
+
+## Backups
+
+[backups.mjs](../server/backups.mjs) copies the whole database every 10 minutes, but only if
+anything changed.
+
+```mermaid
+flowchart TD
+  T(["Every 10 minutes<br/>or the «Respaldar ahora» button"]) --> C{"Did the revision change<br/>since the last one?"}
+  C -- No --> F(["Nothing to do"])
+  C -- Yes --> D["Read the whole database"]
+  D --> G["Save YYYY-MM-DDTHH-MM-SS-mmmZ.json.gz<br/>(first as .part, then renamed)"]
+  G --> I["Copy the new images to images/<br/>(each image only once)"]
+  I --> P["Delete the backups no longer needed"]
+```
+
+**Which are kept:** the 20 newest, the last one of each of the last 30 days, and the last one of
+each of the last 12 months.
+
+**Restoring** leaves the database as it was in that backup: it saves what changed, removes what did
+not exist and uploads any missing images again. It is a single save, so open tabs update on their
+own.
+
+## Code organization
+
+```mermaid
+flowchart TB
+  subgraph UI["Screens (src/app)"]
+    direction LR
+    home["home/<br/>Home and day summary"]
+    sales["sales/<br/>Sales, payments, returns"]
+    orders["orders/<br/>Orders and reserved stock"]
+    inventory["inventory/<br/>Products, labels"]
+    purchases["purchases/<br/>Purchases and shopping list"]
+    customers["customers/"]
+    discounts["discounts/"]
+    cash["cash/<br/>Cash cut and expenses"]
+    history["history/"]
+    backups["backups/"]
+  end
+  subgraph Shared["Shared pieces"]
+    direction LR
+    ui["ui/<br/>Icon button, dialog, search,<br/>empty state, back link, figures"]
+    downloads["downloads/<br/>Excel, CSV, PDF, labels"]
+    scan["scan/<br/>Barcode scanner"]
+    notifications["notifications/<br/>Notices and bell"]
+    pagination["pagination/"]
+  end
+  subgraph Data["Data (src/app/data)"]
+    direction LR
+    store["Store<br/>in-memory data and saving"]
+    api["Api<br/>calls to /api"]
+    migration["Migration from<br/>the browser"]
+  end
+  UI --> Shared
+  UI --> Data
+  Shared --> Data
+  store --> api
+```
+
+Every module follows the same pattern:
+
+- A **service**, such as `SalesService`, with the business rules. It only changes data inside
+  `Store.save`.
+- **List, detail and form screens**, on routes loaded on demand (lazy).
+- **Dialogs** for short actions: charging, canceling, returning.
+- Its **model** file, such as `sale.ts`, with the types and pure functions, easy to test.
+
+### Reusable components (`src/app/ui`)
+
+| Component     | Use                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `IconButton`  | `<button appIconButton icon="delete" tooltip="Eliminar">`: icon-only button with a tooltip and an accessible name. |
+| `Dialog`      | `<app-dialog heading="…">`: modal window with a title and an X to close it; `open()` and `close()`.                |
+| `SearchInput` | `<input appSearch [(query)]="search" placeholder="…">`: search field bound to a signal.                            |
+| `EmptyState`  | "Nothing here" message, with an optional button to clear the filters.                                              |
+| `BackLink`    | "Volver a…" (back to…) link.                                                                                       |
+| `SummaryItem` | Each figure of the summary above the lists.                                                                        |
+
+### Styles
+
+- `src/styles.scss`: global base (colors, buttons, forms, tables, badges).
+- `src/styles/_dialog-content.scss`: what goes inside any dialog.
+- `src/styles/_utilities.scss`: common classes such as `.note`, `.error`, `.subtitle`, `.nowrap`
+  and `.full-width`.
+- Each component's `.scss` only holds what makes it different. Those styles win over the global
+  ones.
+
+The colors come from the logo: `--brand`, `--brand-gradient` and `--brand-purple`, in `:root`.
+
+## Technologies
+
+|            |                                                                             |
+| ---------- | --------------------------------------------------------------------------- |
+| Interface  | Angular 22 (standalone components, signals, zoneless), TypeScript 6, SCSS   |
+| Service    | Node.js (`http` module, no frameworks), official MongoDB 7 driver           |
+| Tests      | Vitest with jsdom (app) and `node --test` (service)                         |
+| Formatting | Prettier: 100 columns, single quotes                                        |
+| Files      | Excel (XLSX), CSV, PDF and Code 128 generated by hand, without libraries    |
+| Language   | Screens in Mexican Spanish (`es-MX`, `MXN` pesos); code and docs in English |

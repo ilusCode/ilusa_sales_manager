@@ -1,0 +1,234 @@
+# Features
+
+How each module is used and what happens inside. The screens are in Spanish; their labels are
+quoted as they appear, «like this», with the English meaning next to them.
+
+The top menu has: Ventas (sales), Pedidos (orders), Inventario (inventory), Clientes (customers),
+Descuentos (discounts), Caja (cash), Historial (history) and Respaldos (backups). The bell on the
+right gathers the alerts.
+
+## Home
+
+Shows the logo and the **day summary**:
+
+- **«Vendido hoy»** (sold today): total and number of sales.
+- **«Pedidos por entregar hoy»** (orders to deliver today): overdue ones first, marked «Atrasado».
+- **«Productos por agotarse»** (running out): products at or below their minimum stock.
+
+Each card shows up to 3 rows, with «Ver N más» (see N more), and links to its list.
+
+## Sales
+
+### Making a sale
+
+```mermaid
+flowchart TD
+  A(["New sale"]) --> B["Search or scan products"]
+  B --> C{"Is any available?<br/>(stock − reserved)"}
+  C -- No --> B
+  C -- Yes --> D["Added to the cart<br/>(+/− for the quantity)"]
+  D --> E["Choose the customer<br/>(or «Público en general», walk-in)"]
+  E --> F["Choose a current discount (optional)"]
+  F --> G{"Payment method"}
+  G -- "Cash" --> H["Enter what was received:<br/>the change is calculated"]
+  G -- "Card / Transfer" --> I
+  G -- "Pending payment" --> J["Due date (optional)"]
+  H --> I["Charge"]
+  J --> I
+  I --> K["Saved in one step:<br/>sale with folio V-0001,<br/>stock lowered,<br/>history"]
+  K --> L(["PDF receipt,<br/>and WhatsApp if it is owed"])
+```
+
+- **Scanning:** with a barcode scanner, the product is added without touching the search field. A
+  scanner "types" very fast and ends with Enter; that is how the app tells it apart. It looks up
+  the barcode or the SKU.
+- **Available:** only what is not reserved for orders can be sold (see [Orders](#orders)).
+- **Prices:** the sale keeps them as they were charged, even if the product's price changes later.
+
+### After the sale
+
+| Action                 | What it does                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------- |
+| **Record payment**     | On pending sales: full or partial payments, by any method.                                   |
+| **Remove payment**     | If it was recorded by mistake.                                                               |
+| **Due date**           | Sets or removes the day it must be paid by.                                                  |
+| **Charge by WhatsApp** | Opens WhatsApp with a message of what the customer owes.                                     |
+| **Edit products**      | On pending sales: changes quantities or removes products and adjusts the stock.              |
+| **Return products**    | On paid sales: records the money given back and, if chosen, puts the products back in stock. |
+| **Cancel**             | Puts all the products back in stock.                                                         |
+| **Receipt**            | Ticket with the logo, to view or download as PDF.                                            |
+
+The **«Pendientes de pago»** (pending payment) tab gathers what customers owe, including what is
+overdue. The bell warns about sales overdue or due today.
+
+## Orders
+
+An order is what a customer asks for, to be delivered later. Its folio is `P-0001`.
+
+```mermaid
+stateDiagram-v2
+  state "To prepare" as Pending
+  state "Ready" as Ready
+  state "Delivered" as Delivered
+  state "Canceled" as Canceled
+  [*] --> Pending: New order<br/>(optional deposit)
+  Pending --> Ready: Mark as ready
+  Ready --> Pending: Back to prepare
+  Pending --> Delivered: Deliver
+  Ready --> Delivered: Deliver
+  Pending --> Canceled: Cancel<br/>(refund deposits or not)
+  Ready --> Canceled: Cancel
+  Delivered --> [*]: Becomes a sale
+  Canceled --> [*]
+```
+
+- **Deposits:** payments made before the delivery; on delivery only the rest is charged.
+- **Delivery date and time:** the bell warns about overdue orders and today's, and about customers
+  to contact within the 24 hours before.
+- **Contact:** «Ya lo contacté» (already contacted) marks that the customer was reminded. If the
+  date changes, they are reminded again.
+- **Deliver** creates the sale at the agreed prices, lowers the stock and links the order to that
+  sale.
+
+### Reserving stock
+
+Open orders **reserve** their products so they are not sold to someone else.
+
+```mermaid
+flowchart TD
+  A["Open orders,<br/>from the earliest delivery to the latest"] --> B["Each order takes from the stock<br/>what it needs, while there is any"]
+  B --> C["Reserved amount of each product"]
+  C --> D["Available to sell =<br/>stock − reserved"]
+  B --> E["What could not be covered:<br/>«Faltan N» (N missing) on the order"]
+```
+
+- The inventory and the product page show «N apartados» (N reserved), with the folios.
+- When delivering an order leaves other orders short, the app says which ones.
+
+## Inventory
+
+### Products
+
+- **Automatic SKU:** three letters of the category and a number, such as `HOG-004` for Hogar. It is
+  kept even if the category changes, and never reused.
+- **Barcode** (optional): the factory one, for scanning. Without it, the SKU is used.
+- **Minimum stock:** when reached, the product shows as running out.
+- **Images:** up to 5. The main one is shown in the lists.
+- **Stock:** can only be lowered by hand, giving a reason. What comes in is recorded as a
+  [purchase](#purchases).
+- **Delete:** only products with zero stock.
+- **Download inventory:** as Excel, CSV or JSON, with the filters applied.
+
+### Barcode labels
+
+Makes a letter-size PDF with 30 labels per sheet (such as Avery 5160). Each label has the name,
+price and code as Code 128.
+
+| From               | Suggests                                                       |
+| ------------------ | -------------------------------------------------------------- |
+| A product's page   | As many labels as its stock (at least 1).                      |
+| The inventory list | One per piece of each product shown, with the filters applied. |
+| A purchase         | One per piece received.                                        |
+
+Each product's quantity can be changed, or set to 0 to skip it; the number of sheets is shown
+below. 1,500 labels per file at most.
+
+### Purchases
+
+```mermaid
+flowchart LR
+  A["New purchase<br/>(folio E-0001)"] --> B["Supplier and products<br/>(search or scan)"]
+  B --> C["Quantity and cost<br/>of each one"]
+  C --> D{"Paid with cash<br/>from the drawer?"}
+  D -- Yes --> E["An expense is recorded"]
+  D -- No --> F
+  E --> F["Save: the stock goes up and<br/>the cost is averaged with what there was"]
+```
+
+Canceling a purchase takes those products out, as if they had never been bought. It is only
+possible if they were not sold already, and the cost goes back to the previous one if it has not
+changed since.
+
+### Shopping list
+
+The **«Lista de compras»** (shopping list) tab works out what to buy:
+
+- **For orders:** what is missing to deliver the open orders.
+- **Running out:** what is needed to be above the minimum stock.
+
+Products and quantities are chosen, the approximate cost is shown, it downloads as Excel, and
+**«Registrar entrada con lo elegido»** (record a purchase with the chosen ones) opens a purchase
+already filled in.
+
+## Customers
+
+- Name, 10-digit phone, email and address. Warns if another one has the same name and phone.
+- The customer page shows what they owe, what they have bought, their last purchase, and their
+  sales and payments.
+- The phone starts a call; WhatsApp can be used to ask for payment.
+
+## Discounts
+
+Each discount has a code (`D-0001`) that never changes and is never reused.
+
+| Field      | Options                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
+| Type       | Percentage, fixed amount in pesos (per piece or for the whole sale), or **cost price** (sell at cost). |
+| Applies to | The whole sale, a category or chosen products.                                                         |
+| Conditions | Minimum purchase, from and to dates, active or not.                                                    |
+
+Status: **Vigente** (current), **Programado** (scheduled, starts later), **Vencido** (expired) or
+**Inactivo** (inactive). A sale or order has a single discount, and what it took off is stored.
+
+## Cash
+
+```mermaid
+flowchart TD
+  A["During the day"] --> B["Sales charged<br/>by payment method"]
+  A --> C["Payments of pending sales<br/>and deposits"]
+  A --> D["Returns and cancellations"]
+  A --> E["Expenses<br/>(cash taken out)"]
+  B & C & D & E --> F["Day's cash cut"]
+  F --> G{"Is the day over?"}
+  G -- "No" --> H["Shown live as «Hoy» (today)"]
+  G -- "Yes" --> I["Closed on its own<br/>(checked every minute,<br/>or when the app opens)"]
+  I --> J["Count the cash:<br/>does it match, is any missing or extra?"]
+```
+
+- The cut shows, by payment method, what came in minus what went out, and the total.
+- **Count cash** compares what is in the drawer with what is expected.
+- If an expense of a day already closed is corrected, its cut is corrected too.
+- Each cut has its PDF receipt.
+
+## History
+
+Records every change with its date: products (with each field's value before and after), stock,
+purchases, sales, payments, returns, orders, expenses, cash cuts, discounts, customers and
+categories. It can be filtered by type and searched by name, SKU, code or folio.
+
+## Backups
+
+- Made on their own every 10 minutes if anything changed. There is also the «Respaldar ahora»
+  (back up now) button.
+- The list shows the date and how many products, sales and customers each one has.
+- **Restore** leaves everything as it was at that moment.
+
+Technical details are in [Architecture › Backups](architecture.md#backups).
+
+## Alerts
+
+- **Notifications:** confirm what was done, such as «Se agregó el cliente «Ana»» (the customer
+  Ana was added).
+- **Bell:** what needs attention, such as overdue sales, overdue or today's orders and customers to
+  contact. It also shows the recent notifications.
+- **Menu badges:** how many items need attention in Sales and in Orders.
+
+## Formats shared by every screen
+
+- Action buttons are icons with a tooltip; "New" is just a **+**.
+- Dialogs close with the **X** at the top right, or with Esc.
+- Clicking anywhere on a row opens its detail.
+- Folios look like a blue label: `V-` sales, `P-` orders, `E-` purchases, `D-` discounts.
+- Product names break at 40 characters per line.
+- The buttons column is titled «Funciones».
+- Lists have a search field, filters, a summary at the top and pagination.

@@ -1,0 +1,135 @@
+# Data model
+
+MongoDB holds 11 collections with the app's data, plus two internal to the service. The types are
+in [data.ts](../src/app/data/data.ts) and in each module's model file.
+
+## Relationships
+
+```mermaid
+erDiagram
+  CATEGORY ||--o{ PRODUCT : "groups"
+  PRODUCT ||--o| IMAGES : "has photos"
+  CUSTOMER ||--o{ SALE : "buys"
+  CUSTOMER ||--o{ ORDER : "orders"
+  SALE ||--|{ SALE_LINE : "contains"
+  SALE ||--o{ PAYMENT : "payments (if left pending)"
+  SALE ||--o{ SALE_RETURN : "returns"
+  ORDER ||--|{ ORDER_LINE : "contains"
+  ORDER ||--o{ PAYMENT : "deposits"
+  ORDER |o--o| SALE : "becomes on delivery"
+  DISCOUNT |o--o{ SALE : "applied to"
+  DISCOUNT |o--o{ ORDER : "applied to"
+  PURCHASE ||--|{ PURCHASE_LINE : "contains"
+  PURCHASE |o--o| EXPENSE : "if paid from the drawer"
+  PRODUCT ||--o{ SALE_LINE : ""
+  PRODUCT ||--o{ ORDER_LINE : ""
+  PRODUCT ||--o{ PURCHASE_LINE : ""
+  CASH_CUT }o--o{ EXPENSE : "adds up the day's"
+
+  PRODUCT {
+    string id
+    string sku "HOG-004"
+    string name
+    string category
+    number cost
+    number price
+    number stock
+    number minStock
+    string barcode "optional"
+  }
+  SALE {
+    string id
+    string folio "V-0001"
+    string date
+    number total
+    string paymentMethod "cash, card, transfer or pending"
+    string dueDate "optional"
+    string canceledAt "optional"
+  }
+  ORDER {
+    string id
+    string folio "P-0001"
+    string deliveryDate
+    string readyAt "optional"
+    object delivery "date and sale"
+    object cancellation "date and whether refunded"
+  }
+  PURCHASE {
+    string id
+    string folio "E-0001"
+    string supplier
+    number total
+    string canceledAt "optional"
+  }
+  DISCOUNT {
+    string id
+    string code "D-0001"
+    string type "percentage, amount or cost"
+    string scope "sale, category or products"
+    number value
+    boolean active
+  }
+  CASH_CUT {
+    string id "YYYY-MM-DD"
+    string closedAt
+    object totals
+    number counted
+  }
+```
+
+## Collections
+
+| Collection   | Key                  | What it holds                                                                                   |
+| ------------ | -------------------- | ----------------------------------------------------------------------------------------------- |
+| `products`   | `id`                 | Products: SKU, name, category, cost, price, stock, minimum and barcode.                         |
+| `categories` | `name`               | Each category's name and icon.                                                                  |
+| `images`     | `id` (the product's) | The ids of each product's photos, in order. The first is the main one.                          |
+| `sales`      | `id`                 | Sales with their lines, customer, discount, payment method, payments, returns and cancellation. |
+| `orders`     | `id`                 | Orders with lines, delivery, deposits, contact, ready, delivered or canceled.                   |
+| `purchases`  | `id`                 | Merchandise purchases: supplier, lines with previous and new cost.                              |
+| `customers`  | `id`                 | Customers: name, phone, email and address.                                                      |
+| `discounts`  | `id`                 | Discounts with their type, scope, conditions and code.                                          |
+| `expenses`   | `id`                 | Expenses paid with cash from the drawer.                                                        |
+| `cashCuts`   | `id` (the day)       | Closed cash cuts with their totals and the cash counted.                                        |
+| `history`    | `id`                 | Every change made, with its type and the previous and new values.                               |
+
+**Internal to the service:**
+
+| Collection | What it holds                                                                           |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `state`    | A single document with the current **revision** and, while saving, the pending changes. |
+| `files`    | The images: type, binary content and date.                                              |
+
+## Key decisions
+
+- **Copies instead of live references.** A sale keeps each product's name, SKU, price and cost as
+  they were when sold. If the product changes or is deleted, the sale does not. The same goes for
+  the customer's name and the discount.
+- **Operations are never deleted.** Sales, orders and purchases are **canceled**, not removed: they
+  keep their cancellation date.
+- **Consecutive folios** per type: `V-` sales, `P-` orders, `E-` purchases, `D-` discounts.
+- **Order of arrival.** The service stores in each document an `order` field with the position in
+  which it was added. Everything is read back in that order.
+- **Dates** in ISO 8601 (UTC), and days as `YYYY-MM-DD`.
+- **Money** in Mexican pesos, as a number.
+- **Data from before the database.** The first version stored everything in the browser. On
+  opening, the app moves it to MongoDB once, without deleting it from the browser
+  ([migration.service.ts](../src/app/data/migration.service.ts)).
+
+## Backup format
+
+`backups/auto/2026-12-11T18-00-00-000Z.json.gz` is compressed JSON with:
+
+```json
+{
+  "revision": 1234,
+  "data": {
+    "products": [{ "_id": "…", "order": 0, "...": "…" }],
+    "sales": [],
+    "...": []
+  }
+}
+```
+
+The images go separately, in `backups/auto/images/`, once each, even if they appear in many
+backups.

@@ -1,52 +1,53 @@
 # Ilusia
 
-Sistema de ventas, pedidos, inventario y caja para la tienda. Funciona en el navegador de la
-computadora y guarda todo en MongoDB.
+Sales, orders, inventory and cash system for the store. It runs in the computer's browser and
+stores everything in MongoDB. The screens are in Spanish.
 
-**Versión 1.0.0**: ver [CHANGELOG.md](CHANGELOG.md).
+**Version 1.0.0**: see [CHANGELOG.md](CHANGELOG.md).
 
-## Qué hace
+## What it does
 
-- **Ventas** con lector de código de barras, ventas a crédito, pagos parciales, devoluciones y
-  comprobantes en PDF.
-- **Pedidos** con anticipos, fecha de entrega y mercancía apartada.
-- **Inventario** con entradas de mercancía, lista de compras y etiquetas con código de barras.
-- **Clientes**, **descuentos**, **corte de caja** diario, **historial** de cambios y
-  **respaldos** automáticos.
+- **Sales** with a barcode scanner, sales on credit, partial payments, returns and PDF receipts.
+- **Orders** with deposits, delivery dates and reserved stock.
+- **Inventory** with merchandise purchases, a shopping list and barcode labels.
+- **Customers**, **discounts**, daily **cash cut**, change **history** and automatic **backups**.
 
-## Cómo iniciarla
+## Getting started
 
-1. Enciende MongoDB.
-2. Crea el archivo `config.env` con la conexión (no se sube a Git):
+1. Start MongoDB.
+2. Create the `config.env` file with the connection (it is never committed):
    `MONGODB_URI=mongodb://...`
-3. Ejecuta `npm install` la primera vez y luego `npm start`.
-4. Abre <http://localhost:4200/>.
+3. Run `npm install` the first time, then `npm start`.
+4. Open <http://localhost:4200/>.
 
-`npm start` inicia también el servicio de la carpeta `server`, que guarda los datos en MongoDB.
-Con `ng serve` no se inicia ese servicio y la aplicación no encuentra la base de datos.
+`npm start` also starts the service in the `server` folder, which saves the data in MongoDB.
+`ng serve` does not start that service, and the app cannot find the database.
 
-## Respaldos
+## Backups
 
-Mientras la aplicación está iniciada, se respaldan todos los datos cada 10 minutos si hubo cambios.
-Se guardan en `backups/auto` y se restauran desde el módulo «Respaldos». Para usar otra carpeta,
-por ejemplo en iCloud o en un disco externo, agrega `BACKUP_FOLDER="/ruta/de/la/carpeta"` a
-`config.env`.
+While the app is running, all the data is backed up every 10 minutes if anything changed. Backups
+go to `backups/auto` and are restored from the «Respaldos» (backups) module. To use another folder,
+such as iCloud or an external drive, add `BACKUP_FOLDER="/path/to/the/folder"` to `config.env`.
 
-## Documentación
+## Documentation
 
-- [Funcionalidad](docs/funcionalidad.md): cada módulo paso a paso.
-- [Arquitectura](docs/arquitectura.md): piezas, flujo de datos, API, seguridad y respaldos.
-- [Modelo de datos](docs/datos.md): colecciones y relaciones.
-- [Instalación y operación](docs/operacion.md): configuración, comandos y problemas comunes.
+- [Features](docs/features.md): each module step by step.
+- [Architecture](docs/architecture.md): parts, data flow, API, security and backups.
+- [Data model](docs/data-model.md): collections and relationships.
+- [Installation and operation](docs/operations.md): configuration, commands and common problems.
 
-## Desarrollo
+## Development
 
-| Comando | Para qué |
-|---|---|
-| `npm start` | Servicio, respaldos y pantallas. |
-| `npm test -- --watch=false` | Pruebas de la aplicación (Vitest). |
-| `npm run test:server` | Pruebas del servicio. |
-| `npm run build` | Compila en `dist/`. |
-| `npx prettier --write src` | Formato del código. |
+| Command                     | Purpose                       |
+| --------------------------- | ----------------------------- |
+| `npm start`                 | Service, backups and screens. |
+| `npm test -- --watch=false` | App tests (Vitest).           |
+| `npm run test:server`       | Service tests.                |
+| `npm run build`             | Builds into `dist/`.          |
+| `npx prettier --write src`  | Formats the code.             |
 
-El código, los comentarios y las pruebas van en inglés; los textos de pantalla, en español.
+Code, comments, tests and docs are in English; on-screen text is in Spanish.
+
+## License
+
+[GPL-3.0](LICENSE).
