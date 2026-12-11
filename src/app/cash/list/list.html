@@ -16,15 +16,9 @@
   <h2 class="subtitle">Hoy, {{ c.day | date: 'd MMM y' }}</h2>
   <dl class="summary">
     @for (m of methods; track m[0]) {
-      <div class="panel">
-        <dt>{{ m[1] }}</dt>
-        <dd>{{ netOf(c.totals, m[0]) | currency }}</dd>
-      </div>
+      <div appSummaryItem [label]="m[1]" [value]="netOf(c.totals, m[0]) | currency"></div>
     }
-    <div class="panel">
-      <dt>Total</dt>
-      <dd>{{ netTotal(c.totals) | currency }}</dd>
-    </div>
+    <div appSummaryItem label="Total" [value]="netTotal(c.totals) | currency"></div>
   </dl>
 }
 

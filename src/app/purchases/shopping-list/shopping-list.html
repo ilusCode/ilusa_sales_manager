@@ -23,19 +23,11 @@
   >
 } @else {
   <dl class="summary">
-    <div class="panel">
-      <dt>Por comprar</dt>
-      <dd>
-        <strong>{{ chosen().length | number }}</strong>
-        {{ chosen().length === 1 ? 'producto elegido' : 'productos elegidos' }}
-      </dd>
+    <div appSummaryItem label="Por comprar" [value]="chosen().length | number">
+      {{ chosen().length === 1 ? 'producto elegido' : 'productos elegidos' }}
     </div>
-    <div class="panel">
-      <dt>Costo aproximado</dt>
-      <dd>
-        <strong>{{ total() | currency }}</strong>
-        Con el último costo de cada uno
-      </dd>
+    <div appSummaryItem label="Costo aproximado" [value]="total() | currency">
+      Con el último costo de cada uno
     </div>
   </dl>
 

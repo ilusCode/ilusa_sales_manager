@@ -16,27 +16,18 @@
   </div>
 
   <dl class="summary">
-    <div class="panel" [class.owed]="owed() > 0">
-      <dt>Debe</dt>
-      <dd>
-        <strong>{{ owed() | currency }}</strong>
-        {{ pending().length | number }}
-        {{ pending().length === 1 ? 'venta pendiente' : 'ventas pendientes' }}
-      </dd>
+    <div appSummaryItem label="Debe" [value]="owed() | currency" [warning]="owed() > 0">
+      {{ pending().length | number }}
+      {{ pending().length === 1 ? 'venta pendiente' : 'ventas pendientes' }}
     </div>
-    <div class="panel">
-      <dt>Ha comprado</dt>
-      <dd>
-        <strong>{{ bought() | currency }}</strong>
-        {{ count() | number }} {{ count() === 1 ? 'compra' : 'compras' }}
-      </dd>
+    <div appSummaryItem label="Ha comprado" [value]="bought() | currency">
+      {{ count() | number }} {{ count() === 1 ? 'compra' : 'compras' }}
     </div>
-    <div class="panel">
-      <dt>Última compra</dt>
-      <dd>
-        <strong>{{ lastPurchase() ? (lastPurchase() | date: 'd MMM y') : 'Ninguna' }}</strong>
-      </dd>
-    </div>
+    <div
+      appSummaryItem
+      label="Última compra"
+      [value]="lastPurchase() ? (lastPurchase() | date: 'd MMM y') : 'Ninguna'"
+    ></div>
   </dl>
 
   <dl class="panel contact">

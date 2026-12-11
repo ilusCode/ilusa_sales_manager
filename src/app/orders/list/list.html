@@ -21,12 +21,8 @@
 } @else {
   <dl class="summary">
     @for (r of summary(); track r.name) {
-      <div class="panel">
-        <dt>{{ r.name }}</dt>
-        <dd>
-          <strong>{{ r.total | currency }}</strong>
-          {{ r.quantity | number }} {{ r.quantity === 1 ? 'pedido' : 'pedidos' }}
-        </dd>
+      <div appSummaryItem [label]="r.name" [value]="r.total | currency">
+        {{ r.quantity | number }} {{ r.quantity === 1 ? 'pedido' : 'pedidos' }}
       </div>
     }
   </dl>

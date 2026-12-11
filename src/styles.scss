@@ -67,6 +67,14 @@ a {
   border-radius: 8px;
 }
 
+// Figures above a list, each one a `SummaryItem`.
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+}
+
 .empty {
   padding: 3rem 1.5rem;
   text-align: center;

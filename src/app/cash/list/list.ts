@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID } from '@angular/core';
+import { SummaryItem } from '../../ui/summary-item';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { Receipt } from '../../downloads/receipt/receipt';
@@ -18,6 +19,7 @@ import { CashService } from '../cash.service';
 @Component({
   selector: 'app-cash-cut-list',
   imports: [
+    SummaryItem,
     IconButton,
     ExpenseForm,
     CashStatus,

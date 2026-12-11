@@ -1,5 +1,6 @@
 import { CurrencyPipe, DecimalPipe, formatDate } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { SummaryItem } from '../../ui/summary-item';
 import { EmptyState } from '../../ui/empty-state';
 import { IconButton } from '../../ui/icon-button';
 import { Router, RouterLink } from '@angular/router';
@@ -18,6 +19,7 @@ import { ShoppingList } from '../shopping-list.service';
 @Component({
   selector: 'app-shopping-list',
   imports: [
+    SummaryItem,
     EmptyState,
     IconButton,
     CurrencyPipe,
