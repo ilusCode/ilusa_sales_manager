@@ -12,6 +12,7 @@ import { normalize, truncate } from '../../text';
 import { saleTicket } from '../sale-ticket';
 import { SalesTabs } from '../tabs/tabs';
 import {
+  discountText,
   SALE_PAYMENT_METHODS,
   SalePaymentMethod,
   amountReturned,
@@ -42,6 +43,7 @@ import { SalesService } from '../sales.service';
   styleUrl: './list.scss',
 })
 export class SaleList {
+  protected readonly discountText = discountText;
   private readonly locale = inject(LOCALE_ID);
   protected readonly sales = inject(SalesService).sales;
   protected readonly paidWith = paidWith;

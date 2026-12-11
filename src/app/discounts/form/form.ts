@@ -45,6 +45,11 @@ export class DiscountForm implements OnInit {
     return id !== undefined && !this.discounts.get(id);
   });
 
+  protected readonly code = computed(() => {
+    const id = this.id();
+    return id ? (this.discounts.get(id)?.code ?? '') : this.discounts.nextCode();
+  });
+
   protected readonly types = Object.entries(DISCOUNT_TYPES) as [DiscountType, string][];
   protected readonly scopes = Object.entries(SCOPES) as [Scope, string][];
   protected readonly categories = inject(CategoriesService).names;

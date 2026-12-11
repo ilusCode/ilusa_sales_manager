@@ -98,7 +98,7 @@ describe('discounts in a sale', () => {
     await discounts.remove(id);
     expect(sales.get(sale.id)).toMatchObject({
       total: 135,
-      discount: { name: 'Promo', amount: 15 },
+      discount: { code: 'D-0001', name: 'Promo', amount: 15 },
     });
     expect(cart.total()).toBe(150);
     const types = TestBed.inject(HistoryService)
@@ -129,5 +129,31 @@ describe('discounts in a sale', () => {
     expect(other.get(id)?.value).toBe(20);
     expect(other.isNameTaken(' PROMO ')).toBe(true);
     expect(other.isNameTaken('Promo', id)).toBe(false);
+  });
+
+  it('each has a code of its own that is not used again', async () => {
+    const { discounts, id } = await prepare();
+    const codes = () => discounts.discounts().map((d) => d.code);
+    const second = await discounts.add({ ...database, name: 'Other' });
+    await discounts.update(id, { ...database, value: 20 });
+    expect(codes()).toEqual(['D-0001', 'D-0002']);
+    await discounts.remove(second.id);
+    await discounts.add({ ...database, name: 'Third' });
+    expect(codes()).toEqual(['D-0001', 'D-0003']);
+    expect(discounts.missingCodes()).toBe(false);
+  });
+
+  it('those from before get one', async () => {
+    api.data.discounts = ['a', 'b', 'c'].map((id, i) => ({
+      ...database,
+      id,
+      code: i === 1 ? 'D-0001' : '',
+    }));
+    await open(api);
+    const discounts = TestBed.inject(DiscountsService);
+    expect(discounts.missingCodes()).toBe(true);
+    await discounts.assignCodes();
+    expect(discounts.missingCodes()).toBe(false);
+    expect(api.data.discounts.map((d) => d.code)).toEqual(['D-0002', 'D-0001', 'D-0003']);
   });
 });

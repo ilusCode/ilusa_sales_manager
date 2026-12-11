@@ -49,7 +49,9 @@ export class HistoryPage {
         return (
           (!text ||
             normalize(
-              [m.name, m.sku, m.sale?.folio, m.order?.folio, m.detail].filter(Boolean).join(' '),
+              [m.name, m.sku, m.code, m.sale?.folio, m.order?.folio, m.detail]
+                .filter(Boolean)
+                .join(' '),
             ).includes(text)) &&
           (!type || m.type === type) &&
           (!from || day >= from) &&

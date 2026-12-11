@@ -10,7 +10,7 @@ import {
   Ticket,
   wrap,
 } from '../downloads/ticket';
-import { amount, countItems, subtract } from '../sales/sale';
+import { amount, countItems, discountText, subtract } from '../sales/sale';
 import { timeText } from './delivery';
 import { amountDeposited, isOpen, Order, orderBalance } from './order';
 
@@ -41,7 +41,7 @@ export function orderTicket(order: Order, locale: string): Ticket {
     ...(discount
       ? [
           ...spread('Subtotal', money(subtract(total, -discount.amount))),
-          ...wrap(`Descuento: ${discount.name}`).map((text) => ({ text })),
+          ...wrap(discountText(discount)).map((text) => ({ text })),
           ...spread('', `-${money(discount.amount)}`),
         ]
       : []),

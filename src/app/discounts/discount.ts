@@ -47,6 +47,8 @@ export interface DiscountData {
 
 export interface Discount extends DiscountData {
   id: string;
+  /** Unique, such as D-0001. It never changes, and it is not used again if it is removed. */
+  code: string;
 }
 
 export interface DiscountableLine {
@@ -55,6 +57,12 @@ export interface DiscountableLine {
   price: number;
   cost: number;
   quantity: number;
+}
+
+/** The one after all those already used. */
+export function nextDiscountCode(used: string[]): string {
+  const highest = Math.max(0, ...used.map((code) => Number(code.replace('D-', '')) || 0));
+  return `D-${String(highest + 1).padStart(4, '0')}`;
 }
 
 export function status(d: DiscountData, today = currentDay()): DiscountStatus {

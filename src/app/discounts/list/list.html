@@ -20,6 +20,7 @@
     <table>
       <thead>
         <tr>
+          <th scope="col">Código</th>
           <th scope="col">Nombre</th>
           <th scope="col">Descuento</th>
           <th scope="col">Se aplica a</th>
@@ -31,9 +32,10 @@
       <tbody>
         @for (d of paginator.visible(); track d.id) {
           <tr appRowLink>
-            <td>
-              <a class="name-link" [routerLink]="['/discounts', d.id, 'edit']">{{ d.name }}</a>
+            <td class="nowrap">
+              <a class="folio" [routerLink]="['/discounts', d.id, 'edit']">{{ d.code }}</a>
             </td>
+            <td class="name">{{ d.name }}</td>
             <td class="nowrap">{{ valueText(d, locale) }}</td>
             <td>
               {{ scopeText(d) }}
@@ -106,8 +108,8 @@
     <app-icon name="close" />
   </button>
   <p id="delete-discount-text">
-    Se eliminará <strong>{{ toRemove()?.name }}</strong>. Las ventas que ya lo usaron no cambian.
-    Esta acción no se puede deshacer.
+    Se eliminará <strong>{{ toRemove()?.code }} {{ toRemove()?.name }}</strong
+    >. Las ventas que ya lo usaron no cambian. Esta acción no se puede deshacer.
   </p>
   <p class="error" role="alert">{{ error() }}</p>
   <div class="actions">

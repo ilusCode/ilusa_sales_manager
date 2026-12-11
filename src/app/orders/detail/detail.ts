@@ -22,7 +22,14 @@ import { InventoryService } from '../../inventory/inventory.service';
 import { ProductName } from '../../product-name';
 import { RowLink } from '../../row-link';
 import { RecordPayment } from '../../sales/record-payment/record-payment';
-import { amount, countItems, Payment, PAYMENT_METHODS, subtract } from '../../sales/sale';
+import {
+  discountText,
+  amount,
+  countItems,
+  Payment,
+  PAYMENT_METHODS,
+  subtract,
+} from '../../sales/sale';
 import { Today } from '../../today.service';
 import { DeliverOrder } from '../deliver-order/deliver-order';
 import { needsReminder } from '../delivery';
@@ -53,6 +60,7 @@ import { OrdersService } from '../orders.service';
   styleUrls: ['../../sales/detail/detail.scss', './detail.scss'],
 })
 export class OrderDetail {
+  protected readonly discountText = discountText;
   private readonly locale = inject(LOCALE_ID);
   private readonly now = inject(Today).now;
   private readonly service = inject(OrdersService);

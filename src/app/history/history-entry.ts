@@ -71,6 +71,8 @@ export interface HistoryEntry {
   name: string;
   sku?: string;
   productId?: string;
+  /** The discount's code. */
+  code?: string;
   /** Explanation of the change, if it cannot be detailed by field. */
   detail?: string;
   /** The sale that moved the stock or received the payment. */

@@ -86,7 +86,7 @@
               <td></td>
             </tr>
             <tr class="discount">
-              <th scope="row" colspan="2">Descuento: {{ d.name }}</th>
+              <th scope="row" colspan="2">{{ discountText(d) }}</th>
               <td class="number" colspan="2">−{{ d.amount | currency }}</td>
               <td></td>
             </tr>

@@ -1,4 +1,4 @@
-import { inject, Injectable, LOCALE_ID } from '@angular/core';
+import { computed, inject, Injectable, LOCALE_ID } from '@angular/core';
 import { Store } from '../data/store.service';
 import { HistoryService } from '../history/history.service';
 import { EntryType } from '../history/history-entry';
@@ -9,6 +9,7 @@ import {
   calculateDiscount,
   DiscountData,
   describeDiscount,
+  nextDiscountCode,
   Discount,
   status,
   DiscountableLine,
@@ -21,6 +22,8 @@ export class DiscountsService {
   private readonly notifications = inject(NotificationsService);
   private readonly locale = inject(LOCALE_ID);
   readonly discounts = this.store.list('discounts');
+  /** Whether there is any without a code, such as those from before they had one. */
+  readonly missingCodes = computed(() => this.discounts().some((d) => !d.code));
 
   get(id: string): Discount | undefined {
     return this.discounts().find((d) => d.id === id);
@@ -36,7 +39,7 @@ export class DiscountsService {
     const discount = this.get(id);
     if (!discount || status(discount) !== 'current') return undefined;
     const amount = calculateDiscount(discount, lines);
-    return amount > 0 ? { id, name: discount.name, amount } : undefined;
+    return amount > 0 ? { id, code: discount.code, name: discount.name, amount } : undefined;
   }
 
   /**
@@ -64,13 +67,34 @@ export class DiscountsService {
     return this.discounts().some((d) => d.id !== id && normalize(d.name) === target);
   }
 
-  async add(data: DiscountData): Promise<Discount> {
-    const discount = { ...data, id: crypto.randomUUID() };
+  /** The code the next one will get. */
+  nextCode(): string {
+    const current = this.discounts().map((d) => d.code ?? '');
+    const previous = this.history.entries().map((e) => e.code ?? '');
+    return nextDiscountCode([...current, ...previous]);
+  }
+
+  /** Gives a code to those without one. */
+  async assignCodes(): Promise<void> {
     await this.store.save(() => {
-      this.store.put('discounts', [...this.discounts(), discount]);
-      this.record('discountAdded', data);
+      for (const { id } of this.discounts().filter((d) => !d.code)) {
+        const code = this.nextCode();
+        this.store.put(
+          'discounts',
+          this.discounts().map((d) => (d.id === id ? { ...d, code } : d)),
+        );
+      }
     });
-    this.notifications.show(`Se agregó el descuento «${data.name}».`);
+  }
+
+  async add(data: DiscountData): Promise<Discount> {
+    const discount = await this.store.save(() => {
+      const added = { ...data, id: crypto.randomUUID(), code: this.nextCode() };
+      this.store.put('discounts', [...this.discounts(), added]);
+      this.record('discountAdded', added);
+      return added;
+    });
+    this.notifications.show(`Se agregó el descuento «${data.name}» con código ${discount.code}.`);
     return discount;
   }
 
@@ -78,13 +102,13 @@ export class DiscountsService {
     await this.store.save(() => {
       const previous = this.get(id);
       if (!previous) throw new Error('The discount no longer exists.');
-      const created = { ...data, id };
+      const created = { ...data, id, code: previous.code };
       this.store.put(
         'discounts',
         this.discounts().map((d) => (d.id === id ? created : d)),
       );
       if (JSON.stringify({ ...previous, ...created }) !== JSON.stringify(previous)) {
-        this.record('discountUpdated', data);
+        this.record('discountUpdated', created);
       }
     });
     this.notifications.show(`Se modificó el descuento «${data.name}».`);
@@ -121,11 +145,12 @@ export class DiscountsService {
     if (removed) this.notifications.show(`Se eliminó el descuento «${removed.name}».`);
   }
 
-  private record(type: EntryType, data: DiscountData): void {
+  private record(type: EntryType, discount: Discount): void {
     this.history.record({
       type,
-      name: data.name,
-      detail: describeDiscount(data, this.locale),
+      name: discount.name,
+      code: discount.code,
+      detail: describeDiscount(discount, this.locale),
       changes: [],
     });
   }

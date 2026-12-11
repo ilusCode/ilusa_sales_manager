@@ -112,6 +112,7 @@ function readList<T>(key: string): T[] {
 function initialDiscount(): Discount {
   return {
     id: crypto.randomUUID(),
+    code: '', // Given on opening the app.
     name: 'Precio de compra',
     type: 'cost',
     value: 0,

@@ -6,6 +6,7 @@ import { Migration } from './data/migration.service';
 import { OrderAlerts } from './orders/order-alerts.service';
 import { DueAlerts } from './sales/due-alerts.service';
 import { Today } from './today.service';
+import { DiscountsService } from './discounts/discounts.service';
 import { Icon, IconName } from './icon';
 import { Bell } from './notifications/bell/bell';
 import { Tooltip } from './tooltip';
@@ -31,6 +32,7 @@ export class App {
   private readonly migration = inject(Migration);
   private readonly cash = inject(CashService);
   private readonly clock = inject(Today);
+  private readonly discounts = inject(DiscountsService);
   private readonly dueAlerts = inject(DueAlerts);
   private readonly orderAlerts = inject(OrderAlerts);
 
@@ -54,6 +56,12 @@ export class App {
 
   constructor() {
     this.open();
+    effect(() => {
+      if (this.status() === 'ready' && this.discounts.missingCodes()) {
+        // If it fails, it will be done the next time.
+        untracked(() => this.discounts.assignCodes().catch(() => {}));
+      }
+    });
     // Every minute, since the orders may have a delivery time.
     effect(() => {
       if (this.status() === 'ready' && this.clock.now()) {

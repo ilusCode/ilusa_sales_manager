@@ -181,7 +181,7 @@
               <option value="" [selected]="!draft.discountId()">Sin descuento</option>
               @for (d of discounts(); track d.id) {
                 <option [value]="d.id" [selected]="d.id === draft.discountId()">
-                  {{ d.name }}
+                  {{ d.code ? d.code + ' · ' : '' }}{{ d.name }}
                 </option>
               }
             </select>

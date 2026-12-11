@@ -28,6 +28,7 @@ import { saleTicket } from '../sale-ticket';
 import { EditProducts } from '../edit-products/edit-products';
 import { RecordPayment } from '../record-payment/record-payment';
 import {
+  discountText,
   countItems,
   PAYMENT_METHODS,
   amount,
@@ -71,6 +72,7 @@ import { SalesService } from '../sales.service';
   styleUrl: './detail.scss',
 })
 export class SaleDetail {
+  protected readonly discountText = discountText;
   private readonly locale = inject(LOCALE_ID);
   private readonly sales = inject(SalesService);
   private readonly categories = inject(CategoriesService);

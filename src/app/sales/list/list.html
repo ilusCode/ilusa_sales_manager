@@ -117,8 +117,8 @@
                   <span
                     class="badge success"
                     role="img"
-                    [attr.data-tooltip]="'Descuento: ' + v.discount.name"
-                    [attr.aria-label]="'Descuento: ' + v.discount.name"
+                    [attr.data-tooltip]="discountText(v.discount)"
+                    [attr.aria-label]="discountText(v.discount)"
                   >
                     <app-icon name="discount" />
                   </span>

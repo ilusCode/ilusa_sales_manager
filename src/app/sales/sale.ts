@@ -46,9 +46,16 @@ export interface SaleLine {
 /** Copy of the discount data, in case it is later changed or removed. */
 export interface AppliedDiscount {
   id: string;
+  /** The oldest ones do not have it. */
+  code?: string;
   name: string;
   /** Pesos discounted. */
   amount: number;
+}
+
+/** `Descuento D-0001: Cliente frecuente` */
+export function discountText({ code, name }: AppliedDiscount): string {
+  return `Descuento${code ? ` ${code}` : ''}: ${name}`;
 }
 
 /** Copy of the name, in case the customer is later changed or removed. */

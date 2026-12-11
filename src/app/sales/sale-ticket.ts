@@ -12,6 +12,7 @@ import {
 } from '../downloads/ticket';
 import {
   countItems,
+  discountText,
   amount,
   amountPaid,
   amountReturned,
@@ -45,7 +46,7 @@ export function saleTicket(sale: Sale, locale: string): Ticket {
     ...(sale.discount
       ? [
           ...spread('Subtotal', money(subtract(sale.total, -sale.discount.amount))),
-          ...wrap(`Descuento: ${sale.discount.name}`).map((text) => ({ text })),
+          ...wrap(discountText(sale.discount)).map((text) => ({ text })),
           ...spread('', `-${money(sale.discount.amount)}`),
         ]
       : []),

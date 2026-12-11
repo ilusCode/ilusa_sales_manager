@@ -2,6 +2,12 @@
   white-space: nowrap;
 }
 
+.name {
+  min-width: 9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 .note {
   color: var(--text-muted);
   font-size: 0.875rem;

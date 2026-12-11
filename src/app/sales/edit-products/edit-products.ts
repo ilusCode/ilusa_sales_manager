@@ -7,7 +7,16 @@ import { ProductImage } from '../../images/product-image/product-image';
 import { ImagesService } from '../../images/images.service';
 import { InventoryService } from '../../inventory/inventory.service';
 import { ProductName } from '../../product-name';
-import { amount, amountPaid, balance, checkQuantity, countItems, Sale, subtract } from '../sale';
+import {
+  discountText,
+  amount,
+  amountPaid,
+  balance,
+  checkQuantity,
+  countItems,
+  Sale,
+  subtract,
+} from '../sale';
 import { SalesService } from '../sales.service';
 
 /** Changes the quantities of a pending sale or takes products off it; nothing until saved. */
@@ -18,6 +27,7 @@ import { SalesService } from '../sales.service';
   styleUrl: './edit-products.scss',
 })
 export class EditProducts implements OnInit {
+  protected readonly discountText = discountText;
   private readonly sales = inject(SalesService);
   private readonly categories = inject(CategoriesService);
   private readonly inventory = inject(InventoryService);

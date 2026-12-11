@@ -77,7 +77,7 @@ export class OrderForm implements OnInit {
   });
   /** Includes the one it already has, even if it can no longer be used in new orders. */
   protected readonly discounts = computed(() => {
-    const current: { id: string; name: string }[] = this.allDiscounts.current();
+    const current: { id: string; code?: string; name: string }[] = this.allDiscounts.current();
     const original = this.draft.original()?.discount;
     const ended = original && !current.some((d) => d.id === original.id);
     return [...current, ...(ended ? [original] : [])].sort(byName);

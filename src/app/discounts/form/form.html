@@ -11,18 +11,28 @@
   </div>
 
   <form class="panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
-    <div class="full-width">
-      <label class="title" for="name">Nombre</label>
-      <input
-        id="name"
-        type="text"
-        autocomplete="off"
-        placeholder="Por ejemplo: Cliente frecuente"
-        formControlName="name"
-        [attr.aria-invalid]="!!errors().name"
-        aria-describedby="name-error"
-      />
-      <span class="error" id="name-error">{{ errors().name }}</span>
+    <div class="identity full-width">
+      <div>
+        <label class="title" for="code">Código</label>
+        <input id="code" type="text" readonly [value]="code()" aria-describedby="code-note" />
+        <p class="note" id="code-note">
+          {{ id() ? 'El código no cambia.' : 'Se genera automáticamente.' }}
+        </p>
+      </div>
+
+      <div>
+        <label class="title" for="name">Nombre</label>
+        <input
+          id="name"
+          type="text"
+          autocomplete="off"
+          placeholder="Por ejemplo: Cliente frecuente"
+          formControlName="name"
+          [attr.aria-invalid]="!!errors().name"
+          aria-describedby="name-error"
+        />
+        <span class="error" id="name-error">{{ errors().name }}</span>
+      </div>
     </div>
 
     <fieldset class="full-width">

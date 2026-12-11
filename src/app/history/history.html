@@ -26,8 +26,8 @@
     <input
       #searchInput
       type="search"
-      aria-label="Buscar por nombre, SKU o folio"
-      placeholder="Buscar por nombre, SKU o folio"
+      aria-label="Buscar por nombre, SKU, código o folio"
+      placeholder="Buscar por nombre, SKU, código o folio"
       [value]="search()"
       (input)="search.set(searchInput.value)"
     />
@@ -80,8 +80,8 @@
                 } @else {
                   <app-product-name [name]="m.name" />
                 }
-                @if (m.sku) {
-                  <div class="sku">{{ m.sku }}</div>
+                @if (m.sku ?? m.code; as code) {
+                  <div class="sku">{{ code }}</div>
                 }
               </td>
               <td>
