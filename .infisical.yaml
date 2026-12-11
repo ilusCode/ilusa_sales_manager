@@ -1,0 +1,6 @@
+# Links this folder to the Infisical project. It holds no secrets: the server and the session
+# come from `infisical login`.
+version: 1
+secrets-management:
+  project-id: 96667d5c-ae2c-4fd1-ab7f-cb77cef0f827
+  environment: dev
