@@ -1,0 +1,84 @@
+<header>
+  <h2>Resumen de hoy</h2>
+  <p class="date">{{ day() | date: "EEEE d 'de' MMMM" }}</p>
+</header>
+
+<section class="card sold">
+  <h3>
+    <span class="tile" style="--tile: #0a6cf5"><app-icon name="cart" /></span>
+    <a class="card-link" routerLink="/sales">Vendido hoy</a>
+  </h3>
+  <p class="total">{{ sold().total | currency }}</p>
+  <p class="note">
+    @switch (sold().quantity) {
+      @case (0) {
+        Aún no hay ventas
+      }
+      @case (1) {
+        1 venta
+      }
+      @default {
+        {{ sold().quantity | number }} ventas
+      }
+    }
+  </p>
+</section>
+
+<section class="card">
+  <h3>
+    <span class="tile" style="--tile: #6f2fe8"><app-icon name="deliver" /></span>
+    <a class="card-link" routerLink="/orders">Pedidos por entregar hoy</a>
+    <span class="quantity">{{ orders().count | number }}</span>
+  </h3>
+  @if (orders().count) {
+    <ul>
+      @for (o of orders().rows; track o.id) {
+        <li>
+          <a [routerLink]="['/orders', o.id]">
+            <span class="folio">{{ o.folio }}</span>
+            <span class="name">{{ truncate(o.customer.name, maxNameLength) }}</span>
+            <span class="value" [class.danger]="o.late">{{ o.late ? 'Atrasado' : o.time }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+    @if (orders().more) {
+      <a class="more" routerLink="/orders">{{ orders().more }}</a>
+    }
+  } @else {
+    <p class="note">No hay entregas pendientes para hoy.</p>
+  }
+</section>
+
+<section class="card">
+  <h3>
+    <span class="tile" style="--tile: #00a3ad"><app-icon name="inventory" /></span>
+    <a class="card-link" routerLink="/inventory" [queryParams]="{ low: 1 }"
+      >Productos por agotarse</a
+    >
+    <span class="quantity">{{ lowStock().count | number }}</span>
+  </h3>
+  @if (lowStock().count) {
+    <ul>
+      @for (p of lowStock().rows; track p.id) {
+        <li>
+          <a [routerLink]="['/inventory', p.id]">
+            <span class="name">{{ truncate(p.name, maxNameLength) }}</span>
+            @if (p.stock > 0) {
+              <span class="value warning"
+                >{{ p.stock === 1 ? 'Queda' : 'Quedan' }} {{ p.stock | number }}</span
+              >
+            } @else {
+              <span class="value danger">Agotado</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+    @if (lowStock().more) {
+      <a class="more" routerLink="/inventory" [queryParams]="{ low: 1 }">{{ lowStock().more }}</a>
+    }
+  } @else {
+    <p class="note">Todos los productos tienen suficiente existencia.</p>
+  }
+</section>

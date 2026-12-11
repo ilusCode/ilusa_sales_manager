@@ -47,22 +47,6 @@ nav a {
   }
 }
 
-// Like the icons of the logo.
-.tile {
-  --icon-size: 19px;
-
-  position: relative;
-  padding: 0.45rem;
-  border-radius: 0.6rem;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--tile), #fff 18%),
-    var(--tile) 45%,
-    color-mix(in srgb, var(--tile), #000 15%)
-  );
-  color: #fff;
-}
-
 .count {
   position: absolute;
   top: -0.4rem;

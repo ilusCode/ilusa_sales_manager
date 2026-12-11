@@ -19,7 +19,7 @@ import {
   netSale,
   balance,
   NO_CUSTOMER,
-  sum,
+  sumSales,
   paidWith,
   Sale,
 } from '../sale';
@@ -126,10 +126,4 @@ export class SaleList {
 function wasPaidWith(sale: Sale, method: string): boolean {
   if (method === 'pending') return balance(sale) > 0;
   return sale.paymentMethod === method || !!sale.payments?.some((p) => p.paymentMethod === method);
-}
-
-/** Canceled ones do not count. */
-function sumSales(sales: Sale[]): { quantity: number; total: number } {
-  const valid = sales.filter((v) => !v.canceledAt);
-  return { quantity: valid.length, total: sum(valid.map(netSale)) };
 }

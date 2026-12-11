@@ -123,6 +123,12 @@ export function netSale(sale: Sale): number {
   return subtract(sale.total, amountReturned(sale));
 }
 
+/** Canceled ones do not count. */
+export function sumSales(sales: Sale[]): { quantity: number; total: number } {
+  const valid = sales.filter((s) => !s.canceledAt);
+  return { quantity: valid.length, total: sum(valid.map(netSale)) };
+}
+
 export function returnedQuantity(sale: Sale, productId: string): number {
   return countItems(
     (sale.returns ?? []).flatMap((r) => r.lines).filter((l) => l.productId === productId),
