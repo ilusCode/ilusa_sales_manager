@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { open, TestApi } from '../data/test-api';
 import { InventoryService } from './inventory.service';
-import { ProductInput } from './product';
+import { findByCode, ProductInput } from './product';
 
 const data: ProductInput = {
   name: 'Camisa',
@@ -80,5 +80,25 @@ describe('InventoryService', () => {
     const { id } = await service.add(data);
     await service.update(id, { ...data, category: 'Hogar' });
     expect(service.get(id)).toMatchObject({ sku: 'ROP-001', category: 'Hogar' });
+  });
+
+  it('keeps a barcode that no other product uses, and finds it by it', async () => {
+    const service = TestBed.inject(InventoryService);
+    const a = await service.add({ ...data, barcode: ' 7501234567890 ' });
+    const b = await service.add({ ...data, barcode: '' });
+    expect(a.barcode).toBe('7501234567890');
+    expect(b).not.toHaveProperty('barcode');
+    for (const barcode of ['7501234567890', 'rop-001', 'con espacio']) {
+      await expect(service.update(b.id, { ...data, barcode })).rejects.toThrow();
+    }
+    await service.update(a.id, { ...data, barcode: '7501234567890' });
+    await service.update(b.id, { ...data, barcode: 'ABC-1' });
+    expect(findByCode(service.products(), '7501234567890')?.id).toBe(a.id);
+    expect(findByCode(service.products(), ' abc-1')?.id).toBe(b.id);
+    expect(findByCode(service.products(), 'rop-001')?.id).toBe(a.id);
+    expect(findByCode(service.products(), '')).toBeUndefined();
+    await service.update(a.id, { ...data, barcode: '' });
+    await open(api);
+    expect(TestBed.inject(InventoryService).get(a.id)).not.toHaveProperty('barcode');
   });
 });

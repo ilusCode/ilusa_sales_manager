@@ -50,6 +50,7 @@ const PATHS = {
   customers:
     'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
   history: 'M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7.5V12l3 2',
+  barcode: 'M3 5v14 M6.5 5v14 M9 5v14 M13 5v14 M15.5 5v14 M18 5v14 M21 5v14',
   previous: 'M15 18l-6-6 6-6',
   next: 'M9 18l6-6-6-6',
 

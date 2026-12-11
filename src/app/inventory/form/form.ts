@@ -26,7 +26,7 @@ import { createPicture, Picture, ImagesService, MAX_IMAGES } from '../../images/
 import { prepareImage } from '../../images/prepare-image';
 import { NotificationsService } from '../../notifications/notifications.service';
 import { InventoryService } from '../inventory.service';
-import { ProductChanges, ProductInput } from '../product';
+import { isBarcode, ProductChanges, ProductInput } from '../product';
 import { StockWarning } from '../stock-warning/stock-warning';
 
 const notBlank = Validators.pattern(/\S/);
@@ -73,6 +73,16 @@ export class ProductForm implements OnInit {
     price: numberControl(),
     stock: numberControl(true),
     minStock: numberControl(true, 0),
+    barcode: new FormControl('', {
+      nonNullable: true,
+      validators: (c: AbstractControl<string>) => {
+        const code = c.value.trim();
+        if (!code) return null;
+        if (!isBarcode(code)) return { barcode: true };
+        const other = this.inventory.usingCode(code, this.id());
+        return other ? { used: other.name } : null;
+      },
+    }),
   });
 
   private readonly category = toSignal(this.form.controls.category.valueChanges, {
@@ -102,6 +112,7 @@ export class ProductForm implements OnInit {
     { key: 'price', name: 'Precio de venta', step: '0.01' },
     { key: 'stock', name: 'Existencia', step: '1' },
     { key: 'minStock', name: 'Existencia mínima', step: '1' },
+    { key: 'barcode', name: 'Código de barras (opcional)' },
   ];
 
   constructor() {
@@ -172,6 +183,8 @@ export class ProductForm implements OnInit {
     if (errors['maxlength']) return `Máximo ${errors['maxlength'].requiredLength} caracteres.`;
     if (errors['min']) return 'No puede ser negativo.';
     if (errors['max']) return 'El número es demasiado grande.';
+    if (errors['barcode']) return 'Usa hasta 48 letras, números o símbolos, sin espacios.';
+    if (errors['used']) return `Ya lo tiene el producto «${errors['used']}».`;
     if (errors['required'] || typeof control.value === 'string')
       return 'Este campo es obligatorio.';
     return errors['integer'] ? 'Escribe un número entero.' : 'Revisa este campo.';
@@ -214,6 +227,7 @@ export class ProductForm implements OnInit {
       price: Number(v.price),
       stock: Number(v.stock),
       minStock: Number(v.minStock),
+      barcode: v.barcode.trim(),
     };
     let id = this.id() ?? '';
     this.busy.set(true);

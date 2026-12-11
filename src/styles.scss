@@ -132,6 +132,23 @@ textarea {
   font: inherit;
 }
 
+// A field with an icon at the start, such as the barcode.
+.with-icon {
+  position: relative;
+
+  app-icon {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    color: var(--text-muted);
+    transform: translateY(-50%);
+  }
+
+  input {
+    padding-left: 2.6rem;
+  }
+}
+
 // Same height for every field.
 input:not([type='checkbox'], [type='radio']),
 select {

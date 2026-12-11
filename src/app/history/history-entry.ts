@@ -53,6 +53,7 @@ export const PRODUCT_FIELDS: Record<keyof ProductData, string> = {
   price: 'Precio de venta',
   stock: 'Existencia',
   minStock: 'Existencia mínima',
+  barcode: 'Código de barras',
 };
 
 /** Only `after` when adding, only `before` when removing, and both when updating. */

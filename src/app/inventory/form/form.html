@@ -71,7 +71,11 @@
     </div>
 
     @for (field of fields; track field.key) {
-      <div class="field" [class.full-width]="field.key === 'name'">
+      <div
+        class="field"
+        [class.full-width]="field.key === 'name'"
+        [class.wide]="field.key === 'barcode'"
+      >
         <label [for]="field.key">{{ field.name }}</label>
         @if (field.step) {
           <input
@@ -106,6 +110,20 @@
               <app-icon name="createCategory" />
             </button>
           </div>
+        } @else if (field.key === 'barcode') {
+          <div class="with-icon">
+            <app-icon name="barcode" />
+            <input
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              [id]="field.key"
+              [formControlName]="field.key"
+              [attr.aria-invalid]="!!error(field.key)"
+              [attr.aria-describedby]="field.key + '-error barcode-help'"
+              (keydown.enter)="$event.preventDefault()"
+            />
+          </div>
         } @else {
           <input
             type="text"
@@ -117,6 +135,11 @@
           />
         }
         <span class="error" [id]="field.key + '-error'">{{ error(field.key) }}</span>
+        @if (field.key === 'barcode') {
+          <span class="note" id="barcode-help">
+            Escanéalo aquí con el lector. Si el producto no tiene, se usa su SKU.
+          </span>
+        }
         @if (field.key === 'stock' && id()) {
           <span class="note">
             Solo puedes disminuirla. Para aumentarla, usa «Entradas de mercancía».

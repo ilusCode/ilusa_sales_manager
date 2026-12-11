@@ -5,7 +5,15 @@ import { Change, compareData } from '../history/history-entry';
 import { ImagesService } from '../images/images.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { averageCost, PurchaseLine } from '../purchases/purchase';
-import { ProductChanges, ProductInput, MAX_STOCK, Product, canDelete } from './product';
+import {
+  ProductChanges,
+  ProductInput,
+  MAX_STOCK,
+  Product,
+  canDelete,
+  findByCode,
+  isBarcode,
+} from './product';
 import { nextSku } from './sku';
 
 interface SaleReference {
@@ -37,8 +45,17 @@ export class InventoryService {
     return nextSku(category, this.usedSkus());
   }
 
-  async add(data: ProductInput): Promise<Product> {
+  /** The other product that already uses that code as its barcode or SKU, if any. */
+  usingCode(code: string, id?: string): Product | undefined {
+    return findByCode(
+      this.products().filter((p) => p.id !== id),
+      code,
+    );
+  }
+
+  async add(input: ProductInput): Promise<Product> {
     const product = await this.store.save(() => {
+      const data = this.checkBarcode(input);
       const now = new Date().toISOString();
       const newProduct: Product = {
         ...data,
@@ -71,13 +88,15 @@ export class InventoryService {
       if (!previous) throw new Error('The product no longer exists.');
       const { sku } = previous;
       const { stock = previous.stock } = input;
+      const { barcode: _, ...rest } = previous;
+      const checked = this.checkBarcode(input, id);
       if (stock > previous.stock) throw new Error('The stock cannot be raised.');
       const lowered = stock < previous.stock;
       if (lowered && !reason) throw new Error('A reason is needed to lower the stock.');
-      const data = { ...input, stock, sku };
+      const data = { ...checked, stock, sku };
       this.put(
         this.products().map((p) =>
-          p.id === id ? { ...p, ...data, id, updatedAt: new Date().toISOString() } : p,
+          p.id === id ? { ...rest, ...data, id, updatedAt: new Date().toISOString() } : p,
         ),
       );
       const product = { name: data.name, sku, productId: id };
@@ -93,6 +112,15 @@ export class InventoryService {
       }
     });
     this.notifications.show(`Se modificó el producto «${input.name}».`);
+  }
+
+  /** Without the barcode if it is empty; fails if it is not valid or another product has it. */
+  private checkBarcode<T extends { barcode?: string }>(input: T, id?: string): T {
+    const { barcode = '', ...data } = input;
+    const code = barcode.trim();
+    if (!code) return data as T;
+    if (!isBarcode(code) || this.usingCode(code, id)) throw new Error('The barcode is not valid.');
+    return { ...data, barcode: code } as T;
   }
 
   /** Takes out what was sold; fails if anything falls short. Used inside `Store.save`. */

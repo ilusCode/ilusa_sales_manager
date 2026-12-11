@@ -9,6 +9,13 @@ form {
   grid-column: 1 / -1;
 }
 
+// When there is room for three columns.
+@media (min-width: 64rem) {
+  .wide {
+    grid-column: span 2;
+  }
+}
+
 .images {
   --side: 8rem;
 
@@ -68,6 +75,7 @@ label {
 }
 
 .error {
+  display: block;
   margin: 0;
   color: var(--error);
   font-size: 0.875rem;
@@ -97,6 +105,7 @@ label {
 }
 
 .note {
+  display: block;
   color: var(--text-muted);
   font-size: 0.875rem;
 }

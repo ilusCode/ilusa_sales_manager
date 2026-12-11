@@ -33,6 +33,12 @@
         <dt>SKU</dt>
         <dd>{{ p.sku }}</dd>
       </div>
+      @if (p.barcode) {
+        <div>
+          <dt>Código de barras</dt>
+          <dd>{{ p.barcode }}</dd>
+        </div>
+      }
       <div>
         <dt>Categoría</dt>
         <dd class="category"><app-icon [name]="categories.icon(p.category)" />{{ p.category }}</dd>

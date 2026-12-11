@@ -15,7 +15,7 @@ import { DownloadInventory } from '../download-inventory/download-inventory';
 import { DeleteProduct } from '../delete-product/delete-product';
 import { InventoryTabs } from '../tabs/tabs';
 import { InventoryService } from '../inventory.service';
-import { hasLowStock } from '../product';
+import { hasLowStock, searchText } from '../product';
 
 type Column = 'name' | 'sku' | 'category' | 'price' | 'stock';
 
@@ -71,7 +71,7 @@ export class ProductList {
     return this.products()
       .filter(
         (p) =>
-          (!text || normalize(`${p.name} ${p.sku}`).includes(text)) &&
+          (!text || searchText(p).includes(text)) &&
           (!category || p.category === category) &&
           (!this.onlyLow() || hasLowStock(p)),
       )

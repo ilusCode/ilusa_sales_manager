@@ -19,6 +19,7 @@ type DownloadFormat = (typeof FORMATS)[number];
 const COLUMNS: Record<keyof ProductData, Omit<TableColumn, 'title'>> = {
   name: { width: 36 },
   sku: { width: 12 },
+  barcode: { width: 18 },
   category: { width: 18 },
   description: { width: 50 },
   cost: { width: 16, format: 'currency' },
@@ -87,6 +88,6 @@ function createTable(products: Product[]): Table {
   return {
     name: 'Inventario',
     columns: fields.map((field) => ({ title: PRODUCT_FIELDS[field], ...COLUMNS[field] })),
-    rows: products.map((p) => fields.map((field) => p[field])),
+    rows: products.map((p) => fields.map((field) => p[field] ?? '')),
   };
 }
