@@ -15,9 +15,10 @@ stores everything in MongoDB. The screens are in Spanish.
 ## Getting started
 
 1. Start MongoDB.
-2. Sign in to Infisical, where the settings live (`MONGODB_URI`, `BACKUP_FOLDER`):
-   `infisical login --domain=https://your-infisical-server --interactive`. Without Infisical, a
-   `config.env` file with `MONGODB_URI=mongodb://...` works too (it is never committed).
+2. Give the app its Infisical key, where the settings live (`MONGODB_URI`, `BACKUP_FOLDER`):
+   a machine identity whose keys are saved in the macOS Keychain. Without it, a personal
+   `infisical login` or a `config.env` file with `MONGODB_URI=mongodb://...` work too (the file is
+   never committed).
 3. Run `npm install` the first time, then `npm start`.
 4. Open <http://localhost:4200/>.
 

@@ -8,8 +8,9 @@ follow [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - `npm start` takes its settings (`MONGODB_URI`, `BACKUP_FOLDER`) from Infisical, the **dev**
-  environment of the `ilusa_sales_manager` project, and says where it took them from. The
-  `config.env` file is now only a fallback for when Infisical cannot be reached.
+  environment of the `ilusa_sales_manager` project, and says where it took them from. It signs in
+  with the app's own machine identity, whose keys live in the macOS Keychain and do not expire; a
+  personal `infisical login` and the `config.env` file are fallbacks, in that order.
 
 ## [1.0.1] - 2026-12-11
 

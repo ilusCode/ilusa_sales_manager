@@ -35,9 +35,15 @@ flowchart LR
 
 `npm start` runs `server/start.mjs`, which:
 
-1. Loads the settings with [config.mjs](../server/config.mjs): first from Infisical, through the
-   `infisical` command and the session of `infisical login`; if that fails, from `config.env`. It
-   stops if `MONGODB_URI` is missing.
+1. Loads the settings with [config.mjs](../server/config.mjs), through the `infisical` command,
+   trying in order:
+   1. The app's key: an Infisical machine identity (`ilusia-app`, universal auth, read only)
+      whose keys are in the macOS Keychain. It does not expire.
+   2. The session of a personal `infisical login`, which does expire.
+   3. The `config.env` file.
+
+   Each step that fails says why in the terminal. It stops if `MONGODB_URI` is missing.
+
 2. Starts the service on `127.0.0.1:4300`, connected to MongoDB.
 3. Starts the backup timer (every 10 minutes).
 4. Starts `ng serve` on `localhost:4200`, without passing it the MongoDB password.
@@ -136,8 +142,11 @@ All routes are in [server.mjs](../server/server.mjs).
 - It limits sizes: 15 MB per save and 10 MB per image.
 - It checks the shape of the changes before saving them.
 - The MongoDB password lives in Infisical (or in the local `config.env`), never in the repository.
-  `.infisical.yaml` only names the project; the server address and the session stay on the
-  computer.
+  `.infisical.yaml` only names the project. The app's key and the server address stay in the
+  computer's Keychain.
+- The app's key only signs in to the server saved next to it, never to Infisical's cloud, and is
+  passed to the `infisical` command in environment variables, not in its arguments, which other
+  programs can list. Infisical's telemetry is turned off.
 
 ## Backups
 

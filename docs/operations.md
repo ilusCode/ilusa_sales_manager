@@ -25,12 +25,25 @@
    npm install
    ```
 
-3. Sign in to Infisical. You type your email and password; the session is saved on this
-   computer:
+3. Give the app its Infisical key, so it can read the settings on its own and without expiring:
+   1. In Infisical, under **Organization → Access Control → Identities**, create a machine
+      identity (such as `ilusia-app`) with **Universal Auth** and a **client secret** that never
+      expires (TTL 0).
+   2. In the `ilusa_sales_manager` project, under **Access Control → Machine Identities**, add it
+      with the **Viewer** role (read only).
+   3. Save the keys in the macOS Keychain. Each command asks for the value, which is not shown:
 
-   ```bash
-   infisical login --domain=https://your-infisical-server --interactive
-   ```
+      ```bash
+      security add-generic-password -U -s ilusia-infisical -a client-id -w
+      security add-generic-password -U -s ilusia-infisical -a client-secret -w
+      security add-generic-password -U -s ilusia-infisical -a domain -w   # https://your-infisical-server
+      ```
+
+   The **client ID** is a 36-character code with dashes, not the identity's name. Without
+   `domain`, the app does not use the key, so it never sends it to Infisical's cloud.
+
+   **Instead of the key**, a personal session works too, but it expires every few days:
+   `infisical login --domain=https://your-infisical-server --interactive`.
 
    The settings are secrets of the `ilusa_sales_manager` project, in the **dev** environment.
    [.infisical.yaml](../.infisical.yaml) links the folder to that project and holds no secrets.
@@ -61,9 +74,11 @@
 
 ```mermaid
 flowchart TD
-  A(["npm start"]) --> K{"Does Infisical answer?<br/>(infisical export, env dev)"}
+  A(["npm start"]) --> K{"Does Infisical answer<br/>with the app's key?"}
   K -- Yes --> B{"Is MONGODB_URI<br/>there?"}
-  K -- No --> L["Warns why and<br/>reads config.env"]
+  K -- No --> P{"Does it answer with<br/>the personal session?"}
+  P -- Yes --> B
+  P -- No --> L["Warns why and<br/>reads config.env"]
   L --> B
   B -- No --> X(["Stops:<br/>«Falta MONGODB_URI…»"])
   B -- Yes --> C["Service on 127.0.0.1:4300"]
@@ -99,15 +114,18 @@ flowchart TD
 
 ## Common problems
 
-| Symptom                                         | What to check                                                                                |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| «Sin conexión con la base de datos»             | That MongoDB is running and the app was started with `npm start`. Then «Reintentar» (retry). |
-| «No se pudo leer la configuración de Infisical» | The reason follows. Usually the session expired: run `infisical login` again (step 3).       |
-| «Falta MONGODB_URI…»                            | Add `MONGODB_URI` to Infisical (env dev), or to `config.env`.                                |
-| «No se pudo hacer el respaldo» in the console   | The connection to MongoDB dropped. It is retried in the next cycle.                          |
-| The scanner does not add products               | That the scanner ends with Enter and no text field is focused (or use the search field).     |
-| Labels print misaligned                         | When printing the PDF, choose **actual size (100%)**, without fitting to the page.           |
-| "The data changed" when saving                  | Another tab saved first. The app retries on its own; if it persists, reload the page.        |
+| Symptom                                                | What to check                                                                                |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| «Sin conexión con la base de datos»                    | That MongoDB is running and the app was started with `npm start`. Then «Reintentar» (retry). |
+| «No se pudo entrar a Infisical con la llave de la app» | The reason follows. «Invalid credentials»: save the client ID and secret again (step 3).     |
+| «No se pudo leer Infisical con la llave de la app»     | «Not a member of this project»: add the identity to the project as Viewer (step 3).          |
+| «No se pudo leer la configuración de Infisical»        | The reason follows. Usually the session expired: run `infisical login` again (step 3).       |
+| None of the above, but nothing loads                   | That the Infisical server is on and this computer is connected to its network.               |
+| «Falta MONGODB_URI…»                                   | Add `MONGODB_URI` to Infisical (env dev), or to `config.env`.                                |
+| «No se pudo hacer el respaldo» in the console          | The connection to MongoDB dropped. It is retried in the next cycle.                          |
+| The scanner does not add products                      | That the scanner ends with Enter and no text field is focused (or use the search field).     |
+| Labels print misaligned                                | When printing the PDF, choose **actual size (100%)**, without fitting to the page.           |
+| "The data changed" when saving                         | Another tab saved first. The app retries on its own; if it persists, reload the page.        |
 
 ## Releasing a version
 
