@@ -1,5 +1,5 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CategoriesService } from '../../categories/categories.service';
 import { CreateCategory } from '../../categories/create-category/create-category';
@@ -43,7 +43,9 @@ export class ProductList {
   protected readonly images = inject(ImagesService);
   protected readonly search = signal('');
   protected readonly category = signal('');
-  protected readonly onlyLow = signal(false);
+  /** From the URL: whether to start with only the ones with low stock. */
+  readonly low = input<string>();
+  protected readonly onlyLow = linkedSignal(() => !!this.low());
   protected readonly lowStock = hasLowStock;
 
   private readonly categoriesService = inject(CategoriesService);
