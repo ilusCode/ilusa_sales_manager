@@ -3,6 +3,13 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-11
+
+### Changed
+
+- The README, the changelog and the documentation are now in English. The guides were renamed to
+  `features.md`, `architecture.md`, `data-model.md` and `operations.md`.
+
 ## [1.0.0] - 2026-12-11
 
 First complete version of Ilusia for the computer.
@@ -51,4 +58,5 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.0.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.0.0

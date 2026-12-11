@@ -3,7 +3,7 @@
 Sales, orders, inventory and cash system for the store. It runs in the computer's browser and
 stores everything in MongoDB. The screens are in Spanish.
 
-**Version 1.0.0**: see [CHANGELOG.md](CHANGELOG.md).
+**Version 1.0.1**: see [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
 
