@@ -17,7 +17,7 @@ Con `ng serve` no se inicia ese servicio y la aplicación no encuentra la base d
 Mientras la aplicación está iniciada, se respaldan todos los datos cada 10 minutos si hubo cambios.
 Se guardan en `backups/auto` y se restauran desde el módulo «Respaldos». Para usar otra carpeta,
 por ejemplo en iCloud o en un disco externo, agrega `BACKUP_FOLDER="/ruta/de/la/carpeta"` a
-`mongodb.env`.
+`config.env`.
 
 Las pruebas del servicio se ejecutan con `npm run test:server`.
 

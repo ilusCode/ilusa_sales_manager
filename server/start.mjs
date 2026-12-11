@@ -7,12 +7,12 @@ import { startServer } from './server.mjs';
 const PORT = 4300;
 
 try {
-  process.loadEnvFile('mongodb.env');
+  process.loadEnvFile('config.env');
 } catch {
   // Checked below.
 }
 if (!process.env.MONGODB_URI) {
-  console.error('Falta MONGODB_URI en el archivo mongodb.env.');
+  console.error('Falta MONGODB_URI en el archivo config.env.');
   process.exit(1);
 }
 
