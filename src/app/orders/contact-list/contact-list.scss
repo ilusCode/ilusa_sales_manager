@@ -19,14 +19,6 @@ p {
   font-size: 0.875rem;
 }
 
-.error {
-  color: var(--error);
-
-  &:empty {
-    display: none;
-  }
-}
-
 ul {
   margin: 0;
   padding: 0;

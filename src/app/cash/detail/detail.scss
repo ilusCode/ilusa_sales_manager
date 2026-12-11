@@ -51,11 +51,6 @@ tfoot th {
   gap: 0.75rem;
 }
 
-.subtitle {
-  margin: 1.5rem 0 0.75rem;
-  font-size: 1.25rem;
-}
-
 h1 .badge {
   margin-left: 0.5rem;
 }
@@ -63,16 +58,5 @@ h1 .badge {
 app-dialog {
   p {
     margin: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .error {
-    color: var(--error);
-  }
-
-  .actions {
-    display: flex;
-    gap: 0.75rem;
-    margin-top: 1.25rem;
   }
 }

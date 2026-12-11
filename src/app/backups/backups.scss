@@ -1,7 +1,5 @@
 .note {
   margin: 0;
-  color: var(--text-muted);
-  font-size: 0.875rem;
 }
 
 .note:has(+ .panel) {
@@ -22,21 +20,10 @@
 
 .error {
   margin: 0 0 1rem;
-  color: var(--error);
-
-  &:empty {
-    display: none;
-  }
 }
 
 app-dialog {
   p {
     margin: 0;
-  }
-
-  .actions {
-    display: flex;
-    gap: 0.75rem;
-    margin-top: 1.25rem;
   }
 }

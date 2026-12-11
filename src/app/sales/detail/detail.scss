@@ -36,10 +36,6 @@ dd {
   gap: 0.75rem;
 }
 
-.nowrap {
-  white-space: nowrap;
-}
-
 tfoot th {
   border-top: 1px solid var(--border);
   color: inherit;
@@ -65,19 +61,6 @@ app-dialog {
   p {
     margin: 0;
   }
-
-  .error {
-    color: var(--error);
-  }
-
-  .actions {
-    margin-top: 1.25rem;
-  }
-}
-
-.note {
-  color: var(--text-muted);
-  font-size: 0.875rem;
 }
 
 .refund td,
@@ -88,11 +71,6 @@ app-dialog {
 .returned {
   display: flex;
   gap: 0.4rem;
-}
-
-.subtitle {
-  margin: 1.5rem 0 0.75rem;
-  font-size: 1.25rem;
 }
 
 .remove {

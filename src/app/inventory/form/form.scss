@@ -5,10 +5,6 @@ form {
   padding: 1.5rem;
 }
 
-.full-width {
-  grid-column: 1 / -1;
-}
-
 // When there is room for three columns.
 @media (min-width: 64rem) {
   .wide {
@@ -70,19 +66,12 @@ label {
   font-weight: 600;
 }
 
-[aria-invalid='true'] {
-  border-color: var(--error);
-}
-
 .error {
   display: block;
   margin: 0;
-  color: var(--error);
   font-size: 0.875rem;
 
-  &:empty {
-    display: none;
-  }
+  // It sets display, so this must be said again.
 }
 
 .with-button {
@@ -106,6 +95,4 @@ label {
 
 .note {
   display: block;
-  color: var(--text-muted);
-  font-size: 0.875rem;
 }

@@ -6,10 +6,6 @@ form {
   padding: 1.5rem;
 }
 
-.full-width {
-  grid-column: 1 / -1;
-}
-
 .identity {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
@@ -78,8 +74,6 @@ fieldset {
 
 .note {
   margin: 0;
-  color: var(--text-muted);
-  font-size: 0.875rem;
 }
 
 .summary {
@@ -89,18 +83,9 @@ fieldset {
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
-[aria-invalid='true'] {
-  border-color: var(--error);
-}
-
 .error {
   margin: 0;
-  color: var(--error);
   font-size: 0.875rem;
-
-  &:empty {
-    display: none;
-  }
 }
 
 .actions {

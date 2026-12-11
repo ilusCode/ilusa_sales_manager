@@ -41,18 +41,9 @@ tfoot .lost th {
   font-weight: 400;
 }
 
-[aria-invalid='true'] {
-  border-color: var(--error);
-}
-
 .error {
   margin: 0.5rem 0 0;
-  color: var(--error);
   font-size: 0.875rem;
-
-  &:empty {
-    display: none;
-  }
 }
 
 .message {

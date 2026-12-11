@@ -10,20 +10,10 @@
 
 .error {
   margin: 0 0 1rem;
-  color: var(--error);
-
-  &:empty {
-    display: none;
-  }
 }
 
-.none,
-.note {
+.none {
   color: var(--text-muted);
-}
-
-.note {
-  font-size: 0.875rem;
 }
 
 .badge {

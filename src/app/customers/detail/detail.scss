@@ -25,11 +25,6 @@ dd {
   white-space: pre-line; // It may span several lines.
 }
 
-.subtitle {
-  margin: 1.5rem 0 0.75rem;
-  font-size: 1.25rem;
-}
-
 .badge {
   margin-right: 0.5rem;
 
@@ -37,15 +32,6 @@ dd {
     background: var(--background);
     color: var(--text-muted);
   }
-}
-
-.note {
-  color: var(--text-muted);
-  font-size: 0.875rem;
-}
-
-.nowrap {
-  white-space: nowrap;
 }
 
 .canceled {
