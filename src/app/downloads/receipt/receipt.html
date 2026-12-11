@@ -1,0 +1,28 @@
+<app-dialog #dialog [heading]="ticket()?.title ?? ''">
+  <div class="ticket" tabindex="0" role="group" aria-label="Contenido del comprobante">
+    <img [src]="logo.src" [width]="logo.width" [height]="logo.height" alt="Ilusia" />
+    @for (r of ticket()?.rows; track $index) {
+      <div [class.bold]="r.bold">{{ r.text }}</div>
+    }
+  </div>
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="actions">
+    <button
+      appIconButton
+      icon="download"
+      tooltip="Descargar PDF"
+      class="bordered"
+      autofocus
+      (click)="download()"
+    ></button>
+    @if (canShareFiles) {
+      <button
+        appIconButton
+        icon="share"
+        tooltip="Compartir"
+        class="bordered"
+        (click)="share()"
+      ></button>
+    }
+  </div>
+</app-dialog>

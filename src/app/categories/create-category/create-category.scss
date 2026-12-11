@@ -1,0 +1,58 @@
+[for='category-name'],
+legend {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+fieldset {
+  margin-top: 1rem;
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.5rem;
+
+  label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-muted);
+    cursor: pointer;
+
+    &:has(:checked) {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+
+  // Covers the tile so it can be clicked, but only the icon is visible.
+  input {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+.error:empty {
+  display: block;
+  margin: 0;
+}
+
+.actions {
+  flex-wrap: nowrap;
+}

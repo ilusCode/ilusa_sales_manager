@@ -1,0 +1,53 @@
+<div class="viewer">
+  <app-product-image
+    class="large"
+    [class.swipeable]="hasMultiple()"
+    [url]="images()[selected()]?.url"
+    [icon]="icon()"
+    [alt]="'Imagen de ' + name()"
+    (pointerdown)="startSwipe($event)"
+    (pointerup)="endSwipe($event)"
+    (pointercancel)="cancelSwipe()"
+    (pointerleave)="cancelSwipe()"
+    (dragstart)="$event.preventDefault()"
+  />
+  @if (hasMultiple()) {
+    <button
+      class="arrow previous"
+      type="button"
+      data-tooltip="Imagen anterior"
+      aria-label="Imagen anterior"
+      (click)="move(-1)"
+    >
+      <app-icon name="previous" />
+    </button>
+    <button
+      class="arrow next"
+      type="button"
+      data-tooltip="Imagen siguiente"
+      aria-label="Imagen siguiente"
+      (click)="move(1)"
+    >
+      <app-icon name="next" />
+    </button>
+    <span class="position" role="status">
+      <span class="visually-hidden">Imagen</span> {{ selected() + 1 }} de {{ images().length }}
+    </span>
+  }
+</div>
+
+@if (hasMultiple()) {
+  <div class="thumbnails">
+    @for (image of images(); track image.url) {
+      <button
+        class="thumbnail"
+        type="button"
+        [attr.aria-label]="'Ver imagen ' + ($index + 1) + ' de ' + $count"
+        [attr.aria-pressed]="$index === selected()"
+        (click)="selected.set($index)"
+      >
+        <app-product-image [url]="image.url" [icon]="icon()" />
+      </button>
+    }
+  </div>
+}

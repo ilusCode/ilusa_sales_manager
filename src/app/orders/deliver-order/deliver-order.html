@@ -1,0 +1,69 @@
+<app-dialog #dialog heading="Entregar pedido">
+  <p>
+    Pedido {{ order()?.folio }} de <strong>{{ order()?.customer?.name }}</strong>
+  </p>
+
+  @if (missing().length) {
+    <p>No se puede entregar todavía porque falta mercancía:</p>
+    <ul>
+      @for (m of missing(); track m.productId) {
+        <li>
+          {{ m.name }}:
+          <strong>
+            @if (m.removed) {
+              ya no está en el inventario
+            } @else {
+              {{ m.quantity === 1 ? 'falta' : 'faltan' }} {{ m.quantity | number }}
+            }
+          </strong>
+        </li>
+      }
+    </ul>
+    <div class="actions">
+      <a class="button" routerLink="/inventory/purchases/new">Registrar entrada</a>
+      <a class="button secondary" [routerLink]="['/orders', order()?.id, 'edit']"
+        >Modificar pedido</a
+      >
+    </div>
+  } @else {
+    <form (submit)="$event.preventDefault(); save()" novalidate>
+      @if (balance() > 0) {
+        <fieldset>
+          <legend class="title">¿Cómo paga {{ balance() | currency }}?</legend>
+          <div class="segments">
+            @for (f of paymentMethods; track f[0]) {
+              <label>
+                <input
+                  type="radio"
+                  name="deliver-payment-method"
+                  [checked]="f[0] === paymentMethod()"
+                  (change)="paymentMethod.set(f[0])"
+                />
+                {{ f[1] }}
+              </label>
+            }
+          </div>
+        </fieldset>
+      } @else {
+        <p>Ya está pagado.</p>
+      }
+      <p class="note">Se registrará como venta y los productos saldrán del inventario.</p>
+      @if (leftShort().length) {
+        <p class="warning" role="alert">
+          @if (leftShort().length === 1) {
+            Se usará mercancía apartada para el pedido <strong>{{ leftShort()[0] }}</strong>; a ese
+            pedido le faltará.
+          } @else {
+            Se usará mercancía apartada para los pedidos
+            <strong>{{ leftShort().join(', ') }}</strong>; a esos pedidos les faltará.
+          }
+        </p>
+      }
+      <p class="error" role="alert">{{ error() }}</p>
+      <div class="actions">
+        <button class="button" type="submit" [disabled]="submission.inProgress()">Entregar</button>
+        <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+      </div>
+    </form>
+  }
+</app-dialog>

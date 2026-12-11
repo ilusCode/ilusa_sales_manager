@@ -1,0 +1,178 @@
+<app-back-link to="/discounts">Volver a descuentos</app-back-link>
+
+@if (notFound()) {
+  <h1>Descuento no encontrado</h1>
+  <p>No hay ningún descuento con esta dirección.</p>
+} @else {
+  <div class="page-header">
+    <h1>{{ id() ? 'Modificar descuento' : 'Nuevo descuento' }}</h1>
+  </div>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="identity full-width">
+      <div>
+        <label class="title" for="code">Código</label>
+        <input id="code" type="text" readonly [value]="code()" aria-describedby="code-note" />
+        <p class="note" id="code-note">
+          {{ id() ? 'El código no cambia.' : 'Se genera automáticamente.' }}
+        </p>
+      </div>
+
+      <div>
+        <label class="title" for="name">Nombre</label>
+        <input
+          id="name"
+          type="text"
+          autocomplete="off"
+          placeholder="Por ejemplo: Cliente frecuente"
+          formControlName="name"
+          [attr.aria-invalid]="!!errors().name"
+          aria-describedby="name-error"
+        />
+        <span class="error" id="name-error">{{ errors().name }}</span>
+      </div>
+    </div>
+
+    <fieldset class="full-width">
+      <legend class="title">Tipo de descuento</legend>
+      <div class="segments">
+        @for (t of types; track t[0]) {
+          <label><input type="radio" formControlName="type" [value]="t[0]" />{{ t[1] }}</label>
+        }
+      </div>
+    </fieldset>
+
+    @if (value().type === 'cost') {
+      <p class="note full-width">
+        Cada pieza se vende a lo que costó. Los productos con costo en 0 conservan su precio.
+      </p>
+    } @else {
+      <div class="full-width">
+        <label class="title" for="value">
+          @if (value().type === 'percentage') {
+            Porcentaje
+          } @else if (value().scope === 'sale') {
+            Pesos que se descuentan
+          } @else {
+            Pesos que se descuentan por pieza
+          }
+        </label>
+        <input
+          id="value"
+          type="number"
+          min="0"
+          step="0.01"
+          formControlName="value"
+          [attr.aria-invalid]="!!errors().value"
+          aria-describedby="value-error"
+        />
+        <span class="error" id="value-error">{{ errors().value }}</span>
+      </div>
+    }
+
+    <fieldset class="full-width">
+      <legend class="title">Se aplica a</legend>
+      <div class="segments">
+        @for (a of scopes; track a[0]) {
+          <label><input type="radio" formControlName="scope" [value]="a[0]" />{{ a[1] }}</label>
+        }
+      </div>
+    </fieldset>
+
+    @if (value().scope === 'category') {
+      <div class="full-width">
+        <label class="title" for="category">Categoría</label>
+        <select
+          id="category"
+          formControlName="category"
+          [attr.aria-invalid]="!!errors().category"
+          aria-describedby="category-error"
+        >
+          <option value="">Elige una categoría</option>
+          @for (c of categories(); track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+        <span class="error" id="category-error">{{ errors().category }}</span>
+      </div>
+    }
+
+    @if (value().scope === 'products') {
+      <fieldset class="full-width" aria-describedby="products-error">
+        <legend class="title">
+          Productos ({{ selected().size | number }}
+          {{ selected().size === 1 ? 'elegido' : 'elegidos' }})
+        </legend>
+        <input
+          appSearch
+          id="products"
+          [(query)]="search"
+          placeholder="Buscar por nombre o SKU"
+          label="Buscar producto por nombre o SKU"
+          autocomplete="off"
+          (keydown.enter)="$event.preventDefault()"
+        />
+        <div class="products">
+          @for (p of products(); track p.id) {
+            <label>
+              <input type="checkbox" [checked]="selected().has(p.id)" (change)="toggle(p.id)" />
+              <span>{{ p.name }}</span>
+              <span class="note">{{ p.sku }}</span>
+            </label>
+          } @empty {
+            <p class="note">Ningún producto coincide con la búsqueda.</p>
+          }
+        </div>
+        <span class="error" id="products-error">{{ errors().products }}</span>
+      </fieldset>
+    }
+
+    <div class="full-width">
+      <label class="title" for="minPurchase">Compra mínima (opcional)</label>
+      <input
+        id="minPurchase"
+        type="number"
+        min="0"
+        step="0.01"
+        formControlName="minPurchase"
+        [attr.aria-invalid]="!!errors().minPurchase"
+        aria-describedby="minPurchase-error"
+      />
+      <span class="error" id="minPurchase-error">{{ errors().minPurchase }}</span>
+    </div>
+
+    <div>
+      <label class="title" for="from">Desde (opcional)</label>
+      <input id="from" type="date" formControlName="from" />
+    </div>
+    <div>
+      <label class="title" for="to">Hasta (opcional)</label>
+      <input
+        id="to"
+        type="date"
+        formControlName="to"
+        [attr.aria-invalid]="!!errors().to"
+        aria-describedby="to-error"
+      />
+      <span class="error" id="to-error">{{ errors().to }}</span>
+    </div>
+
+    <label class="active full-width">
+      <input type="checkbox" formControlName="active" />
+      Activo
+      <span class="note">(se puede usar en las ventas)</span>
+    </label>
+
+    @if (summary(); as r) {
+      <p class="summary full-width" role="status">{{ r }}</p>
+    }
+    <p class="error full-width" role="alert">{{ saveError() }}</p>
+
+    <div class="actions full-width">
+      <button class="button" type="submit" [disabled]="submission.inProgress()">
+        {{ id() ? 'Guardar cambios' : 'Agregar descuento' }}
+      </button>
+      <a class="button secondary" routerLink="/discounts">Cancelar</a>
+    </div>
+  </form>
+}

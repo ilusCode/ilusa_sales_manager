@@ -1,0 +1,31 @@
+// Small classes used across the screens. A component's own styles may change any of them.
+
+// Secondary text, such as an explanation under a field or a figure.
+.note {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+// A message that something went wrong; it takes no space while it has nothing to say.
+.error {
+  color: var(--error);
+
+  &:empty {
+    display: none;
+  }
+}
+
+// A heading inside a page, below its title.
+.subtitle {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+// In a grid, such as a form, it takes the whole row.
+.full-width {
+  grid-column: 1 / -1;
+}

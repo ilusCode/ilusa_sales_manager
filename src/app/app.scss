@@ -1,0 +1,88 @@
+header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0 1.5rem;
+  background: var(--brand);
+  border-bottom: 3px solid;
+  border-image: linear-gradient(to right, #00d4ff, #1a5cff, #8a2be2, #e100ff, #ff9d2e) 1;
+
+  :focus-visible {
+    outline-color: #fff;
+    outline-offset: -2px;
+  }
+}
+
+.brand {
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+nav a {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 4.75rem;
+  padding: 0.6rem 0.4rem 0.35rem;
+  color: #c3c9e6;
+  border-bottom: 3px solid transparent;
+  font-size: 0.8rem;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    color: #fff;
+  }
+
+  &.active {
+    color: #fff;
+    border-color: var(--brand-highlight);
+  }
+}
+
+.count {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.5rem;
+}
+
+app-bell {
+  margin-left: auto;
+}
+
+// On small screens the menu moves to its own row.
+@media (max-width: 58rem) {
+  header {
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 0.6rem 0 0;
+  }
+
+  .brand {
+    margin-left: 1.5rem;
+  }
+
+  app-bell {
+    margin-right: 1.5rem;
+  }
+
+  nav {
+    order: 1;
+    width: 100%;
+    padding: 0 1rem;
+    overflow-x: auto;
+  }
+}
+
+main {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}

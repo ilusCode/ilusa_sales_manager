@@ -1,0 +1,44 @@
+<header>
+  <a class="brand" routerLink="/">Ilusia</a>
+  <nav aria-label="Principal">
+    @for (s of sections; track s.path) {
+      <a [routerLink]="s.path" routerLinkActive="active">
+        <span class="tile" [style.--tile]="s.color">
+          <app-icon [name]="s.icon" />
+          @if (s.alerts?.count(); as count) {
+            <span
+              class="count"
+              role="img"
+              [attr.data-tooltip]="s.alerts?.text()"
+              [attr.aria-label]="s.alerts?.text()"
+              >{{ count }}</span
+            >
+          }
+        </span>
+        {{ s.name }}
+      </a>
+    }
+  </nav>
+  <app-bell />
+</header>
+<main>
+  @switch (status()) {
+    @case ('ready') {
+      <router-outlet />
+    }
+    @case ('offline') {
+      <div class="panel empty" role="alert">
+        <h1>Sin conexión con la base de datos</h1>
+        <p>
+          Revisa que MongoDB esté encendido y que la aplicación se haya iniciado con «npm start».
+        </p>
+        <button class="button" type="button" (click)="open()">Reintentar</button>
+      </div>
+    }
+    @default {
+      <p role="status">Cargando…</p>
+    }
+  }
+</main>
+<app-notifications />
+<app-tooltip />

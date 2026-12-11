@@ -1,0 +1,101 @@
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem 1.5rem;
+  padding: 1.5rem;
+}
+
+// When there is room for three columns.
+@media (min-width: 64rem) {
+  .wide {
+    grid-column: span 2;
+  }
+}
+
+.images {
+  --side: 8rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+}
+
+.add-image {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: var(--side);
+  height: var(--side);
+  padding: 0.5rem;
+  border: 1px dashed var(--accent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.title {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.error {
+  display: block;
+  margin: 0;
+  font-size: 0.875rem;
+
+  // It sets display, so this must be said again.
+  &:empty {
+    display: none;
+  }
+}
+
+.with-button {
+  display: flex;
+  gap: 0.5rem;
+
+  select {
+    min-width: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+[readonly] {
+  background: var(--background);
+}
+
+.note {
+  display: block;
+}

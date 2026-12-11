@@ -1,0 +1,46 @@
+<app-dialog #dialog [heading]="title()">
+  <p>
+    {{ isOrder() ? 'Pedido' : 'Venta' }} {{ target()?.folio }}
+    @if (target()?.customer; as c) {
+      de <strong>{{ c.name }}</strong>
+    }
+    · Falta <strong>{{ balance() | currency }}</strong>
+  </p>
+  <form (submit)="$event.preventDefault(); save()" novalidate>
+    <label class="title" for="payment-amount">Cuánto paga</label>
+    <input
+      #field
+      id="payment-amount"
+      type="number"
+      min="0.01"
+      step="0.01"
+      autofocus
+      [attr.aria-invalid]="!!error()"
+      aria-describedby="payment-amount-error"
+      (input)="setAmount(field.valueAsNumber)"
+    />
+    <p class="error" id="payment-amount-error" role="alert">{{ error() }}</p>
+    <fieldset>
+      <legend class="title">Forma de pago</legend>
+      <div class="segments">
+        @for (f of paymentMethods; track f[0]) {
+          <label>
+            <input
+              type="radio"
+              name="record-payment-method"
+              [checked]="f[0] === paymentMethod()"
+              (change)="paymentMethod.set(f[0])"
+            />
+            {{ f[1] }}
+          </label>
+        }
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button class="button" type="submit" [disabled]="submission.inProgress()">
+        {{ title() }}
+      </button>
+      <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+    </div>
+  </form>
+</app-dialog>

@@ -1,0 +1,230 @@
+<app-back-link to="/customers">Volver a clientes</app-back-link>
+
+@if (customer(); as c) {
+  <div class="page-header">
+    <h1>{{ c.name }}</h1>
+    <div class="buttons">
+      <app-reminder-link [sales]="pending()" [bordered]="true" />
+      <a
+        appIconButton
+        icon="edit"
+        tooltip="Modificar"
+        class="bordered"
+        [routerLink]="['/customers', c.id, 'edit']"
+      ></a>
+    </div>
+  </div>
+
+  <dl class="summary">
+    <div appSummaryItem label="Debe" [value]="owed() | currency" [warning]="owed() > 0">
+      {{ pending().length | number }}
+      {{ pending().length === 1 ? 'venta pendiente' : 'ventas pendientes' }}
+    </div>
+    <div appSummaryItem label="Ha comprado" [value]="bought() | currency">
+      {{ count() | number }} {{ count() === 1 ? 'compra' : 'compras' }}
+    </div>
+    <div
+      appSummaryItem
+      label="Última compra"
+      [value]="lastPurchase() ? (lastPurchase() | date: 'd MMM y') : 'Ninguna'"
+    ></div>
+  </dl>
+
+  <dl class="panel contact">
+    <div>
+      <dt>Teléfono</dt>
+      <dd>
+        @if (c.phone) {
+          <a [href]="'tel:+52' + c.phone">{{ phoneText(c.phone) }}</a>
+        } @else {
+          Sin teléfono
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Correo</dt>
+      <dd>
+        @if (c.email) {
+          <a [href]="'mailto:' + c.email">{{ c.email }}</a>
+        } @else {
+          Sin correo
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Dirección</dt>
+      <dd class="address">{{ c.address || 'Sin dirección' }}</dd>
+    </div>
+  </dl>
+
+  @if (openOrders().length) {
+    <h2 class="subtitle">Pedidos por entregar</h2>
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Folio</th>
+            <th scope="col">Entrega</th>
+            <th scope="col">Productos</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="number">Total</th>
+            <th scope="col" class="number">Falta</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of openOrders(); track o.id) {
+            <tr appRowLink>
+              <td class="nowrap">
+                <a class="folio" [routerLink]="['/orders', o.id]">{{ o.folio }}</a>
+              </td>
+              <td class="nowrap">
+                {{ o.deliveryDate ? (o.deliveryDate | date: 'd MMM y') : 'Sin fecha' }}
+                <app-delivery-badge [order]="o" />
+                @if (o.deliveryTime) {
+                  <div class="note">
+                    {{ o.deliveryDate + 'T' + o.deliveryTime | date: 'h:mm a' }}
+                  </div>
+                }
+              </td>
+              <td>
+                <app-product-name
+                  [name]="truncate(o.lines[0].name, maxNameLength)"
+                  [attr.data-tooltip]="o.lines[0].name"
+                />
+                @if (o.lines.length > 1) {
+                  y {{ o.lines.length - 1 }} más
+                }
+              </td>
+              <td><app-order-status [order]="o" /></td>
+              <td class="number">{{ o.total | currency }}</td>
+              <td class="number">{{ orderBalance(o) | currency }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <h2 class="subtitle">Compras</h2>
+  @if (sales().length === 0) {
+    <app-empty-state>Este cliente todavía no ha comprado nada.</app-empty-state>
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Folio</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Productos</th>
+            <th scope="col" class="number">Total</th>
+            <th scope="col" class="number">Debe</th>
+            <th scope="col" class="number">Funciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of salesPaginator.visible(); track s.id) {
+            <tr appRowLink [class.canceled]="s.canceledAt">
+              <td class="nowrap">
+                <a class="folio" [routerLink]="['/sales', s.id]">{{ s.folio }}</a>
+              </td>
+              <td class="nowrap">{{ s.date | date: 'd MMM y' }}</td>
+              <td>
+                <app-product-name
+                  [name]="truncate(s.lines[0].name, maxNameLength)"
+                  [attr.data-tooltip]="s.lines[0].name"
+                />
+                @if (s.lines.length > 1) {
+                  y {{ s.lines.length - 1 }} más
+                }
+              </td>
+              <td class="number">
+                @if (s.canceledAt) {
+                  <span class="badge">Cancelada</span>
+                }
+                @if (s.returns?.length) {
+                  <span
+                    class="badge"
+                    role="img"
+                    [attr.data-tooltip]="'Se devolvieron ' + (amountReturned(s) | currency)"
+                    [attr.aria-label]="'Se devolvieron ' + (amountReturned(s) | currency)"
+                    ><app-icon name="return"
+                  /></span>
+                }
+                <span class="total">{{ netSale(s) | currency }}</span>
+              </td>
+              <td class="number">
+                @if (balance(s) > 0) {
+                  <app-due-badge [sale]="s" />
+                  <strong>{{ balance(s) | currency }}</strong>
+                } @else {
+                  {{ 0 | currency }}
+                }
+              </td>
+              <td class="number">
+                @if (balance(s) > 0) {
+                  <button
+                    appIconButton
+                    icon="payment"
+                    tooltip="Registrar pago"
+                    [label]="'Registrar pago de la venta ' + s.folio"
+                    class="success action"
+                    (click)="recordPayment.open(s)"
+                  ></button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [paginator]="salesPaginator" />
+  }
+
+  @if (sales().length || payments().length) {
+    <h2 class="subtitle">Pagos</h2>
+    @if (payments().length === 0) {
+      <app-empty-state>Este cliente todavía no ha hecho ningún pago.</app-empty-state>
+    } @else {
+      <div class="panel table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Folio</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Concepto</th>
+              <th scope="col">Forma de pago</th>
+              <th scope="col" class="number">Importe</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of paymentsPaginator.visible(); track $index) {
+              <tr appRowLink>
+                <td class="nowrap">
+                  <a class="folio" [routerLink]="p.link">{{ p.folio }}</a>
+                </td>
+                <td class="nowrap">{{ p.date | date: 'd MMM y, h:mm a' }}</td>
+                <td>{{ p.concept }}</td>
+                <td>
+                  <span
+                    class="badge neutral"
+                    role="img"
+                    [attr.data-tooltip]="paymentNames[p.paymentMethod]"
+                    [attr.aria-label]="paymentNames[p.paymentMethod]"
+                    ><app-icon [name]="p.paymentMethod"
+                  /></span>
+                </td>
+                <td class="number">{{ p.amount | currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination [paginator]="paymentsPaginator" />
+    }
+  }
+} @else {
+  <h1>Cliente no encontrado</h1>
+  <p>No hay ningún cliente con esta dirección.</p>
+}
+
+<app-record-payment #recordPayment />

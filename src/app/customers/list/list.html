@@ -1,0 +1,120 @@
+<div class="page-header">
+  <h1>Clientes</h1>
+  <a
+    appIconButton
+    icon="plus"
+    tooltip="Nuevo cliente"
+    class="bordered primary"
+    routerLink="/customers/new"
+  ></a>
+</div>
+
+@if (customers().length === 0) {
+  <app-empty-state
+    >Aún no hay clientes. Agrega el primero con el botón <strong>+</strong>.</app-empty-state
+  >
+} @else {
+  <div class="filters">
+    <input appSearch [(query)]="search" placeholder="Buscar por nombre, teléfono o correo" />
+  </div>
+
+  @if (filtered().length === 0) {
+    <app-empty-state clearText="Quitar búsqueda" (clear)="search.set('')"
+      >Ningún cliente coincide con la búsqueda.</app-empty-state
+    >
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Teléfono</th>
+            <th scope="col">Correo</th>
+            <th scope="col">Dirección</th>
+            <th scope="col" class="number">Debe</th>
+            <th scope="col" class="number">Funciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of paginator.visible(); track c.id) {
+            <tr appRowLink>
+              <td class="name">
+                <div class="contact">
+                  <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true">
+                    <circle cx="20" cy="15.5" r="7" />
+                    <ellipse cx="20" cy="38" rx="14" ry="12.5" />
+                  </svg>
+                  <a class="name-link" [routerLink]="['/customers', c.id]">{{ c.name }}</a>
+                </div>
+              </td>
+              <td class="nowrap">
+                @if (c.phone) {
+                  <a [href]="'tel:+52' + c.phone">{{ phoneText(c.phone) }}</a>
+                }
+              </td>
+              <td class="text">
+                @if (c.email) {
+                  <a [href]="'mailto:' + c.email">{{ c.email }}</a>
+                }
+              </td>
+              <td class="text">{{ c.address }}</td>
+              <td class="number">
+                @if (debts().get(c.id); as owed) {
+                  <strong>{{ owed | currency }}</strong>
+                } @else {
+                  {{ 0 | currency }}
+                }
+              </td>
+              <td>
+                <div class="buttons">
+                  <a
+                    appIconButton
+                    icon="edit"
+                    tooltip="Modificar"
+                    [label]="'Modificar ' + c.name"
+                    [routerLink]="['/customers', c.id, 'edit']"
+                  ></a>
+                  <button
+                    appIconButton
+                    icon="delete"
+                    tooltip="Eliminar"
+                    [label]="'Eliminar ' + c.name"
+                    class="danger"
+                    (click)="confirm(c)"
+                  ></button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [paginator]="paginator" />
+  }
+}
+
+<app-dialog #dialog heading="¿Eliminar este cliente?" describedBy="delete-customer-text">
+  <p id="delete-customer-text">
+    Se eliminará <strong>{{ toRemove()?.name }}</strong> con todos sus datos. Las ventas que ya se
+    le hicieron conservan su nombre. Esta acción no se puede deshacer.
+  </p>
+  @if (owes() > 0) {
+    <p class="debt">
+      Todavía debe <strong>{{ owes() | currency }}</strong>. Su deuda seguirá en «Pendientes de
+      pago».
+    </p>
+  }
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="actions">
+    <button
+      class="button danger"
+      type="button"
+      [disabled]="submission.inProgress()"
+      (click)="remove()"
+    >
+      Eliminar
+    </button>
+    <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+  </div>
+</app-dialog>

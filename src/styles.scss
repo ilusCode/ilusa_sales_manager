@@ -1,0 +1,523 @@
+@use 'styles/dialog-content';
+@use 'styles/utilities';
+
+:root {
+  --background: #f5f6f8;
+  --surface: #fff;
+  --border: #d9dde3;
+  --text: #1c2430;
+  --text-muted: #5a6575;
+  --accent: #1a4fe0;
+  --warning: #9a4a00;
+  --warning-background: #fff0dc;
+  --success: #1b7a3d;
+  --error: #b3261e;
+  // Those of the logo.
+  --brand: #00022c;
+  --brand-highlight: #ffb703;
+  // The bag of the logo, for the main buttons.
+  --brand-gradient: linear-gradient(135deg, #1a5cff, #8a2be2);
+  --brand-purple: #6a3ce6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+// Figures above a list, each one a `SummaryItem`.
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.empty {
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:has(app-icon) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &:not(.secondary, .danger) {
+    border-color: transparent;
+    background: var(--brand-gradient);
+    box-shadow: 0 2px 8px rgb(106 52 230 / 30%);
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+  }
+
+  &.secondary {
+    background: transparent;
+    color: var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &.danger {
+    border-color: var(--error);
+    background: var(--error);
+  }
+
+  &.secondary.danger {
+    background: transparent;
+    color: var(--error);
+  }
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #8b95a3;
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+// A field with an icon at the start, such as the barcode.
+.with-icon {
+  position: relative;
+
+  app-icon {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    color: var(--text-muted);
+    transform: translateY(-50%);
+  }
+
+  input {
+    padding-left: 2.6rem;
+  }
+}
+
+// The product that was just added by its code.
+.just-added {
+  animation: just-added 1.5s ease-out;
+}
+
+@keyframes just-added {
+  from {
+    background: color-mix(in srgb, var(--success) 18%, transparent);
+  }
+}
+
+// Same height for every field.
+input:not([type='checkbox'], [type='radio']),
+select {
+  height: 2.75rem;
+}
+
+// Replaces the system appearance so it matches the other fields.
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6575' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 0.6rem center / 1.1rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.count {
+  min-width: 1.35em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: #d92d20;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35em;
+  text-align: center;
+}
+
+// Like the icons of the logo.
+.tile {
+  --icon-size: 19px;
+
+  position: relative;
+  padding: 0.45rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tile), #fff 18%),
+    var(--tile) 45%,
+    color-mix(in srgb, var(--tile), #000 15%)
+  );
+  color: #fff;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--warning-background);
+  color: var(--warning);
+  font-size: 0.8rem;
+  white-space: nowrap;
+
+  &:has(app-icon) {
+    padding: 0.3rem;
+    vertical-align: middle;
+  }
+
+  &.success {
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+    color: var(--success);
+  }
+
+  &.danger {
+    background: color-mix(in srgb, var(--error) 12%, transparent);
+    color: var(--error);
+  }
+
+  &.info {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+  }
+}
+
+dialog {
+  width: var(--dialog-width, min(26rem, calc(100% - 2rem)));
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+}
+
+dialog h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+// The X goes in the corner, without overlapping the title.
+dialog:has(> .close) > h2 {
+  padding-right: 2.5rem;
+}
+
+dialog > .close {
+  position: absolute;
+  top: 1.2rem;
+  right: 1rem;
+}
+
+.icon-button {
+  display: inline-flex;
+  padding: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+
+  &.bordered {
+    padding: 0.7rem;
+    border-color: currentColor;
+  }
+
+  &.success {
+    color: var(--success);
+  }
+
+  &.danger {
+    color: var(--error);
+  }
+
+  &.close {
+    color: var(--text-muted);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  &.primary,
+  &.primary:hover {
+    border-color: transparent;
+    background: var(--brand-gradient);
+    color: #fff;
+  }
+
+  &.primary:hover {
+    filter: brightness(1.1);
+  }
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+
+  input {
+    width: 4.5rem;
+    text-align: center;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button {
+      appearance: none;
+    }
+  }
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  app-icon {
+    color: var(--text-muted);
+  }
+}
+
+// Options to choose one from, shown as buttons.
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  label {
+    position: relative;
+    flex: 1 1 auto;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    text-align: center;
+    cursor: pointer;
+
+    &:has(:checked) {
+      border-color: var(--brand-purple);
+      background: linear-gradient(135deg, rgb(26 92 255 / 10%), rgb(138 43 226 / 12%));
+      color: #4b23c8;
+      box-shadow: inset 0 0 0 1px var(--brand-purple);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+
+  // Covers the button so it can be clicked, but only the text is visible.
+  input {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+
+  [type='search'],
+  .with-icon {
+    flex: 1 1 16rem;
+    width: auto;
+  }
+
+  .with-icon [type='search'] {
+    width: 100%;
+  }
+
+  select {
+    flex: 0 1 14rem;
+  }
+
+  label {
+    white-space: nowrap;
+  }
+
+  [type='checkbox'],
+  [type='date'] {
+    width: auto;
+  }
+}
+
+.table {
+  position: relative; // Contains the hidden text so it does not overflow the page.
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+td {
+  border-top: 1px solid var(--border);
+}
+
+.row-link:has(a) {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--background);
+  }
+}
+
+// In every list, names do not look like links, and folios stand out as labels.
+:is(td, dd) .name-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+:is(td, dd) .folio {
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+// The time goes below the date.
+td .time {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+th {
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+// The home page takes up the whole window.
+app-root:has(main > .home) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+
+  main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .home {
+    flex: 1;
+  }
+}

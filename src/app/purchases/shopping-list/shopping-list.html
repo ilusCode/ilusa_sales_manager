@@ -1,0 +1,127 @@
+<div class="page-header">
+  <h1>Inventario</h1>
+  @if (rows().length) {
+    <div class="actions">
+      <button
+        appIconButton
+        icon="download"
+        tooltip="Descargar lista"
+        class="bordered"
+        [disabled]="!chosen().length"
+        (click)="download()"
+      ></button>
+    </div>
+  }
+</div>
+
+<app-inventory-tabs />
+
+@if (rows().length === 0) {
+  <app-empty-state
+    >No hace falta comprar nada: hay suficiente para los pedidos y ningún producto está en su
+    existencia mínima.</app-empty-state
+  >
+} @else {
+  <dl class="summary">
+    <div appSummaryItem label="Por comprar" [value]="chosen().length | number">
+      {{ chosen().length === 1 ? 'producto elegido' : 'productos elegidos' }}
+    </div>
+    <div appSummaryItem label="Costo aproximado" [value]="total() | currency">
+      Con el último costo de cada uno
+    </div>
+  </dl>
+
+  <p class="hint">
+    Primero va lo que falta para entregar los pedidos; después, lo necesario para quedar arriba de
+    la existencia mínima. Cambia las cantidades si quieres comprar otras.
+  </p>
+
+  <div class="panel table">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" class="check">
+            <input
+              #all
+              type="checkbox"
+              aria-label="Elegir todos"
+              [checked]="allChosen()"
+              (change)="chooseAll(all.checked)"
+            />
+          </th>
+          <th scope="col">Producto</th>
+          <th scope="col">Motivo</th>
+          <th scope="col" class="number">Existencia</th>
+          <th scope="col" class="number">Mínima</th>
+          <th scope="col" class="number">Comprar</th>
+          <th scope="col" class="number">Costo aprox.</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.product.id) {
+          <tr [class.skipped]="!r.chosen">
+            <td class="check">
+              <input
+                #check
+                type="checkbox"
+                [attr.aria-label]="'Comprar ' + r.product.name"
+                [checked]="r.chosen"
+                (change)="choose(r.product.id, check.checked)"
+              />
+            </td>
+            <td>
+              <a class="name-link" [routerLink]="['/inventory', r.product.id]">
+                <app-product-name [name]="truncate(r.product.name, maxNameLength)" />
+              </a>
+              <div class="time">{{ r.product.sku }}</div>
+            </td>
+            <td>
+              @if (r.forOrders) {
+                <span class="badge info">
+                  Faltan {{ r.forOrders | number }} para
+                  {{ r.shortOf.length === 1 ? 'el pedido' : 'los pedidos' }}
+                  {{ r.shortOf.join(', ') }}
+                </span>
+              }
+              @if (r.low) {
+                <span class="badge" [class.danger]="r.product.stock <= 0">
+                  {{ r.product.stock > 0 ? 'Existencia baja' : 'Agotado' }}
+                </span>
+              }
+            </td>
+            <td class="number">
+              {{ r.product.stock | number }}
+              @if (reservations.reserved(r.product.id); as reserved) {
+                <div class="time">
+                  {{ reserved | number }} {{ reserved === 1 ? 'apartado' : 'apartados' }}
+                </div>
+              }
+            </td>
+            <td class="number">{{ r.product.minStock | number }}</td>
+            <td class="number">
+              <input
+                #quantity
+                class="quantity-input"
+                type="number"
+                min="1"
+                step="1"
+                [attr.aria-label]="'Cuántos comprar de ' + r.product.name"
+                [attr.aria-invalid]="r.chosen && !r.valid"
+                [disabled]="!r.chosen"
+                [value]="r.quantity"
+                (input)="setQuantity(r.product.id, quantity.valueAsNumber)"
+              />
+            </td>
+            <td class="number">{{ r.cost | currency }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="actions">
+    <button class="button" type="button" [disabled]="!canPass()" (click)="toPurchase()">
+      Registrar entrada con lo elegido
+    </button>
+  </div>
+}

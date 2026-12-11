@@ -1,0 +1,135 @@
+.bell {
+  position: relative;
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(255 255 255 / 24%);
+  }
+
+  &:focus-visible {
+    outline-color: #fff;
+  }
+}
+
+.count {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+}
+
+.ringing {
+  transform-origin: top;
+  animation: ring 0.8s ease-in-out;
+}
+
+@keyframes ring {
+  20%,
+  60% {
+    rotate: 16deg;
+  }
+
+  40%,
+  80% {
+    rotate: -16deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringing {
+    animation: none;
+  }
+}
+
+section {
+  position: absolute;
+  inset: 4rem 1rem auto auto;
+  width: min(22rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 5rem);
+  margin: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+h3 {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.75rem;
+}
+
+.alert {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--warning-background);
+  color: var(--text);
+  font-size: 0.9rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  app-icon {
+    margin-top: 0.1rem;
+    color: var(--warning);
+  }
+
+  strong {
+    display: block;
+    color: var(--warning);
+  }
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--warning);
+  }
+}
+
+.none {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.recent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+time {
+  color: var(--text-muted);
+  white-space: nowrap;
+}

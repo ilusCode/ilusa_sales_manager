@@ -1,0 +1,74 @@
+<app-dialog
+  #dialog
+  [heading]="raised() ? 'No puedes aumentar la existencia' : '¿Disminuir la existencia?'"
+  describedBy="stock-warning-text"
+>
+  <div id="stock-warning-text">
+    @if (raised()) {
+      <p>
+        <strong>{{ name() }}</strong> tiene {{ stock() | number }} en existencia y aquí solo puedes
+        disminuirla.
+      </p>
+      <p>
+        Para aumentarla, registra la mercancía en «Entradas de mercancía». Si cambiaste algo más,
+        guárdalo antes de salir.
+      </p>
+    } @else {
+      <p>
+        La existencia de <strong>{{ name() }}</strong> bajará de
+        <strong>{{ stock() | number }}</strong> a <strong>{{ wanted() | number }}</strong>.
+      </p>
+      <p>
+        {{
+          stock() - wanted() === 1
+            ? 'Saldrá 1 pieza'
+            : 'Saldrán ' + (stock() - wanted() | number) + ' piezas'
+        }}
+        del inventario sin registrarse como venta. Para recuperarlas tendrás que registrar una
+        entrada de mercancía.
+      </p>
+    }
+  </div>
+  @if (!raised()) {
+    <fieldset aria-describedby="stock-warning-error">
+      <legend class="title">Motivo</legend>
+      <div class="segments">
+        @for (r of reasons; track r[0]) {
+          <label>
+            <input
+              type="radio"
+              name="stock-reason"
+              [value]="r[0]"
+              [checked]="r[0] === reason()"
+              (change)="reason.set(r[0])"
+            />
+            {{ r[1] }}
+          </label>
+        }
+      </div>
+    </fieldset>
+    <label class="title" for="stock-reason-detail">
+      {{ reason() === 'other' ? '¿Cuál?' : 'Detalle (opcional)' }}
+    </label>
+    <input
+      #detailInput
+      id="stock-reason-detail"
+      type="text"
+      autocomplete="off"
+      [maxLength]="maxDetail"
+      [value]="detail()"
+      (input)="detail.set(detailInput.value)"
+      (keydown.enter)="confirm()"
+    />
+    <p class="error" id="stock-warning-error" role="alert">{{ error() }}</p>
+  }
+  <div class="actions">
+    @if (raised()) {
+      <button class="button" type="button" (click)="keep()">Dejar en {{ stock() | number }}</button>
+      <a class="button secondary" routerLink="/inventory/purchases/new">Registrar entrada</a>
+    } @else {
+      <button class="button danger" type="button" (click)="confirm()">Disminuir y guardar</button>
+      <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+    }
+  </div>
+</app-dialog>

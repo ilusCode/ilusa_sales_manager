@@ -1,0 +1,121 @@
+<div class="page-header">
+  <h1>Descuentos</h1>
+  <a
+    appIconButton
+    icon="plus"
+    tooltip="Nuevo descuento"
+    class="bordered primary"
+    routerLink="/discounts/new"
+  ></a>
+</div>
+
+<p class="error" role="alert">{{ toggleError() }}</p>
+
+@if (discounts().length === 0) {
+  <app-empty-state
+    >Aún no hay descuentos. Crea el primero y podrás aplicarlo al cobrar una venta.</app-empty-state
+  >
+} @else {
+  <div class="filters">
+    <input appSearch [(query)]="search" placeholder="Buscar por código o nombre" />
+  </div>
+
+  @if (filtered().length === 0) {
+    <app-empty-state clearText="Quitar búsqueda" (clear)="search.set('')"
+      >Ningún descuento coincide con la búsqueda.</app-empty-state
+    >
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Descuento</th>
+            <th scope="col">Se aplica a</th>
+            <th scope="col">Vigencia</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="number">Funciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of paginator.visible(); track d.id) {
+            <tr appRowLink>
+              <td class="nowrap">
+                <a class="folio" [routerLink]="['/discounts', d.id, 'edit']">{{ d.code }}</a>
+              </td>
+              <td class="name">{{ d.name }}</td>
+              <td class="nowrap">{{ valueText(d, locale) }}</td>
+              <td>
+                {{ scopeText(d) }}
+                @if (d.minPurchase) {
+                  <div class="note">Compra mínima: {{ d.minPurchase | currency }}</div>
+                }
+              </td>
+              <td>{{ validityText(d, locale) }}</td>
+              <td>
+                <span
+                  class="status"
+                  role="img"
+                  [attr.data-status]="status(d)"
+                  [attr.data-tooltip]="statusNames[status(d)]"
+                  [attr.aria-label]="statusNames[status(d)]"
+                >
+                  <app-icon [name]="status(d)" />
+                </span>
+              </td>
+              <td>
+                <div class="buttons">
+                  <button
+                    appIconButton
+                    icon="power"
+                    [tooltip]="d.active ? 'Desactivar' : 'Activar'"
+                    [label]="(d.active ? 'Desactivar ' : 'Activar ') + d.name"
+                    [class.success]="d.active"
+                    (click)="setActive(d)"
+                  ></button>
+                  <a
+                    appIconButton
+                    icon="edit"
+                    tooltip="Modificar"
+                    [label]="'Modificar ' + d.name"
+                    [routerLink]="['/discounts', d.id, 'edit']"
+                  ></a>
+                  <button
+                    appIconButton
+                    icon="delete"
+                    tooltip="Eliminar"
+                    [label]="'Eliminar ' + d.name"
+                    class="danger"
+                    (click)="confirm(d)"
+                  ></button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [paginator]="paginator" />
+  }
+}
+
+<app-dialog #dialog heading="¿Eliminar este descuento?" describedBy="delete-discount-text">
+  <p id="delete-discount-text">
+    Se eliminará <strong>{{ toRemove()?.code }} {{ toRemove()?.name }}</strong
+    >. Las ventas que ya lo usaron no cambian. Esta acción no se puede deshacer.
+  </p>
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="actions">
+    <button
+      class="button danger"
+      type="button"
+      [disabled]="submission.inProgress()"
+      (click)="remove()"
+    >
+      Eliminar
+    </button>
+    <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+  </div>
+</app-dialog>

@@ -1,0 +1,141 @@
+<div class="page-header">
+  <h1>Ventas</h1>
+  <a
+    appIconButton
+    icon="plus"
+    tooltip="Nueva venta"
+    class="bordered primary"
+    routerLink="/sales/new"
+  ></a>
+</div>
+
+<app-sales-tabs />
+<app-receipt #receipt />
+
+@if (sales().length === 0) {
+  <app-empty-state
+    >Aún no hay ventas. Registra la primera con el botón <strong>+</strong>.</app-empty-state
+  >
+} @else {
+  <dl class="summary">
+    @for (r of summary(); track r.name) {
+      <div appSummaryItem [label]="r.name" [value]="r.total | currency">
+        {{ r.quantity | number }} {{ r.quantity === 1 ? 'venta' : 'ventas' }}
+      </div>
+    }
+  </dl>
+
+  <div class="filters">
+    <input appSearch [(query)]="search" placeholder="Buscar por folio, cliente o producto" />
+    <select #payment aria-label="Forma de pago" (change)="paymentMethod.set(payment.value)">
+      <option value="" [selected]="!paymentMethod()">Todos los pagos</option>
+      @for (f of paymentMethods; track f[0]) {
+        <option [value]="f[0]" [selected]="f[0] === paymentMethod()">{{ f[1] }}</option>
+      }
+    </select>
+    <label>
+      Desde
+      <input #d type="date" [value]="from()" [max]="to()" (change)="from.set(d.value)" />
+    </label>
+    <label>
+      Hasta
+      <input #h type="date" [value]="to()" [min]="from()" (change)="to.set(h.value)" />
+    </label>
+  </div>
+
+  @if (filtered().length === 0) {
+    <app-empty-state clearText="Quitar filtros" (clear)="clearFilters()"
+      >Ninguna venta coincide con los filtros.</app-empty-state
+    >
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Folio</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Productos</th>
+            <th scope="col">Pago</th>
+            <th scope="col" class="number">Total</th>
+            <th scope="col" class="number">Funciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (v of paginator.visible(); track v.id) {
+            <tr appRowLink [class.canceled]="v.canceledAt">
+              <td class="nowrap">
+                <a class="folio" [routerLink]="['/sales', v.id]">{{ v.folio }}</a>
+              </td>
+              <td class="nowrap">
+                {{ v.date | date: 'd MMM y' }}
+                <div class="time">{{ v.date | date: 'h:mm a' }}</div>
+              </td>
+              <td>{{ v.customer?.name ?? noCustomer }}</td>
+              <td>
+                <app-product-name
+                  [name]="truncate(v.lines[0].name, maxNameLength)"
+                  [attr.data-tooltip]="v.lines[0].name"
+                />
+                @if (v.lines.length > 1) {
+                  y {{ v.lines.length - 1 }} más
+                }
+              </td>
+              <td>
+                @for (m of paidWith(v); track m) {
+                  <span
+                    class="badge"
+                    [class.info]="m === 'pending'"
+                    [class.neutral]="m !== 'pending'"
+                    role="img"
+                    [attr.data-tooltip]="paymentNames[m]"
+                    [attr.aria-label]="paymentNames[m]"
+                  >
+                    <app-icon [name]="m" />
+                  </span>
+                }
+              </td>
+              <td class="number marks">
+                @if (v.canceledAt) {
+                  <span class="badge">Cancelada</span>
+                }
+                @if (v.discount) {
+                  <span
+                    class="badge success"
+                    role="img"
+                    [attr.data-tooltip]="discountText(v.discount)"
+                    [attr.aria-label]="discountText(v.discount)"
+                  >
+                    <app-icon name="discount" />
+                  </span>
+                }
+                @if (v.returns?.length) {
+                  <span
+                    class="badge"
+                    role="img"
+                    [attr.data-tooltip]="'Se devolvieron ' + (amountReturned(v) | currency)"
+                    [attr.aria-label]="'Se devolvieron ' + (amountReturned(v) | currency)"
+                    ><app-icon name="return"
+                  /></span>
+                }
+                <span class="total">{{ netSale(v) | currency }}</span>
+              </td>
+              <td class="number">
+                <button
+                  appIconButton
+                  icon="receipt"
+                  tooltip="Comprobante"
+                  [label]="'Comprobante de la venta ' + v.folio"
+                  class="view"
+                  (click)="receipt.open(ticket(v))"
+                ></button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [paginator]="paginator" />
+  }
+}

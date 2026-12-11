@@ -1,0 +1,155 @@
+<div class="page-header">
+  <h1>Inventario</h1>
+  <div class="actions">
+    <button
+      appIconButton
+      icon="barcode"
+      tooltip="Descargar etiquetas"
+      class="bordered"
+      [disabled]="filtered().length === 0"
+      (click)="openLabels()"
+    ></button>
+    <button
+      appIconButton
+      icon="download"
+      tooltip="Descargar inventario"
+      class="bordered"
+      [disabled]="filtered().length === 0"
+      (click)="downloadInventory.open()"
+    ></button>
+    <button
+      appIconButton
+      icon="createCategory"
+      tooltip="Crear categoría"
+      class="bordered"
+      (click)="createCategory.open()"
+    ></button>
+    <a
+      appIconButton
+      icon="plus"
+      tooltip="Agregar producto"
+      class="bordered primary"
+      routerLink="/inventory/new"
+    ></a>
+  </div>
+</div>
+
+<app-inventory-tabs />
+<app-download-inventory
+  #downloadInventory
+  [products]="filtered()"
+  [filtered]="filtered().length < products().length"
+/>
+<app-create-category #createCategory />
+<app-labels #labels />
+<app-delete-product #deleteProduct />
+
+@if (products().length === 0) {
+  <app-empty-state
+    >Aún no hay productos. Agrega el primero para empezar tu inventario.</app-empty-state
+  >
+} @else {
+  <div class="filters">
+    <input appSearch [(query)]="search" placeholder="Buscar por nombre, SKU o código de barras" />
+    <select #filter aria-label="Categoría" (change)="category.set(filter.value)">
+      <option value="" [selected]="!category()">Todas las categorías</option>
+      @for (c of categories(); track c) {
+        <option [value]="c" [selected]="c === category()">{{ c }}</option>
+      }
+    </select>
+    <label>
+      <input
+        #lowInput
+        type="checkbox"
+        [checked]="onlyLow()"
+        (change)="onlyLow.set(lowInput.checked)"
+      />
+      Solo existencia baja
+    </label>
+  </div>
+
+  @if (filtered().length === 0) {
+    <app-empty-state clearText="Quitar filtros" (clear)="clearFilters()"
+      >Ningún producto coincide con los filtros.</app-empty-state
+    >
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            @for (c of columns; track c.key) {
+              <th scope="col" [class.number]="c.numeric" [attr.aria-sort]="sortDirection(c.key)">
+                <button class="sort" type="button" data-tooltip="Ordenar" (click)="sortBy(c.key)">
+                  {{ c.name }}
+                  <span class="arrow" aria-hidden="true">{{
+                    sortDirection(c.key) === 'ascending'
+                      ? '▲'
+                      : sortDirection(c.key) === 'descending'
+                        ? '▼'
+                        : '↕'
+                  }}</span>
+                </button>
+              </th>
+            }
+            <th scope="col" class="number">Funciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of paginator.visible(); track p.id) {
+            <tr appRowLink>
+              <td>
+                <a class="product name-link" [routerLink]="['/inventory', p.id]">
+                  <app-product-image [url]="images.url(p.id)" [icon]="categoryIcon(p.category)" />
+                  <app-product-name [name]="p.name" />
+                </a>
+              </td>
+              <td class="sku">{{ p.sku }}</td>
+              <td>
+                <span class="category">
+                  <app-icon [name]="categoryIcon(p.category)" />{{ p.category }}
+                </span>
+              </td>
+              <td class="number">{{ p.price | currency }}</td>
+              <td class="number">
+                @if (lowStock(p)) {
+                  <span
+                    class="badge"
+                    role="img"
+                    data-tooltip="Existencia baja"
+                    aria-label="Existencia baja"
+                    ><app-icon name="alert"
+                  /></span>
+                }
+                {{ p.stock | number }}
+                @if (reservations.reserved(p.id); as r) {
+                  <div class="note">{{ r | number }} {{ r === 1 ? 'apartado' : 'apartados' }}</div>
+                }
+              </td>
+              <td class="number">
+                <div class="buttons">
+                  <a
+                    appIconButton
+                    icon="edit"
+                    tooltip="Modificar"
+                    [label]="'Modificar ' + p.name"
+                    [routerLink]="['/inventory', p.id, 'edit']"
+                  ></a>
+                  <button
+                    appIconButton
+                    icon="delete"
+                    tooltip="Eliminar"
+                    [label]="'Eliminar ' + p.name"
+                    class="danger"
+                    (click)="deleteProduct.open(p)"
+                  ></button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [paginator]="paginator" />
+  }
+}

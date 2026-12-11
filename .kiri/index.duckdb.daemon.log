@@ -1,0 +1,155 @@
+2026-12-09T22:18:10.845Z Starting daemon for database: /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager/.kiri/index.duckdb
+[Daemon] PID: 3937
+⚠️  Database not found. Running indexer for /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager...
+[Daemon] Another daemon is starting up. Exiting to avoid race condition.
+❌ Indexing failed: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+ℹ️  Cleaning up partially created database...
+✅ Cleanup successful.
+💡 Tip: Use --allow-degrade to start server despite indexing failure
+2026-12-09T22:18:10.877Z Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+[Daemon] Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+2026-12-09T22:18:41.084Z Starting daemon for database: /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager/.kiri/index.duckdb
+[Daemon] PID: 4008
+⚠️  Database not found. Running indexer for /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager...
+[Daemon] Another daemon is starting up. Exiting to avoid race condition.
+❌ Indexing failed: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+ℹ️  Cleaning up partially created database...
+✅ Cleanup successful.
+💡 Tip: Use --allow-degrade to start server despite indexing failure
+2026-12-09T22:18:41.117Z Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+[Daemon] Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+2026-12-09T22:19:10.823Z Starting daemon for database: /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager/.kiri/index.duckdb
+[Daemon] PID: 4045
+⚠️  Database not found. Running indexer for /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager...
+❌ Indexing failed: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+ℹ️  Cleaning up partially created database...
+✅ Cleanup successful.
+💡 Tip: Use --allow-degrade to start server despite indexing failure
+2026-12-09T22:19:10.855Z Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+[Daemon] Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+2026-12-09T22:19:41.082Z Starting daemon for database: /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager/.kiri/index.duckdb
+[Daemon] PID: 4063
+⚠️  Database not found. Running indexer for /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager...
+❌ Indexing failed: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+ℹ️  Cleaning up partially created database...
+✅ Cleanup successful.
+💡 Tip: Use --allow-degrade to start server despite indexing failure
+2026-12-09T22:19:41.114Z Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+[Daemon] Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+2026-12-09T22:23:26.227Z Starting daemon for database: /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager/.kiri/index.duckdb
+[Daemon] PID: 4569
+⚠️  Database not found. Running indexer for /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager...
+❌ Indexing failed: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+ℹ️  Cleaning up partially created database...
+✅ Cleanup successful.
+💡 Tip: Use --allow-degrade to start server despite indexing failure
+2026-12-09T22:23:26.297Z Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+[Daemon] Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+2026-12-09T22:23:56.353Z Starting daemon for database: /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager/.kiri/index.duckdb
+[Daemon] PID: 4591
+⚠️  Database not found. Running indexer for /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager...
+❌ Indexing failed: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+ℹ️  Cleaning up partially created database...
+✅ Cleanup successful.
+💡 Tip: Use --allow-degrade to start server despite indexing failure
+2026-12-09T22:23:56.386Z Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+[Daemon] Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+2026-12-09T22:24:28.029Z Starting daemon for database: /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager/.kiri/index.duckdb
+[Daemon] PID: 4771
+⚠️  Database not found. Running indexer for /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager...
+[Daemon] Another daemon is starting up. Exiting to avoid race condition.
+❌ Indexing failed: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+ℹ️  Cleaning up partially created database...
+✅ Cleanup successful.
+💡 Tip: Use --allow-degrade to start server despite indexing failure
+2026-12-09T22:24:28.071Z Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+[Daemon] Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+2026-12-09T22:24:50.538Z Starting daemon for database: /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager/.kiri/index.duckdb
+[Daemon] PID: 4859
+⚠️  Database not found. Running indexer for /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager...
+[Daemon] Another daemon is starting up. Exiting to avoid race condition.
+❌ Indexing failed: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+ℹ️  Cleaning up partially created database...
+✅ Cleanup successful.
+💡 Tip: Use --allow-degrade to start server despite indexing failure
+2026-12-09T22:24:50.578Z Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+[Daemon] Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+2026-12-09T22:24:58.217Z Starting daemon for database: /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager/.kiri/index.duckdb
+[Daemon] PID: 4935
+⚠️  Database not found. Running indexer for /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager...
+❌ Indexing failed: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+ℹ️  Cleaning up partially created database...
+✅ Cleanup successful.
+💡 Tip: Use --allow-degrade to start server despite indexing failure
+2026-12-09T22:24:58.245Z Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+[Daemon] Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+2026-12-09T22:25:20.760Z Starting daemon for database: /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager/.kiri/index.duckdb
+[Daemon] Another daemon is starting up. Exiting to avoid race condition.
+[Daemon] PID: 4984
+⚠️  Database not found. Running indexer for /Users/ilus/Workspace/AngularProjects/ilusia_sales_manager...
+❌ Indexing failed: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+ℹ️  Cleaning up partially created database...
+✅ Cleanup successful.
+💡 Tip: Use --allow-degrade to start server despite indexing failure
+2026-12-09T22:25:20.833Z Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+
+[Daemon] Fatal error: Command failed: git rev-parse HEAD
+fatal: not a git repository (or any of the parent directories): .git
+

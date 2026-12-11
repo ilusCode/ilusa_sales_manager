@@ -1,0 +1,37 @@
+.missing {
+  color: var(--warning);
+  font-size: 0.875rem;
+}
+
+.notes {
+  grid-column: 1 / -1;
+
+  dd {
+    white-space: pre-line; // They may span several lines.
+  }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: auto;
+  }
+}
+
+.ready-error {
+  color: var(--error);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.contact {
+  color: var(--warning);
+}

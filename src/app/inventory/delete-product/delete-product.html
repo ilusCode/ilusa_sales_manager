@@ -1,0 +1,29 @@
+<app-dialog
+  #dialog
+  [heading]="locked() ? 'No se puede eliminar' : '¿Eliminar este producto?'"
+  describedBy="delete-product-text"
+>
+  <p id="delete-product-text">
+    @if (locked()) {
+      <strong>{{ product()?.name }}</strong> (SKU {{ product()?.sku }}) todavía tiene existencia:
+      {{ product()?.stock | number }}. Solo se pueden eliminar productos con existencia en 0.
+    } @else {
+      Se eliminará <strong>{{ product()?.name }}</strong> (SKU {{ product()?.sku }}). Esta acción no
+      se puede deshacer.
+    }
+  </p>
+  <p class="error" role="alert">{{ error() }}</p>
+  @if (!locked()) {
+    <div class="actions">
+      <button
+        class="button danger"
+        type="button"
+        [disabled]="submission.inProgress()"
+        (click)="remove()"
+      >
+        Eliminar
+      </button>
+      <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+    </div>
+  }
+</app-dialog>

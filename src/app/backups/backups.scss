@@ -1,0 +1,29 @@
+.note {
+  margin: 0;
+}
+
+.note:has(+ .panel) {
+  margin-bottom: 1rem;
+}
+
+.folder {
+  overflow-wrap: anywhere;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.restore {
+  margin: -0.4rem 0;
+}
+
+.error {
+  margin: 0 0 1rem;
+}
+
+app-dialog {
+  p {
+    margin: 0;
+  }
+}

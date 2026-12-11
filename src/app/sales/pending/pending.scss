@@ -1,0 +1,14 @@
+.customer {
+  min-width: 10rem;
+  overflow-wrap: anywhere;
+}
+
+.none {
+  color: var(--text-muted);
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  margin: -0.4rem 0;
+}

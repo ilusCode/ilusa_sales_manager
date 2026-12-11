@@ -1,0 +1,82 @@
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1.25rem 2rem;
+  margin: 0 0 1.5rem;
+  padding: 1.5rem;
+}
+
+dt {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.due {
+  --icon-size: 1.1rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  .icon-button {
+    margin: -0.5rem 0;
+  }
+}
+
+.product {
+  --side: 3rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+tfoot th {
+  border-top: 1px solid var(--border);
+  color: inherit;
+  font-size: inherit;
+}
+
+.discount td,
+.discount th {
+  color: var(--success);
+}
+
+tfoot strong {
+  font-size: 1.25rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+app-dialog {
+  p {
+    margin: 0;
+  }
+}
+
+.refund td,
+.refund th {
+  color: var(--warning);
+}
+
+.returned {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.remove {
+  margin: -0.4rem 0;
+}
+
+h1 .badge {
+  margin-left: 0.5rem;
+}

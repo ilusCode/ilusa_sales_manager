@@ -1,0 +1,25 @@
+<app-dialog #dialog heading="Contar efectivo" describedBy="count-cash-text">
+  <p id="count-cash-text">
+    Del {{ day() | date: 'd MMM y' }} debe haber <strong>{{ expected() | currency }}</strong> en
+    efectivo. No cuentes el dinero que dejas para dar cambio.
+  </p>
+  <form (submit)="$event.preventDefault(); save()" novalidate>
+    <label class="title" for="counted-cash">Cuánto hay</label>
+    <input
+      #field
+      id="counted-cash"
+      type="number"
+      min="0"
+      step="0.01"
+      autofocus
+      [attr.aria-invalid]="!!error()"
+      aria-describedby="counted-cash-error"
+      (input)="error.set('')"
+    />
+    <p class="error" id="counted-cash-error" role="alert">{{ error() }}</p>
+    <div class="actions">
+      <button class="button" type="submit" [disabled]="submission.inProgress()">Guardar</button>
+      <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+    </div>
+  </form>
+</app-dialog>

@@ -1,0 +1,38 @@
+<app-dialog #dialog [heading]="id() ? 'Modificar gasto' : 'Registrar gasto'">
+  <p>Anota aquí el efectivo que tomes de la caja.</p>
+  <form (submit)="$event.preventDefault(); save()" novalidate>
+    <label class="title" for="expense-description">En qué se gastó</label>
+    <input
+      #description
+      id="expense-description"
+      type="text"
+      maxlength="80"
+      placeholder="Envío, bolsas…"
+      autocomplete="off"
+      autofocus
+      [attr.aria-invalid]="!!descriptionError()"
+      aria-describedby="expense-description-error"
+      (input)="clearErrors()"
+    />
+    <p class="error" id="expense-description-error" role="alert">{{ descriptionError() }}</p>
+    <label class="title" for="expense-amount">Cuánto</label>
+    <input
+      #amount
+      id="expense-amount"
+      type="number"
+      min="0.01"
+      step="0.01"
+      [attr.aria-invalid]="!!amountError()"
+      aria-describedby="expense-amount-error"
+      (input)="clearErrors()"
+    />
+    <p class="error" id="expense-amount-error" role="alert">{{ amountError() }}</p>
+    <p class="error" role="alert">{{ submission.error() }}</p>
+    <div class="actions">
+      <button class="button" type="submit" [disabled]="submission.inProgress()">
+        {{ id() ? 'Guardar cambios' : 'Registrar gasto' }}
+      </button>
+      <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+    </div>
+  </form>
+</app-dialog>

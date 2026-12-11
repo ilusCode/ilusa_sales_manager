@@ -1,0 +1,138 @@
+<div class="page-header">
+  <h1>Pedidos</h1>
+  <a
+    appIconButton
+    icon="plus"
+    tooltip="Nuevo pedido"
+    class="bordered primary"
+    routerLink="/orders/new"
+  ></a>
+</div>
+
+<app-deliver-order #deliverOrder />
+<p class="error" role="alert">{{ submission.error() }}</p>
+<app-contact-list />
+
+@if (orders().length === 0) {
+  <app-empty-state
+    >Aún no hay pedidos. Cuando un cliente te encargue algo, regístralo con el botón
+    <strong>+</strong>: al entregarlo se convertirá en una venta.</app-empty-state
+  >
+} @else {
+  <dl class="summary">
+    @for (r of summary(); track r.name) {
+      <div appSummaryItem [label]="r.name" [value]="r.total | currency">
+        {{ r.quantity | number }} {{ r.quantity === 1 ? 'pedido' : 'pedidos' }}
+      </div>
+    }
+  </dl>
+
+  <div class="filters">
+    <input appSearch [(query)]="search" placeholder="Buscar por folio, cliente o producto" />
+    <select #status aria-label="Estado" (change)="filter.set(status.value)">
+      @for (f of filters; track f[0]) {
+        <option [value]="f[0]" [selected]="f[0] === filter()">{{ f[1] }}</option>
+      }
+    </select>
+  </div>
+
+  @if (filtered().length === 0) {
+    <app-empty-state clearText="Ver todos los pedidos" (clear)="clearFilters()">{{
+      filter() === 'open' && !search()
+        ? 'No hay pedidos por entregar.'
+        : 'Ningún pedido coincide con los filtros.'
+    }}</app-empty-state>
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Folio</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Productos</th>
+            <th scope="col">Entrega</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="number">Total</th>
+            <th scope="col" class="number">Funciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of paginator.visible(); track o.id) {
+            <tr appRowLink [class.canceled]="o.cancellation">
+              <td class="nowrap">
+                <a class="folio" [routerLink]="['/orders', o.id]">{{ o.folio }}</a>
+              </td>
+              <td class="customer">{{ o.customer.name }}</td>
+              <td>
+                <app-product-name
+                  [name]="truncate(o.lines[0].name, maxNameLength)"
+                  [attr.data-tooltip]="o.lines[0].name"
+                />
+                @if (o.lines.length > 1) {
+                  y {{ o.lines.length - 1 }} más
+                }
+              </td>
+              <td class="nowrap">
+                @if (o.deliveryDate) {
+                  {{ o.deliveryDate | date: 'd MMM y' }}
+                  <app-delivery-badge [order]="o" />
+                  @if (o.deliveryTime) {
+                    <div class="note">
+                      {{ o.deliveryDate + 'T' + o.deliveryTime | date: 'h:mm a' }}
+                    </div>
+                  }
+                } @else {
+                  <span class="none">Sin fecha</span>
+                }
+              </td>
+              <td class="nowrap">
+                <app-order-status [order]="o" />
+                @if (missingText(o); as text) {
+                  <span class="badge" role="img" [attr.data-tooltip]="text" [attr.aria-label]="text"
+                    ><app-icon name="alert"
+                  /></span>
+                }
+              </td>
+              <td class="number">
+                <span class="total">{{ o.total | currency }}</span>
+                @if (isOpen(o)) {
+                  <div class="note">
+                    {{ orderBalance(o) > 0 ? 'Falta ' + (orderBalance(o) | currency) : 'Pagado' }}
+                  </div>
+                }
+              </td>
+              <td>
+                @if (isOpen(o)) {
+                  <div class="buttons">
+                    <app-order-message-link [order]="o" />
+                    <button
+                      appIconButton
+                      [icon]="o.readyAt ? 'restore' : 'current'"
+                      [tooltip]="o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo'"
+                      [label]="
+                        (o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo') +
+                        ' el pedido ' +
+                        o.folio
+                      "
+                      (click)="setReady(o)"
+                    ></button>
+                    <button
+                      appIconButton
+                      icon="deliver"
+                      tooltip="Entregar"
+                      [label]="'Entregar el pedido ' + o.folio"
+                      class="success"
+                      (click)="deliverOrder.open(o)"
+                    ></button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [paginator]="paginator" />
+  }
+}

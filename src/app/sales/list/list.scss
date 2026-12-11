@@ -1,0 +1,36 @@
+.badge {
+  margin-right: 0.5rem;
+
+  &.neutral {
+    background: var(--background);
+    color: var(--text-muted);
+  }
+}
+
+.marks {
+  // The marks may go above the amount, so the table fits.
+  white-space: normal;
+
+  .total {
+    white-space: nowrap;
+  }
+}
+
+.canceled {
+  color: var(--text-muted);
+
+  .total {
+    text-decoration: line-through;
+  }
+}
+
+.view {
+  margin: -0.4rem 0;
+}
+
+// This way they are not cut before 40 characters per line.
+@media (min-width: 36.01rem) {
+  app-product-name {
+    white-space: pre;
+  }
+}

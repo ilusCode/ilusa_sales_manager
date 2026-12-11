@@ -1,0 +1,92 @@
+<div class="page-header">
+  <h1>Inventario</h1>
+  <a
+    appIconButton
+    icon="plus"
+    tooltip="Nueva entrada"
+    class="bordered primary"
+    routerLink="/inventory/purchases/new"
+  ></a>
+</div>
+
+<app-inventory-tabs />
+
+@if (purchases().length === 0) {
+  <app-empty-state
+    >Aún no hay entradas. Cuando compres mercancía, regístrala con el botón <strong>+</strong>: se
+    sumará al inventario y se actualizará su costo.</app-empty-state
+  >
+} @else {
+  <dl class="summary">
+    @for (r of summary(); track r.name) {
+      <div appSummaryItem [label]="r.name" [value]="r.total | currency">
+        {{ r.quantity | number }} {{ r.quantity === 1 ? 'entrada' : 'entradas' }}
+      </div>
+    }
+  </dl>
+
+  <div class="filters">
+    <input appSearch [(query)]="search" placeholder="Buscar por folio, proveedor o producto" />
+    <label>
+      Desde
+      <input #d type="date" [value]="from()" [max]="to()" (change)="from.set(d.value)" />
+    </label>
+    <label>
+      Hasta
+      <input #h type="date" [value]="to()" [min]="from()" (change)="to.set(h.value)" />
+    </label>
+  </div>
+
+  @if (filtered().length === 0) {
+    <app-empty-state clearText="Quitar filtros" (clear)="clearFilters()"
+      >Ninguna entrada coincide con los filtros.</app-empty-state
+    >
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Folio</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Proveedor</th>
+            <th scope="col">Productos</th>
+            <th scope="col" class="number">Artículos</th>
+            <th scope="col" class="number">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of paginator.visible(); track p.id) {
+            <tr appRowLink [class.canceled]="p.canceledAt">
+              <td class="nowrap">
+                <a class="folio" [routerLink]="['/inventory/purchases', p.id]">{{ p.folio }}</a>
+              </td>
+              <td class="nowrap">
+                {{ p.date | date: 'd MMM y' }}
+                <div class="time">{{ p.date | date: 'h:mm a' }}</div>
+              </td>
+              <td class="customer">{{ p.supplier }}</td>
+              <td>
+                <app-product-name
+                  [name]="truncate(p.lines[0].name, maxNameLength)"
+                  [attr.data-tooltip]="p.lines[0].name"
+                />
+                @if (p.lines.length > 1) {
+                  y {{ p.lines.length - 1 }} más
+                }
+              </td>
+              <td class="number">{{ countItems(p.lines) | number }}</td>
+              <td class="number">
+                @if (p.canceledAt) {
+                  <span class="badge">Cancelada</span>
+                }
+                <span class="total">{{ p.total | currency }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [paginator]="paginator" />
+  }
+}

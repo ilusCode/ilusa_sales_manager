@@ -1,0 +1,36 @@
+<app-dialog #dialog heading="Fecha límite de pago">
+  <p>
+    Venta {{ sale()?.folio }}
+    @if (sale()?.customer; as c) {
+      de <strong>{{ c.name }}</strong>
+    }
+  </p>
+  <form (submit)="$event.preventDefault(); save()" novalidate>
+    <label class="title" for="due-date">Cuándo debe pagar</label>
+    <input
+      #field
+      id="due-date"
+      type="date"
+      autofocus
+      [min]="today()"
+      [attr.aria-invalid]="!!error()"
+      aria-describedby="due-date-error"
+      (input)="error.set('')"
+    />
+    <p class="error" id="due-date-error" role="alert">{{ error() }}</p>
+    <div class="actions">
+      <button class="button" type="submit" [disabled]="submission.inProgress()">Guardar</button>
+      @if (sale()?.dueDate) {
+        <button
+          class="button secondary danger"
+          type="button"
+          [disabled]="submission.inProgress()"
+          (click)="set(undefined)"
+        >
+          Quitar fecha
+        </button>
+      }
+      <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+    </div>
+  </form>
+</app-dialog>

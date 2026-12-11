@@ -1,0 +1,22 @@
+<app-dialog #dialog heading="Descargar inventario">
+  <p>
+    @if (products().length === 1) {
+      Se descargará <strong>1 producto</strong>
+    } @else {
+      Se descargarán <strong>{{ products().length | number }} productos</strong>
+    }
+    @if (filtered()) {
+      (solo los que coinciden con los filtros)
+    }
+  </p>
+  <div class="formats">
+    @for (f of formats; track f.key) {
+      <button class="format" type="button" (click)="download(f)">
+        <strong>{{ f.name }}</strong>
+        <span>{{ f.usage }}</span>
+      </button>
+    }
+  </div>
+  <p class="error" role="alert">{{ error() }}</p>
+  <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+</app-dialog>

@@ -1,0 +1,185 @@
+<app-back-link [to]="backLink()">Volver</app-back-link>
+
+@if (notFound()) {
+  <h1>Producto no encontrado</h1>
+  <p>No hay ningún producto con esta dirección.</p>
+} @else {
+  <div class="page-header">
+    <h1>{{ id() ? 'Modificar producto' : 'Agregar producto' }}</h1>
+  </div>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="full-width" role="group" aria-labelledby="images-title">
+      <div class="title" id="images-title">Imágenes (opcional)</div>
+      <div class="images">
+        @for (image of images(); track image.url) {
+          <div class="image">
+            <app-product-image
+              [url]="image.url"
+              icon="tag"
+              [alt]="'Imagen ' + ($index + 1) + ' de ' + $count"
+            />
+            <div class="options">
+              @if ($first) {
+                <span class="note">Principal</span>
+              } @else {
+                <button
+                  appIconButton
+                  icon="main"
+                  tooltip="Hacer principal"
+                  [label]="'Hacer principal la imagen ' + ($index + 1)"
+                  [disabled]="busy()"
+                  (click)="makeMain($index)"
+                ></button>
+              }
+              <button
+                appIconButton
+                icon="delete"
+                tooltip="Quitar imagen"
+                [label]="'Quitar la imagen ' + ($index + 1)"
+                class="danger"
+                [disabled]="busy()"
+                (click)="removeImage($index)"
+              ></button>
+            </div>
+          </div>
+        }
+        @if (images().length < maxImages) {
+          <button class="add-image" type="button" [disabled]="busy()" (click)="files.click()">
+            <app-icon name="add" />
+            Agregar imagen
+          </button>
+        }
+      </div>
+      <input
+        #files
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+        multiple
+        hidden
+        (change)="addImages(files)"
+      />
+      <span class="note">
+        {{ images().length }} de {{ maxImages }}. La principal es la que se ve en el inventario.
+      </span>
+      <p class="error" role="alert">{{ imageError() }}</p>
+    </div>
+
+    @for (field of fields; track field.key) {
+      <div
+        class="field"
+        [class.full-width]="field.key === 'name'"
+        [class.wide]="field.key === 'barcode'"
+      >
+        <label [for]="field.key">{{ field.name }}</label>
+        @if (field.step) {
+          <input
+            type="number"
+            min="0"
+            [id]="field.key"
+            [step]="field.step"
+            [attr.max]="field.key === 'stock' ? maxStock() : null"
+            [formControlName]="field.key"
+            [attr.aria-invalid]="!!error(field.key)"
+            [attr.aria-describedby]="field.key + '-error'"
+          />
+        } @else if (field.key === 'category') {
+          <div class="with-button">
+            <select
+              [id]="field.key"
+              [formControlName]="field.key"
+              [attr.aria-invalid]="!!error(field.key)"
+              [attr.aria-describedby]="field.key + '-error'"
+            >
+              <option value="">Elige una categoría</option>
+              @for (c of categories(); track c) {
+                <option [value]="c">{{ c }}</option>
+              }</select
+            ><button
+              appIconButton
+              icon="createCategory"
+              tooltip="Crear categoría"
+              class="bordered"
+              (click)="createCategory.open()"
+            ></button>
+          </div>
+        } @else if (field.key === 'barcode') {
+          <div class="with-icon">
+            <app-icon name="barcode" />
+            <input
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              [id]="field.key"
+              [formControlName]="field.key"
+              [attr.aria-invalid]="!!error(field.key)"
+              [attr.aria-describedby]="field.key + '-error barcode-help'"
+              (keydown.enter)="$event.preventDefault()"
+            />
+          </div>
+        } @else {
+          <input
+            type="text"
+            autocomplete="off"
+            [id]="field.key"
+            [formControlName]="field.key"
+            [attr.aria-invalid]="!!error(field.key)"
+            [attr.aria-describedby]="field.key + '-error'"
+          />
+        }
+        <span class="error" [id]="field.key + '-error'">{{ error(field.key) }}</span>
+        @if (field.key === 'barcode') {
+          <span class="note" id="barcode-help">
+            Escanéalo aquí con el lector. Si el producto no tiene, se usa su SKU.
+          </span>
+        }
+        @if (field.key === 'stock' && id()) {
+          <span class="note">
+            Solo puedes disminuirla. Para aumentarla, usa «Entradas de mercancía».
+          </span>
+        }
+      </div>
+
+      @if (field.key === 'category') {
+        <div class="field">
+          <label for="sku">SKU</label>
+          <input
+            id="sku"
+            type="text"
+            readonly
+            placeholder="Elige una categoría"
+            [value]="sku()"
+            aria-describedby="sku-help"
+          />
+          <span class="note" id="sku-help">
+            {{ id() ? 'El SKU no cambia.' : 'Se genera automáticamente.' }}
+          </span>
+        </div>
+      }
+    }
+
+    <div class="field full-width">
+      <label for="description">Descripción (opcional)</label>
+      <textarea
+        id="description"
+        rows="4"
+        formControlName="description"
+        [attr.aria-invalid]="!!error('description')"
+        aria-describedby="description-error"
+      ></textarea>
+      <span class="error" id="description-error">{{ error('description') }}</span>
+    </div>
+
+    <p class="error full-width" role="alert">{{ saveError() }}</p>
+
+    <div class="actions full-width">
+      <button class="button" type="submit" [disabled]="busy()">
+        {{ id() ? 'Guardar cambios' : 'Agregar producto' }}
+      </button>
+      <a class="button secondary" [routerLink]="backLink()">Cancelar</a>
+    </div>
+  </form>
+
+  <app-stock-warning (confirmed)="store($event)" (kept)="keepStock()" />
+  <app-create-category #createCategory (created)="form.controls.category.setValue($event)" />
+}

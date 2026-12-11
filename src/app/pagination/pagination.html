@@ -1,0 +1,33 @@
+@let p = paginator();
+<div class="pagination">
+  <span role="status">
+    Mostrando {{ p.start() + 1 }}–{{ p.start() + p.visible().length }} de {{ p.total() }}
+  </span>
+  <label>
+    Por página
+    <select #size (change)="p.pageSize.set(+size.value)">
+      @for (t of sizes; track t) {
+        <option [value]="t" [selected]="t === p.pageSize()">{{ t }}</option>
+      }
+    </select>
+  </label>
+  <nav aria-label="Páginas">
+    <button
+      appIconButton
+      icon="previous"
+      tooltip="Anterior"
+      class="bordered"
+      [disabled]="p.page() === 1"
+      (click)="p.goTo(p.page() - 1)"
+    ></button>
+    <span>Página {{ p.page() }} de {{ p.totalPages() }}</span>
+    <button
+      appIconButton
+      icon="next"
+      tooltip="Siguiente"
+      class="bordered"
+      [disabled]="p.page() === p.totalPages()"
+      (click)="p.goTo(p.page() + 1)"
+    ></button>
+  </nav>
+</div>

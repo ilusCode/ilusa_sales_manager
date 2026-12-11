@@ -1,0 +1,138 @@
+<form (submit)="$event.preventDefault(); save()" novalidate>
+  <div class="panel table">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col">Cantidad</th>
+          <th scope="col" class="number">Precio</th>
+          <th scope="col" class="number">Importe</th>
+          <th scope="col"><span class="visually-hidden">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of lines(); track l.productId) {
+          <tr>
+            <td>
+              <div class="product">
+                <app-product-image [url]="images.url(l.productId)" [icon]="l.icon" />
+                <app-product-name [name]="l.name" />
+              </div>
+            </td>
+            <td>
+              <div class="quantity">
+                <button
+                  appIconButton
+                  icon="minus"
+                  tooltip="Quitar uno"
+                  [label]="'Quitar uno de ' + l.name"
+                  [disabled]="!(l.quantity > 1)"
+                  (click)="change(l.productId, l.quantity - 1)"
+                ></button>
+                <input
+                  #quantity
+                  type="number"
+                  min="1"
+                  step="1"
+                  [attr.aria-label]="'Cantidad de ' + l.name"
+                  [attr.aria-invalid]="!!l.error"
+                  [value]="isNumber(l.quantity) ? l.quantity : ''"
+                  (input)="change(l.productId, quantity.valueAsNumber)"
+                />
+                <button
+                  appIconButton
+                  icon="plus"
+                  tooltip="Agregar uno"
+                  [label]="'Agregar uno de ' + l.name"
+                  [disabled]="l.quantity >= l.max"
+                  (click)="change(l.productId, (l.quantity || 0) + 1)"
+                ></button>
+              </div>
+              <p class="error" role="alert">{{ l.error }}</p>
+            </td>
+            <td class="number">{{ l.price | currency }}</td>
+            <td class="number">{{ l.amount | currency }}</td>
+            <td class="number">
+              <button
+                appIconButton
+                icon="delete"
+                [tooltip]="
+                  lines().length > 1
+                    ? 'Quitar'
+                    : 'Es el único producto. Para quitarlo, cancela la venta.'
+                "
+                [label]="'Quitar ' + l.name"
+                class="danger remove"
+                [disabled]="lines().length === 1"
+                (click)="remove(l.productId)"
+              ></button>
+            </td>
+          </tr>
+        }
+      </tbody>
+      @if (valid()) {
+        <tfoot>
+          @if (revised().discount; as d) {
+            <tr>
+              <th scope="row" colspan="2">Subtotal</th>
+              <td class="number" colspan="2">
+                {{ subtract(revised().total, -d.amount) | currency }}
+              </td>
+              <td></td>
+            </tr>
+            <tr class="discount">
+              <th scope="row" colspan="2">{{ discountText(d) }}</th>
+              <td class="number" colspan="2">−{{ d.amount | currency }}</td>
+              <td></td>
+            </tr>
+          } @else if (sale().discount) {
+            <tr class="lost">
+              <th scope="row" colspan="5">
+                El descuento «{{ sale().discount?.name }}» ya no aplica con estos productos.
+              </th>
+            </tr>
+          }
+          <tr>
+            <th scope="row">Total</th>
+            <td class="items">{{ countItems(revised().lines) | number }}</td>
+            <td class="number" colspan="2">
+              <strong>{{ revised().total | currency }}</strong>
+            </td>
+            <td></td>
+          </tr>
+          @if (paid() > 0 && !problem()) {
+            <tr>
+              <th scope="row" colspan="2">Falta por pagar</th>
+              <td class="number" colspan="2">{{ balance(revised()) | currency }}</td>
+              <td></td>
+            </tr>
+          }
+        </tfoot>
+      }
+    </table>
+  </div>
+
+  <p class="error message" role="alert">
+    @switch (problem()) {
+      @case ('paid') {
+        El cliente ya pagó {{ paid() | currency }}, así que el total no puede ser menor.
+      }
+      @case ('zero') {
+        El total debe ser mayor que 0.
+      }
+      @default {
+        {{ submission.error() }}
+      }
+    }
+  </p>
+  <div class="actions">
+    <button
+      class="button"
+      type="submit"
+      [disabled]="!valid() || !!problem() || submission.inProgress()"
+    >
+      Guardar cambios
+    </button>
+    <button class="button secondary" type="button" (click)="done.emit()">Cancelar</button>
+  </div>
+</form>

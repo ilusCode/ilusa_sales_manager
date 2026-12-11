@@ -1,0 +1,110 @@
+<app-back-link to="/inventory">Volver al inventario</app-back-link>
+
+@if (product(); as p) {
+  <div class="page-header">
+    <h1><app-product-name [name]="p.name" /></h1>
+    <div class="actions">
+      <button
+        appIconButton
+        icon="barcode"
+        tooltip="Descargar etiquetas"
+        class="bordered"
+        (click)="labels.open([{ product: p, quantity: p.stock > 0 ? p.stock : 1 }], p.sku)"
+      ></button>
+      <a
+        appIconButton
+        icon="edit"
+        tooltip="Modificar"
+        class="bordered"
+        [routerLink]="['/inventory', p.id, 'edit']"
+      ></a>
+      <button
+        appIconButton
+        icon="delete"
+        tooltip="Eliminar"
+        class="bordered danger"
+        (click)="deleteProduct.open(p)"
+      ></button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <app-gallery [images]="images.of(p.id)" [icon]="categories.icon(p.category)" [name]="p.name" />
+    <dl>
+      <div>
+        <dt>SKU</dt>
+        <dd>{{ p.sku }}</dd>
+      </div>
+      @if (p.barcode) {
+        <div>
+          <dt>Código de barras</dt>
+          <dd>{{ p.barcode }}</dd>
+        </div>
+      }
+      <div>
+        <dt>Categoría</dt>
+        <dd class="category"><app-icon [name]="categories.icon(p.category)" />{{ p.category }}</dd>
+      </div>
+      <div>
+        <dt>Existencia</dt>
+        <dd>
+          {{ p.stock | number }}
+          @if (lowStock(p)) {
+            <span
+              class="badge"
+              role="img"
+              data-tooltip="Existencia baja"
+              aria-label="Existencia baja"
+              ><app-icon name="alert"
+            /></span>
+          }
+        </dd>
+      </div>
+      @if (reservations.reservations(p.id); as list) {
+        @if (list.length) {
+          <div>
+            <dt>Apartados para pedidos</dt>
+            <dd>
+              @for (r of list; track r.order.id) {
+                <div>
+                  <a class="folio" [routerLink]="['/orders', r.order.id]">{{ r.order.folio }}</a>
+                  {{ r.order.customer.name }}: {{ r.quantity | number }}
+                </div>
+              }
+            </dd>
+          </div>
+        }
+      }
+      <div>
+        <dt>Existencia mínima</dt>
+        <dd>{{ p.minStock | number }}</dd>
+      </div>
+      <div>
+        <dt>Costo</dt>
+        <dd>{{ p.cost | currency }}</dd>
+      </div>
+      <div>
+        <dt>Precio de venta</dt>
+        <dd>{{ p.price | currency }}</dd>
+      </div>
+      <div class="full-width">
+        <dt>Descripción</dt>
+        <dd class="description">{{ p.description || 'Sin descripción' }}</dd>
+      </div>
+      <div>
+        <dt>Agregado</dt>
+        <dd>{{ p.createdAt | date: 'medium' }}</dd>
+      </div>
+      <div>
+        <dt>Última modificación</dt>
+        <dd>{{ p.updatedAt | date: 'medium' }}</dd>
+      </div>
+    </dl>
+  </div>
+} @else if (!removed()) {
+  <h1>Producto no encontrado</h1>
+  <p>No hay ningún producto con esta dirección.</p>
+}
+
+<app-labels #labels />
+<app-delete-product #deleteProduct (removed)="onDeleted()" />

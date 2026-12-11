@@ -1,0 +1,62 @@
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1.25rem 2rem;
+  margin: 0 0 1.5rem;
+  padding: 1.5rem;
+}
+
+dt {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+dd {
+  margin: 0;
+}
+
+.difference dd {
+  color: var(--warning);
+}
+
+.zero {
+  color: var(--text-muted);
+}
+
+tfoot th {
+  border-top: 1px solid var(--border);
+  color: inherit;
+  font-size: inherit;
+}
+
+.total strong {
+  font-size: 1.25rem;
+}
+
+.time {
+  white-space: nowrap;
+}
+
+.description {
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  margin: -0.4rem 0 -0.4rem 0.25rem;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+h1 .badge {
+  margin-left: 0.5rem;
+}
+
+app-dialog {
+  p {
+    margin: 0;
+  }
+}

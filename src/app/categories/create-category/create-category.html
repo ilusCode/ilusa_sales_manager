@@ -1,0 +1,38 @@
+<app-dialog #dialog heading="Crear categoría">
+  <form [formGroup]="form" (ngSubmit)="create(field)" novalidate>
+    <label for="category-name">Nombre</label>
+    <input
+      #field
+      id="category-name"
+      type="text"
+      autocomplete="off"
+      autofocus
+      formControlName="name"
+      (input)="onNameInput(field.value)"
+      [attr.aria-invalid]="!!error()"
+      aria-describedby="category-name-error"
+    />
+    <p class="error" id="category-name-error" role="alert">{{ error() }}</p>
+    <fieldset>
+      <legend>Icono</legend>
+      <div class="icons">
+        @for (i of icons; track i.icon) {
+          <label [attr.data-tooltip]="i.name">
+            <input
+              type="radio"
+              name="category-icon"
+              [attr.aria-label]="i.name"
+              [checked]="icon() === i.icon"
+              (change)="select(i.icon)"
+            />
+            <app-icon [name]="i.icon" />
+          </label>
+        }
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button class="button" type="submit" [disabled]="submission.inProgress()">Crear</button>
+      <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+    </div>
+  </form>
+</app-dialog>
