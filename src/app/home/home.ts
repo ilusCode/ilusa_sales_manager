@@ -6,7 +6,7 @@ import { Component } from '@angular/core';
   host: { class: 'home' },
   template: `
     <h1>
-      <img src="logo.webp" width="1536" height="1024" alt="Ilusia, tienda de productos diversos" />
+      <img src="logo.webp" width="3840" height="2560" alt="Ilusia, tienda de productos diversos" />
     </h1>
   `,
   styleUrl: './home.scss',
