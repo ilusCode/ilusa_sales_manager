@@ -16,83 +16,103 @@
     <p>Aún no hay descuentos. Crea el primero y podrás aplicarlo al cobrar una venta.</p>
   </div>
 } @else {
-  <div class="panel table">
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Código</th>
-          <th scope="col">Nombre</th>
-          <th scope="col">Descuento</th>
-          <th scope="col">Se aplica a</th>
-          <th scope="col">Vigencia</th>
-          <th scope="col">Estado</th>
-          <th scope="col" class="number">Funciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (d of paginator.visible(); track d.id) {
-          <tr appRowLink>
-            <td class="nowrap">
-              <a class="folio" [routerLink]="['/discounts', d.id, 'edit']">{{ d.code }}</a>
-            </td>
-            <td class="name">{{ d.name }}</td>
-            <td class="nowrap">{{ valueText(d, locale) }}</td>
-            <td>
-              {{ scopeText(d) }}
-              @if (d.minPurchase) {
-                <div class="note">Compra mínima: {{ d.minPurchase | currency }}</div>
-              }
-            </td>
-            <td>{{ validityText(d, locale) }}</td>
-            <td>
-              <span
-                class="status"
-                role="img"
-                [attr.data-status]="status(d)"
-                [attr.data-tooltip]="statusNames[status(d)]"
-                [attr.aria-label]="statusNames[status(d)]"
-              >
-                <app-icon [name]="status(d)" />
-              </span>
-            </td>
-            <td>
-              <div class="buttons">
-                <button
-                  class="icon-button"
-                  [class.success]="d.active"
-                  type="button"
-                  [attr.data-tooltip]="d.active ? 'Desactivar' : 'Activar'"
-                  [attr.aria-label]="(d.active ? 'Desactivar ' : 'Activar ') + d.name"
-                  (click)="setActive(d)"
-                >
-                  <app-icon name="power" />
-                </button>
-                <a
-                  class="icon-button"
-                  data-tooltip="Modificar"
-                  [routerLink]="['/discounts', d.id, 'edit']"
-                  [attr.aria-label]="'Modificar ' + d.name"
-                >
-                  <app-icon name="edit" />
-                </a>
-                <button
-                  class="icon-button danger"
-                  type="button"
-                  data-tooltip="Eliminar"
-                  [attr.aria-label]="'Eliminar ' + d.name"
-                  (click)="confirm(d)"
-                >
-                  <app-icon name="delete" />
-                </button>
-              </div>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
+  <div class="filters">
+    <input
+      #searchInput
+      type="search"
+      aria-label="Buscar por código o nombre"
+      placeholder="Buscar por código o nombre"
+      [value]="search()"
+      (input)="search.set(searchInput.value)"
+    />
   </div>
 
-  <app-pagination [paginator]="paginator" />
+  @if (filtered().length === 0) {
+    <div class="panel empty">
+      <p>Ningún descuento coincide con la búsqueda.</p>
+      <button class="button secondary" type="button" (click)="search.set('')">
+        Quitar búsqueda
+      </button>
+    </div>
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Descuento</th>
+            <th scope="col">Se aplica a</th>
+            <th scope="col">Vigencia</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="number">Funciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of paginator.visible(); track d.id) {
+            <tr appRowLink>
+              <td class="nowrap">
+                <a class="folio" [routerLink]="['/discounts', d.id, 'edit']">{{ d.code }}</a>
+              </td>
+              <td class="name">{{ d.name }}</td>
+              <td class="nowrap">{{ valueText(d, locale) }}</td>
+              <td>
+                {{ scopeText(d) }}
+                @if (d.minPurchase) {
+                  <div class="note">Compra mínima: {{ d.minPurchase | currency }}</div>
+                }
+              </td>
+              <td>{{ validityText(d, locale) }}</td>
+              <td>
+                <span
+                  class="status"
+                  role="img"
+                  [attr.data-status]="status(d)"
+                  [attr.data-tooltip]="statusNames[status(d)]"
+                  [attr.aria-label]="statusNames[status(d)]"
+                >
+                  <app-icon [name]="status(d)" />
+                </span>
+              </td>
+              <td>
+                <div class="buttons">
+                  <button
+                    class="icon-button"
+                    [class.success]="d.active"
+                    type="button"
+                    [attr.data-tooltip]="d.active ? 'Desactivar' : 'Activar'"
+                    [attr.aria-label]="(d.active ? 'Desactivar ' : 'Activar ') + d.name"
+                    (click)="setActive(d)"
+                  >
+                    <app-icon name="power" />
+                  </button>
+                  <a
+                    class="icon-button"
+                    data-tooltip="Modificar"
+                    [routerLink]="['/discounts', d.id, 'edit']"
+                    [attr.aria-label]="'Modificar ' + d.name"
+                  >
+                    <app-icon name="edit" />
+                  </a>
+                  <button
+                    class="icon-button danger"
+                    type="button"
+                    data-tooltip="Eliminar"
+                    [attr.aria-label]="'Eliminar ' + d.name"
+                    (click)="confirm(d)"
+                  >
+                    <app-icon name="delete" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [paginator]="paginator" />
+  }
 }
 
 <dialog #dialog aria-labelledby="delete-discount-title" aria-describedby="delete-discount-text">

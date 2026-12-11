@@ -14,6 +14,7 @@ import { Icon } from '../../icon';
 import { Pagination } from '../../pagination/pagination';
 import { Paginator } from '../../pagination/paginator';
 import { RowLink } from '../../row-link';
+import { normalize } from '../../text';
 import { Discount, status, STATUSES, scopeText, valueText, validityText } from '../discount';
 import { DiscountsService } from '../discounts.service';
 
@@ -33,7 +34,14 @@ export class DiscountList {
       a.name.localeCompare(b.name, 'es', { numeric: true }),
     ),
   );
-  protected readonly paginator = new Paginator(this.discounts, () => null);
+  protected readonly search = signal('');
+  protected readonly filtered = computed(() => {
+    const text = normalize(this.search());
+    return this.discounts().filter(
+      (d) => !text || normalize(`${d.code ?? ''} ${d.name}`).includes(text),
+    );
+  });
+  protected readonly paginator = new Paginator(this.filtered, () => this.search());
 
   protected readonly status = status;
   protected readonly statusNames = STATUSES;
