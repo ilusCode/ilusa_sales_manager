@@ -3,6 +3,7 @@ import { ScanFeedback } from '../../scan/scan-feedback';
 import { ScanStatus } from '../../scan/scan-status';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
 import { Router, RouterLink } from '@angular/router';
 import { CategoriesService } from '../../categories/categories.service';
@@ -31,6 +32,7 @@ const byName = (a: { name: string }, b: { name: string }) =>
 @Component({
   selector: 'app-order-form',
   imports: [
+    BackLink,
     IconButton,
     ScanStatus,
     CurrencyPipe,

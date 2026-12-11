@@ -4,6 +4,7 @@ import { ScanFeedback } from '../../scan/scan-feedback';
 import { ScanStatus } from '../../scan/scan-status';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID, signal } from '@angular/core';
+import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
 import { Router, RouterLink } from '@angular/router';
 import { CategoriesService } from '../../categories/categories.service';
@@ -34,6 +35,7 @@ import { SaleInput, SalesService } from '../sales.service';
 @Component({
   selector: 'app-new-sale',
   imports: [
+    BackLink,
     IconButton,
     ScanStatus,
     CurrencyPipe,

@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
+import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { Movement, movementsOf, orderMovements } from '../../cash/cash-cut';
@@ -33,6 +34,7 @@ const CONCEPTS: Record<Movement['type'], string> = {
 @Component({
   selector: 'app-customer-detail',
   imports: [
+    BackLink,
     IconButton,
     CurrencyPipe,
     DatePipe,

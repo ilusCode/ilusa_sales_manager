@@ -1,6 +1,7 @@
 import { ReservationsService } from '../../orders/reservations.service';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
+import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
 import { Router, RouterLink } from '@angular/router';
 import { CategoriesService } from '../../categories/categories.service';
@@ -16,6 +17,7 @@ import { hasLowStock } from '../product';
 @Component({
   selector: 'app-product-detail',
   imports: [
+    BackLink,
     IconButton,
     CurrencyPipe,
     DatePipe,

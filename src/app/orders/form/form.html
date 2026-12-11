@@ -1,8 +1,6 @@
-<p>
-  <a class="back" [routerLink]="id() && !notFound() ? ['/orders', id()] : '/orders'"
-    ><app-icon name="back" />{{ id() && !notFound() ? 'Volver al pedido' : 'Volver a pedidos' }}</a
-  >
-</p>
+<app-back-link [to]="id() && !notFound() ? ['/orders', id()] : '/orders'">{{
+  id() && !notFound() ? 'Volver al pedido' : 'Volver a pedidos'
+}}</app-back-link>
 
 @if (notFound()) {
   <h1>Pedido no encontrado</h1>

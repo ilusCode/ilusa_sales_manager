@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -35,6 +36,7 @@ const notBlank = Validators.pattern(/\S/);
 @Component({
   selector: 'app-product-form',
   imports: [
+    BackLink,
     IconButton,
     CreateCategory,
     Icon,

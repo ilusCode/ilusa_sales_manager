@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, input, viewChild } from '@angular/core';
+import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { CategoriesService } from '../../categories/categories.service';
@@ -18,6 +19,7 @@ import { PurchasesService } from '../purchases.service';
 @Component({
   selector: 'app-purchase-detail',
   imports: [
+    BackLink,
     IconButton,
     Labels,
     CurrencyPipe,

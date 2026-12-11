@@ -1,6 +1,4 @@
-<p>
-  <a class="back" [routerLink]="backLink()"><app-icon name="back" />Volver</a>
-</p>
+<app-back-link [to]="backLink()">Volver</app-back-link>
 
 @if (notFound()) {
   <h1>Producto no encontrado</h1>

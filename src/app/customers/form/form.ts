@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { BackLink } from '../../ui/back-link';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { Icon } from '../../icon';
 import { Submission } from '../../data/submission';
 import { OrderDraft } from '../../orders/order-draft.service';
 import { CartService } from '../../sales/cart.service';
@@ -24,7 +24,7 @@ const ORIGINS: Record<string, { link: string; text: string }> = {
 
 @Component({
   selector: 'app-customer-form',
-  imports: [Icon, ReactiveFormsModule, RouterLink],
+  imports: [BackLink, ReactiveFormsModule, RouterLink],
   templateUrl: './form.html',
   styleUrl: './form.scss',
 })

@@ -9,12 +9,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
-import { RouterLink } from '@angular/router';
 import { Submission } from '../../data/submission';
 import { Receipt } from '../../downloads/receipt/receipt';
 import { Ticket } from '../../downloads/ticket';
-import { Icon } from '../../icon';
 import { PAYMENT_METHODS, PaymentMethod, sum } from '../../sales/sale';
 import { ExpenseForm } from '../expense-form/expense-form';
 import { Amounts, cashDifference, DayCut, Expense, netOf, netTotal } from '../cash-cut';
@@ -26,6 +25,7 @@ import { CountCash } from '../count-cash/count-cash';
 @Component({
   selector: 'app-cash-cut-detail',
   imports: [
+    BackLink,
     IconButton,
     ExpenseForm,
     CashStatus,
@@ -33,9 +33,7 @@ import { CountCash } from '../count-cash/count-cash';
     CurrencyPipe,
     DatePipe,
     DecimalPipe,
-    Icon,
     Receipt,
-    RouterLink,
   ],
   templateUrl: './detail.html',
   styleUrl: './detail.scss',

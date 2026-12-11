@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
 import { CategoriesService } from '../../categories/categories.service';
@@ -44,6 +45,7 @@ import { OrdersService } from '../orders.service';
 @Component({
   selector: 'app-order-detail',
   imports: [
+    BackLink,
     IconButton,
     CurrencyPipe,
     DatePipe,

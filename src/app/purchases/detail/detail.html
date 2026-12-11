@@ -1,8 +1,4 @@
-<p>
-  <a class="back" routerLink="/inventory/purchases"
-    ><app-icon name="back" />Volver a las entradas</a
-  >
-</p>
+<app-back-link to="/inventory/purchases">Volver a las entradas</app-back-link>
 
 @if (purchase(); as p) {
   <div class="page-header">

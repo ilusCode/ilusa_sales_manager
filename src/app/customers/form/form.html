@@ -1,6 +1,4 @@
-<p>
-  <a class="back" [routerLink]="backLink()"> <app-icon name="back" />{{ backText() }} </a>
-</p>
+<app-back-link [to]="backLink()">{{ backText() }}</app-back-link>
 
 @if (notFound()) {
   <h1>Cliente no encontrado</h1>
