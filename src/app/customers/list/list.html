@@ -97,16 +97,7 @@
   }
 }
 
-<dialog #dialog aria-labelledby="delete-customer-title" aria-describedby="delete-customer-text">
-  <h2 id="delete-customer-title">¿Eliminar este cliente?</h2>
-  <button
-    appIconButton
-    icon="close"
-    tooltip="Cerrar"
-    class="close"
-    autofocus
-    (click)="close()"
-  ></button>
+<app-dialog #dialog heading="¿Eliminar este cliente?" describedBy="delete-customer-text">
   <p id="delete-customer-text">
     Se eliminará <strong>{{ toRemove()?.name }}</strong> con todos sus datos. Las ventas que ya se
     le hicieron conservan su nombre. Esta acción no se puede deshacer.
@@ -129,4 +120,4 @@
     </button>
     <button class="button secondary" type="button" (click)="close()">Cancelar</button>
   </div>
-</dialog>
+</app-dialog>

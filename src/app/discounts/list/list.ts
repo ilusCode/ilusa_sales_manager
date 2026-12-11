@@ -1,13 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
-import {
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  LOCALE_ID,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { SearchInput } from '../../ui/search-input';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
@@ -22,13 +15,13 @@ import { DiscountsService } from '../discounts.service';
 
 @Component({
   selector: 'app-discount-list',
-  imports: [SearchInput, IconButton, CurrencyPipe, Icon, Pagination, RouterLink, RowLink],
+  imports: [Dialog, SearchInput, IconButton, CurrencyPipe, Icon, Pagination, RouterLink, RowLink],
   templateUrl: './list.html',
   styleUrl: './list.scss',
 })
 export class DiscountList {
   private readonly service = inject(DiscountsService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
   protected readonly locale = inject(LOCALE_ID);
 
   protected readonly discounts = computed(() =>
@@ -64,11 +57,11 @@ export class DiscountList {
   protected confirm(d: Discount): void {
     this.toRemove.set(d);
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async remove(): Promise<void> {

@@ -1,4 +1,5 @@
-import { Component, computed, ElementRef, inject, output, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, output, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import {
   AbstractControl,
   FormControl,
@@ -14,13 +15,13 @@ import { CategoriesService } from '../categories.service';
 /** Dialog to create a category. Opened with `open()`; it must be placed outside other forms. */
 @Component({
   selector: 'app-create-category',
-  imports: [Icon, ReactiveFormsModule],
+  imports: [Dialog, Icon, ReactiveFormsModule],
   templateUrl: './create-category.html',
   styleUrl: './create-category.scss',
 })
 export class CreateCategory {
   private readonly service = inject(CategoriesService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
 
   /** Emits the name of the created category. */
   readonly created = output<string>();
@@ -49,7 +50,7 @@ export class CreateCategory {
     this.text.set('');
     this.selected.set(null);
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected onNameInput(name: string): void {
@@ -62,7 +63,7 @@ export class CreateCategory {
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async create(field: HTMLInputElement): Promise<void> {

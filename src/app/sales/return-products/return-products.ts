@@ -1,5 +1,6 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { IconButton } from '../../ui/icon-button';
 import { Submission } from '../../data/submission';
 import { ProductName } from '../../product-name';
@@ -19,13 +20,13 @@ import { SalesService } from '../sales.service';
 /** Dialog to return part of a sale that was already paid. Opened with `open(sale)`. */
 @Component({
   selector: 'app-return-products',
-  imports: [IconButton, CurrencyPipe, DecimalPipe, ProductName],
+  imports: [Dialog, IconButton, CurrencyPipe, DecimalPipe, ProductName],
   templateUrl: './return-products.html',
   styleUrl: './return-products.scss',
 })
 export class ReturnProducts {
   private readonly sales = inject(SalesService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
   private readonly amountField = viewChild.required<ElementRef<HTMLInputElement>>('amountField');
 
   private readonly id = signal('');
@@ -67,11 +68,11 @@ export class ReturnProducts {
     this.paymentMethod.set(method === 'pending' ? 'cash' : method);
     this.restock.set(true);
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected change(productId: string, quantity: number): void {

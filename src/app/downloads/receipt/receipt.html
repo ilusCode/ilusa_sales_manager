@@ -1,6 +1,4 @@
-<dialog #dialog aria-labelledby="receipt-title">
-  <h2 id="receipt-title">{{ ticket()?.title }}</h2>
-  <button appIconButton icon="close" tooltip="Cerrar" class="close" (click)="close()"></button>
+<app-dialog #dialog [heading]="ticket()?.title ?? ''">
   <div class="ticket" tabindex="0" role="group" aria-label="Contenido del comprobante">
     <img [src]="logo.src" [width]="logo.width" [height]="logo.height" alt="Ilusia" />
     @for (r of ticket()?.rows; track $index) {
@@ -27,4 +25,4 @@
       ></button>
     }
   </div>
-</dialog>
+</app-dialog>

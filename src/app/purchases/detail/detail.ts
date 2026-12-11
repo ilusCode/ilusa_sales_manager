@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, ElementRef, inject, input, viewChild } from '@angular/core';
+import { Component, computed, inject, input, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
@@ -19,6 +20,7 @@ import { PurchasesService } from '../purchases.service';
 @Component({
   selector: 'app-purchase-detail',
   imports: [
+    Dialog,
     BackLink,
     IconButton,
     Labels,
@@ -38,7 +40,7 @@ export class PurchaseDetail {
   private readonly service = inject(PurchasesService);
   private readonly categories = inject(CategoriesService);
   private readonly inventory = inject(InventoryService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
   protected readonly images = inject(ImagesService);
 
   readonly id = input.required<string>();
@@ -83,11 +85,11 @@ export class PurchaseDetail {
 
   protected confirm(): void {
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async cancel(): Promise<void> {

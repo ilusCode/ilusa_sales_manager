@@ -1,6 +1,4 @@
-<dialog #dialog aria-labelledby="due-date-title">
-  <h2 id="due-date-title">Fecha límite de pago</h2>
-  <button appIconButton icon="close" tooltip="Cerrar" class="close" (click)="close()"></button>
+<app-dialog #dialog heading="Fecha límite de pago">
   <p>
     Venta {{ sale()?.folio }}
     @if (sale()?.customer; as c) {
@@ -35,4 +33,4 @@
       <button class="button secondary" type="button" (click)="close()">Cancelar</button>
     </div>
   </form>
-</dialog>
+</app-dialog>

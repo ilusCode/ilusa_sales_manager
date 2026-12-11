@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, ElementRef, inject, output, signal, viewChild } from '@angular/core';
-import { IconButton } from '../../ui/icon-button';
+import { Component, computed, inject, output, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { Submission } from '../../data/submission';
 import { InventoryService } from '../inventory.service';
 import { Product, canDelete } from '../product';
@@ -8,13 +8,13 @@ import { Product, canDelete } from '../product';
 /** Dialog that asks for confirmation before deleting. Opened with `open(product)`. */
 @Component({
   selector: 'app-delete-product',
-  imports: [IconButton, DecimalPipe],
+  imports: [Dialog, DecimalPipe],
   templateUrl: './delete-product.html',
   styleUrl: './delete-product.scss',
 })
 export class DeleteProduct {
   private readonly inventory = inject(InventoryService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
 
   /** Emits the removed product. */
   readonly removed = output<Product>();
@@ -34,11 +34,11 @@ export class DeleteProduct {
   open(product: Product): void {
     this.selected.set(product);
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async remove(): Promise<void> {

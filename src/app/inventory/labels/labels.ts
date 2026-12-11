@@ -1,14 +1,6 @@
 import { DecimalPipe, formatCurrency, formatDate } from '@angular/common';
-import {
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  LOCALE_ID,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { IconButton } from '../../ui/icon-button';
+import { Component, computed, inject, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { download } from '../../downloads/download';
 import { createLabels, Label, LABELS_PER_PAGE } from '../../downloads/labels';
 import { NotificationsService } from '../../notifications/notifications.service';
@@ -29,12 +21,12 @@ export interface LabelRequest {
  */
 @Component({
   selector: 'app-labels',
-  imports: [IconButton, DecimalPipe],
+  imports: [Dialog, DecimalPipe],
   templateUrl: './labels.html',
   styleUrls: ['../../cash/dialog.scss', './labels.scss'],
 })
 export class Labels {
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
   private readonly notifications = inject(NotificationsService);
   private readonly locale = inject(LOCALE_ID);
 
@@ -63,7 +55,7 @@ export class Labels {
     );
     this.name = name;
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected setQuantity(id: string, quantity: number): void {
@@ -72,7 +64,7 @@ export class Labels {
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected code(product: Product): string {

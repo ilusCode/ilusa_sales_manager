@@ -307,20 +307,7 @@
 <app-due-date #dueDate />
 <app-return-products #returnProducts />
 
-<dialog
-  #paymentDialog
-  aria-labelledby="remove-payment-title"
-  aria-describedby="remove-payment-text"
->
-  <h2 id="remove-payment-title">¿Quitar este pago?</h2>
-  <button
-    appIconButton
-    icon="close"
-    tooltip="Cerrar"
-    class="close"
-    autofocus
-    (click)="closePaymentDialog()"
-  ></button>
+<app-dialog #paymentDialog heading="¿Quitar este pago?" describedBy="remove-payment-text">
   <p id="remove-payment-text">
     Se quitará el pago de <strong>{{ paymentToRemove()?.amount | currency }}</strong> y la venta
     volverá a deber esa cantidad.
@@ -337,10 +324,9 @@
     </button>
     <button class="button secondary" type="button" (click)="closePaymentDialog()">Cancelar</button>
   </div>
-</dialog>
+</app-dialog>
 
-<dialog #dialog aria-labelledby="cancel-title" aria-describedby="cancel-text">
-  <h2 id="cancel-title">¿Cancelar esta venta?</h2>
+<app-dialog #dialog heading="¿Cancelar esta venta?" describedBy="cancel-text">
   <p id="cancel-text">
     Los productos de la venta <strong>{{ sale()?.folio }}</strong> volverán al inventario. Esta
     acción no se puede deshacer.
@@ -364,4 +350,4 @@
       <app-icon name="back" />Volver
     </button>
   </div>
-</dialog>
+</app-dialog>

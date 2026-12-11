@@ -1,6 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { IconButton } from '../../ui/icon-button';
+import { Dialog } from '../../ui/dialog';
 import { Submission } from '../../data/submission';
 import { netOf } from '../cash-cut';
 import { CashService } from '../cash.service';
@@ -8,13 +8,13 @@ import { CashService } from '../cash.service';
 /** Dialog to enter the cash there is in the drawer. Opened with `open(day)`. */
 @Component({
   selector: 'app-count-cash',
-  imports: [IconButton, CurrencyPipe, DatePipe],
+  imports: [Dialog, CurrencyPipe, DatePipe],
   templateUrl: './count-cash.html',
   styleUrl: '../dialog.scss',
 })
 export class CountCash {
   private readonly cash = inject(CashService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
 
   protected readonly day = signal('');
@@ -30,12 +30,12 @@ export class CountCash {
     this.error.set('');
     const field = this.field().nativeElement;
     field.value = String(this.cash.get(day)?.counted ?? '');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
     field.select();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async save(): Promise<void> {

@@ -290,20 +290,7 @@
 <app-record-payment #recordPayment />
 <app-deliver-order #deliverOrder />
 
-<dialog
-  #depositDialog
-  aria-labelledby="remove-deposit-title"
-  aria-describedby="remove-deposit-text"
->
-  <h2 id="remove-deposit-title">¿Quitar este anticipo?</h2>
-  <button
-    appIconButton
-    icon="close"
-    tooltip="Cerrar"
-    class="close"
-    autofocus
-    (click)="closeDepositDialog()"
-  ></button>
+<app-dialog #depositDialog heading="¿Quitar este anticipo?" describedBy="remove-deposit-text">
   <p id="remove-deposit-text">
     Se quitará el anticipo de <strong>{{ depositToRemove()?.amount | currency }}</strong>, como si
     nunca se hubiera recibido.
@@ -320,18 +307,9 @@
     </button>
     <button class="button secondary" type="button" (click)="closeDepositDialog()">Cancelar</button>
   </div>
-</dialog>
+</app-dialog>
 
-<dialog #dialog aria-labelledby="cancel-title" aria-describedby="cancel-text">
-  <h2 id="cancel-title">¿Cancelar este pedido?</h2>
-  <button
-    appIconButton
-    icon="close"
-    tooltip="Cerrar"
-    class="close"
-    autofocus
-    (click)="close()"
-  ></button>
+<app-dialog #dialog heading="¿Cancelar este pedido?" describedBy="cancel-text">
   <p id="cancel-text">
     El pedido <strong>{{ order()?.folio }}</strong> ya no se entregará. Esta acción no se puede
     deshacer.
@@ -363,4 +341,4 @@
       <app-icon name="back" />Volver
     </button>
   </div>
-</dialog>
+</app-dialog>

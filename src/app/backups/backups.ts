@@ -1,13 +1,6 @@
 import { DatePipe, formatNumber } from '@angular/common';
-import {
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  LOCALE_ID,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { Dialog } from '../ui/dialog';
 import { IconButton } from '../ui/icon-button';
 import { Api, Backup, BackupList } from '../data/api';
 import { Submission } from '../data/submission';
@@ -17,7 +10,7 @@ import { Paginator } from '../pagination/paginator';
 
 @Component({
   selector: 'app-backups',
-  imports: [IconButton, DatePipe, Pagination],
+  imports: [Dialog, IconButton, DatePipe, Pagination],
   templateUrl: './backups.html',
   styleUrl: './backups.scss',
 })
@@ -25,7 +18,7 @@ export class BackupsPage {
   private readonly api = inject(Api);
   private readonly notifications = inject(NotificationsService);
   private readonly locale = inject(LOCALE_ID);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
 
   /** `undefined` until it is read. */
   protected readonly list = signal<BackupList | undefined>(undefined);
@@ -63,11 +56,11 @@ export class BackupsPage {
   protected confirm(backup: Backup): void {
     this.toRestore.set(backup);
     this.restoring.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async restore(): Promise<void> {

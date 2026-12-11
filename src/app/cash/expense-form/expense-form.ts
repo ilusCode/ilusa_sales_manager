@@ -1,5 +1,5 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { IconButton } from '../../ui/icon-button';
+import { Dialog } from '../../ui/dialog';
 import { Submission } from '../../data/submission';
 import { toCents } from '../../sales/sale';
 import { Expense } from '../cash-cut';
@@ -8,13 +8,13 @@ import { CashService } from '../cash.service';
 /** Dialog to record or change money taken out of the cash drawer. Opened with `open(expense?)`. */
 @Component({
   selector: 'app-expense-form',
-  imports: [IconButton],
+  imports: [Dialog],
   templateUrl: './expense-form.html',
   styleUrl: '../dialog.scss',
 })
 export class ExpenseForm {
   private readonly cash = inject(CashService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
   private readonly description = viewChild.required<ElementRef<HTMLInputElement>>('description');
   private readonly amount = viewChild.required<ElementRef<HTMLInputElement>>('amount');
 
@@ -29,11 +29,11 @@ export class ExpenseForm {
     this.description().nativeElement.value = expense?.description ?? '';
     this.amount().nativeElement.value = String(expense?.amount ?? '');
     this.clearErrors();
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected clearErrors(): void {

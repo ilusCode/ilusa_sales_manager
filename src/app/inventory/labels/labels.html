@@ -1,6 +1,4 @@
-<dialog #dialog aria-labelledby="labels-title" aria-describedby="labels-text">
-  <h2 id="labels-title">Etiquetas con código de barras</h2>
-  <button appIconButton icon="close" tooltip="Cerrar" class="close" (click)="close()"></button>
+<app-dialog #dialog heading="Etiquetas con código de barras" describedBy="labels-text">
   <div id="labels-text">
     @if (rows().length === 1) {
       @let p = rows()[0].product;
@@ -70,4 +68,4 @@
     <button class="button" type="button" (click)="download()">Descargar</button>
     <button class="button secondary" type="button" (click)="close()">Cancelar</button>
   </div>
-</dialog>
+</app-dialog>

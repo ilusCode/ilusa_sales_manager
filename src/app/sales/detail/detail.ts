@@ -1,14 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import {
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  input,
-  LOCALE_ID,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject, input, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
@@ -54,6 +46,7 @@ import { SalesService } from '../sales.service';
 @Component({
   selector: 'app-sale-detail',
   imports: [
+    Dialog,
     BackLink,
     IconButton,
     Receipt,
@@ -82,9 +75,8 @@ export class SaleDetail {
   private readonly categories = inject(CategoriesService);
   private readonly customers = inject(CustomersService);
   private readonly inventory = inject(InventoryService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-  private readonly paymentDialog =
-    viewChild.required<ElementRef<HTMLDialogElement>>('paymentDialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
+  private readonly paymentDialog = viewChild.required<Dialog>('paymentDialog');
 
   protected readonly images = inject(ImagesService);
 
@@ -144,21 +136,21 @@ export class SaleDetail {
 
   protected confirm(): void {
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected confirmRemove(payment: Payment): void {
     this.paymentToRemove.set(payment);
     this.error.set('');
-    this.paymentDialog().nativeElement.showModal();
+    this.paymentDialog().open();
   }
 
   protected closePaymentDialog(): void {
-    this.paymentDialog().nativeElement.close();
+    this.paymentDialog().close();
   }
 
   protected async removePayment(): Promise<void> {

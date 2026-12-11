@@ -163,16 +163,7 @@
 <app-receipt #receipt />
 <app-count-cash #countCash />
 
-<dialog #dialog aria-labelledby="delete-expense-title" aria-describedby="delete-expense-text">
-  <h2 id="delete-expense-title">¿Eliminar este gasto?</h2>
-  <button
-    appIconButton
-    icon="close"
-    tooltip="Cerrar"
-    class="close"
-    autofocus
-    (click)="close()"
-  ></button>
+<app-dialog #dialog heading="¿Eliminar este gasto?" describedBy="delete-expense-text">
   <p id="delete-expense-text">
     Se eliminará <strong>{{ toRemove()?.description }}</strong> por
     <strong>{{ toRemove()?.amount | currency }}</strong>. Esta acción no se puede deshacer.
@@ -189,4 +180,4 @@
     </button>
     <button class="button secondary" type="button" (click)="close()">Cancelar</button>
   </div>
-</dialog>
+</app-dialog>

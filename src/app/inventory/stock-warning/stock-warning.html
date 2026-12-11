@@ -1,15 +1,8 @@
-<dialog #dialog aria-labelledby="stock-warning-title" aria-describedby="stock-warning-text">
-  <h2 id="stock-warning-title">
-    {{ raised() ? 'No puedes aumentar la existencia' : '¿Disminuir la existencia?' }}
-  </h2>
-  <button
-    appIconButton
-    icon="close"
-    tooltip="Cerrar"
-    class="close"
-    autofocus
-    (click)="close()"
-  ></button>
+<app-dialog
+  #dialog
+  [heading]="raised() ? 'No puedes aumentar la existencia' : '¿Disminuir la existencia?'"
+  describedBy="stock-warning-text"
+>
   <div id="stock-warning-text">
     @if (raised()) {
       <p>
@@ -78,4 +71,4 @@
       <button class="button secondary" type="button" (click)="close()">Cancelar</button>
     }
   </div>
-</dialog>
+</app-dialog>

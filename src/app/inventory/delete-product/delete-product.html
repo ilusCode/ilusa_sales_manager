@@ -1,15 +1,8 @@
-<dialog #dialog aria-labelledby="delete-product-title" aria-describedby="delete-product-text">
-  <h2 id="delete-product-title">
-    {{ locked() ? 'No se puede eliminar' : '¿Eliminar este producto?' }}
-  </h2>
-  <button
-    appIconButton
-    icon="close"
-    tooltip="Cerrar"
-    class="close"
-    autofocus
-    (click)="close()"
-  ></button>
+<app-dialog
+  #dialog
+  [heading]="locked() ? 'No se puede eliminar' : '¿Eliminar este producto?'"
+  describedBy="delete-product-text"
+>
   <p id="delete-product-text">
     @if (locked()) {
       <strong>{{ product()?.name }}</strong> (SKU {{ product()?.sku }}) todavía tiene existencia:
@@ -33,4 +26,4 @@
       <button class="button secondary" type="button" (click)="close()">Cancelar</button>
     </div>
   }
-</dialog>
+</app-dialog>

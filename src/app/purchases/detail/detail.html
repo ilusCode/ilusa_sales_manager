@@ -107,16 +107,7 @@
   <p>No hay ninguna entrada con esta dirección.</p>
 }
 
-<dialog #dialog aria-labelledby="cancel-title" aria-describedby="cancel-text">
-  <h2 id="cancel-title">¿Cancelar esta entrada?</h2>
-  <button
-    appIconButton
-    icon="close"
-    tooltip="Cerrar"
-    class="close"
-    autofocus
-    (click)="close()"
-  ></button>
+<app-dialog #dialog heading="¿Cancelar esta entrada?" describedBy="cancel-text">
   <p id="cancel-text">
     @if (missing().length) {
       No se puede cancelar porque ya se vendieron algunos artículos. Falta existencia de:
@@ -145,4 +136,4 @@
       <app-icon name="back" />Volver
     </button>
   </div>
-</dialog>
+</app-dialog>

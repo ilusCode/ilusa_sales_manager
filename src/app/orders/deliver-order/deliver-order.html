@@ -1,6 +1,4 @@
-<dialog #dialog aria-labelledby="deliver-order-title">
-  <h2 id="deliver-order-title">Entregar pedido</h2>
-  <button appIconButton icon="close" tooltip="Cerrar" class="close" (click)="close()"></button>
+<app-dialog #dialog heading="Entregar pedido">
   <p>
     Pedido {{ order()?.folio }} de <strong>{{ order()?.customer?.name }}</strong>
   </p>
@@ -68,4 +66,4 @@
       </div>
     </form>
   }
-</dialog>
+</app-dialog>

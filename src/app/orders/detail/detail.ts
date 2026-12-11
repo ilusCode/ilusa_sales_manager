@@ -1,15 +1,7 @@
 import { ReservationsService } from '../reservations.service';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import {
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  input,
-  LOCALE_ID,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject, input, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
@@ -45,6 +37,7 @@ import { OrdersService } from '../orders.service';
 @Component({
   selector: 'app-order-detail',
   imports: [
+    Dialog,
     BackLink,
     IconButton,
     CurrencyPipe,
@@ -73,9 +66,8 @@ export class OrderDetail {
   private readonly categories = inject(CategoriesService);
   private readonly customers = inject(CustomersService);
   private readonly inventory = inject(InventoryService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-  private readonly depositDialog =
-    viewChild.required<ElementRef<HTMLDialogElement>>('depositDialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
+  private readonly depositDialog = viewChild.required<Dialog>('depositDialog');
   protected readonly images = inject(ImagesService);
 
   readonly id = input.required<string>();
@@ -136,11 +128,11 @@ export class OrderDetail {
   protected confirm(): void {
     this.refund.set(true);
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async cancel(): Promise<void> {
@@ -151,11 +143,11 @@ export class OrderDetail {
   protected confirmRemove(deposit: Payment): void {
     this.depositToRemove.set(deposit);
     this.error.set('');
-    this.depositDialog().nativeElement.showModal();
+    this.depositDialog().open();
   }
 
   protected closeDepositDialog(): void {
-    this.depositDialog().nativeElement.close();
+    this.depositDialog().close();
   }
 
   protected async removeDeposit(): Promise<void> {

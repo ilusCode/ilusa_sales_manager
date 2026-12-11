@@ -104,16 +104,7 @@
   }
 }
 
-<dialog #dialog aria-labelledby="delete-discount-title" aria-describedby="delete-discount-text">
-  <h2 id="delete-discount-title">¿Eliminar este descuento?</h2>
-  <button
-    appIconButton
-    icon="close"
-    tooltip="Cerrar"
-    class="close"
-    autofocus
-    (click)="close()"
-  ></button>
+<app-dialog #dialog heading="¿Eliminar este descuento?" describedBy="delete-discount-text">
   <p id="delete-discount-text">
     Se eliminará <strong>{{ toRemove()?.code }} {{ toRemove()?.name }}</strong
     >. Las ventas que ya lo usaron no cambian. Esta acción no se puede deshacer.
@@ -130,4 +121,4 @@
     </button>
     <button class="button secondary" type="button" (click)="close()">Cancelar</button>
   </div>
-</dialog>
+</app-dialog>

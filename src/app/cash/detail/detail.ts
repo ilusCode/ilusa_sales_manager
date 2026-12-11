@@ -1,14 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import {
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  input,
-  LOCALE_ID,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject, input, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { BackLink } from '../../ui/back-link';
 import { IconButton } from '../../ui/icon-button';
 import { Submission } from '../../data/submission';
@@ -25,6 +17,7 @@ import { CountCash } from '../count-cash/count-cash';
 @Component({
   selector: 'app-cash-cut-detail',
   imports: [
+    Dialog,
     BackLink,
     IconButton,
     ExpenseForm,
@@ -41,7 +34,7 @@ import { CountCash } from '../count-cash/count-cash';
 export class CashCutDetail {
   private readonly locale = inject(LOCALE_ID);
   private readonly cash = inject(CashService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
 
   readonly day = input.required<string>();
   protected readonly cut = computed(() => this.cash.get(this.day()));
@@ -75,11 +68,11 @@ export class CashCutDetail {
   protected confirm(expense: Expense): void {
     this.toRemove.set(expense);
     this.submission.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async remove(): Promise<void> {

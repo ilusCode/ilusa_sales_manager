@@ -1,5 +1,6 @@
 import { DecimalPipe, formatDate } from '@angular/common';
-import { Component, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { Component, inject, input, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { createCsv } from '../../downloads/csv';
 import { download } from '../../downloads/download';
 import { TableColumn, Table } from '../../downloads/table';
@@ -31,13 +32,13 @@ const COLUMNS: Record<keyof ProductData, Omit<TableColumn, 'title'>> = {
 /** Dialog to download products as Excel, CSV or JSON. Opened with `open()`. */
 @Component({
   selector: 'app-download-inventory',
-  imports: [DecimalPipe],
+  imports: [Dialog, DecimalPipe],
   templateUrl: './download-inventory.html',
   styleUrl: './download-inventory.scss',
 })
 export class DownloadInventory {
   private readonly notifications = inject(NotificationsService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
 
   /** Products to download, in the order they should appear. */
   readonly products = input.required<Product[]>();
@@ -48,11 +49,11 @@ export class DownloadInventory {
 
   open(): void {
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected download({ key, name }: DownloadFormat): void {

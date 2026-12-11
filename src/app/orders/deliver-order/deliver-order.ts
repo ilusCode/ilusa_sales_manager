@@ -1,7 +1,7 @@
 import { ReservationsService } from '../reservations.service';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { IconButton } from '../../ui/icon-button';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { RouterLink } from '@angular/router';
 import { Submission } from '../../data/submission';
 import { SALE_PAYMENT_METHODS, SalePaymentMethod } from '../../sales/sale';
@@ -11,14 +11,14 @@ import { OrdersService } from '../orders.service';
 /** Dialog to deliver an order, which turns it into a sale. Opened with `open(order)`. */
 @Component({
   selector: 'app-deliver-order',
-  imports: [IconButton, CurrencyPipe, DecimalPipe, RouterLink],
+  imports: [Dialog, CurrencyPipe, DecimalPipe, RouterLink],
   templateUrl: './deliver-order.html',
   styleUrls: ['../../cash/dialog.scss', './deliver-order.scss'],
 })
 export class DeliverOrder {
   private readonly service = inject(OrdersService);
   private readonly reservations = inject(ReservationsService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
 
   private readonly id = signal('');
   protected readonly order = computed(() => this.service.get(this.id()));
@@ -48,11 +48,11 @@ export class DeliverOrder {
     this.id.set(order.id);
     this.paymentMethod.set('cash');
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async save(): Promise<void> {

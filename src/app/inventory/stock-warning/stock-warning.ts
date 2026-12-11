@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, ElementRef, output, signal, viewChild } from '@angular/core';
-import { IconButton } from '../../ui/icon-button';
+import { Component, computed, output, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { RouterLink } from '@angular/router';
 
 const REASONS = {
@@ -19,12 +19,12 @@ type Reason = keyof typeof REASONS;
  */
 @Component({
   selector: 'app-stock-warning',
-  imports: [IconButton, DecimalPipe, RouterLink],
+  imports: [Dialog, DecimalPipe, RouterLink],
   templateUrl: './stock-warning.html',
   styleUrl: '../../cash/dialog.scss',
 })
 export class StockWarning {
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
 
   /** It was confirmed that the stock is lowered, for this reason. */
   readonly confirmed = output<string>();
@@ -55,11 +55,11 @@ export class StockWarning {
     this.reason.set(undefined);
     this.detail.set('');
     this.attempted.set(false);
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected confirm(): void {

@@ -1,6 +1,4 @@
-<dialog #dialog aria-labelledby="expense-form-title">
-  <h2 id="expense-form-title">{{ id() ? 'Modificar gasto' : 'Registrar gasto' }}</h2>
-  <button appIconButton icon="close" tooltip="Cerrar" class="close" (click)="close()"></button>
+<app-dialog #dialog [heading]="id() ? 'Modificar gasto' : 'Registrar gasto'">
   <p>Anota aquí el efectivo que tomes de la caja.</p>
   <form (submit)="$event.preventDefault(); save()" novalidate>
     <label class="title" for="expense-description">En qué se gastó</label>
@@ -37,4 +35,4 @@
       <button class="button secondary" type="button" (click)="close()">Cancelar</button>
     </div>
   </form>
-</dialog>
+</app-dialog>

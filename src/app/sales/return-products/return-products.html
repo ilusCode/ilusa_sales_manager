@@ -1,6 +1,4 @@
-<dialog #dialog aria-labelledby="return-products-title">
-  <h2 id="return-products-title">Devolver productos</h2>
-  <button appIconButton icon="close" tooltip="Cerrar" class="close" (click)="close()"></button>
+<app-dialog #dialog heading="Devolver productos">
   <form (submit)="$event.preventDefault(); save()" novalidate>
     <p>¿Cuántos artículos regresa el cliente de la venta {{ sale()?.folio }}?</p>
     <ul>
@@ -81,4 +79,4 @@
       <button class="button secondary" type="button" (click)="close()">Cancelar</button>
     </div>
   </form>
-</dialog>
+</app-dialog>

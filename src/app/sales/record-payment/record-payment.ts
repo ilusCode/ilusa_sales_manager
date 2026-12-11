@@ -1,6 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { IconButton } from '../../ui/icon-button';
+import { Dialog } from '../../ui/dialog';
 import { Submission } from '../../data/submission';
 import { toCents, PaymentMethod, PAYMENT_METHODS, balance, Sale } from '../sale';
 import { amountDeposited, Order, orderBalance } from '../../orders/order';
@@ -10,14 +10,14 @@ import { SalesService } from '../sales.service';
 /** Dialog to record a payment for a pending sale, or a deposit for an order. */
 @Component({
   selector: 'app-record-payment',
-  imports: [IconButton, CurrencyPipe],
+  imports: [Dialog, CurrencyPipe],
   templateUrl: './record-payment.html',
   styleUrl: './record-payment.scss',
 })
 export class RecordPayment {
   private readonly sales = inject(SalesService);
   private readonly orders = inject(OrdersService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
 
   private readonly id = signal('');
@@ -58,7 +58,7 @@ export class RecordPayment {
     this.error.set('');
     const field = this.field().nativeElement;
     field.value = Number.isNaN(amount) ? '' : String(amount);
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
     field.select();
   }
 
@@ -68,7 +68,7 @@ export class RecordPayment {
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async save(): Promise<void> {

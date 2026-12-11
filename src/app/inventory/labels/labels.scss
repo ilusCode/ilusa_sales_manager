@@ -1,5 +1,5 @@
-:host dialog:has(.products) {
-  width: min(34rem, calc(100% - 2rem));
+app-dialog:has(.products) {
+  --dialog-width: min(34rem, calc(100% - 2rem));
 }
 
 .products {

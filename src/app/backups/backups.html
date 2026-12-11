@@ -66,16 +66,7 @@
   }
 }
 
-<dialog #dialog aria-labelledby="restore-title" aria-describedby="restore-text">
-  <h2 id="restore-title">¿Restaurar este respaldo?</h2>
-  <button
-    appIconButton
-    icon="close"
-    tooltip="Cerrar"
-    class="close"
-    autofocus
-    (click)="close()"
-  ></button>
+<app-dialog #dialog heading="¿Restaurar este respaldo?" describedBy="restore-text">
   @if (toRestore(); as b) {
     <p id="restore-text">
       Todo quedará como estaba el <strong>{{ b.date | date: 'd MMM y, h:mm a' }}</strong>:
@@ -95,4 +86,4 @@
     </button>
     <button class="button secondary" type="button" (click)="close()">Cancelar</button>
   </div>
-</dialog>
+</app-dialog>

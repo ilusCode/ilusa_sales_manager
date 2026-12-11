@@ -1,5 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { SearchInput } from '../../ui/search-input';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
@@ -15,14 +16,14 @@ import { CustomersService } from '../customers.service';
 
 @Component({
   selector: 'app-customer-list',
-  imports: [SearchInput, IconButton, CurrencyPipe, Pagination, RouterLink, RowLink],
+  imports: [Dialog, SearchInput, IconButton, CurrencyPipe, Pagination, RouterLink, RowLink],
   templateUrl: './list.html',
   styleUrl: './list.scss',
 })
 export class CustomerList {
   private readonly service = inject(CustomersService);
   private readonly sales = inject(SalesService).sales;
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
 
   protected readonly customers = this.service.customers;
   protected readonly search = signal('');
@@ -61,11 +62,11 @@ export class CustomerList {
   protected confirm(c: Customer): void {
     this.toRemove.set(c);
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async remove(): Promise<void> {

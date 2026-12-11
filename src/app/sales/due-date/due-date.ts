@@ -1,5 +1,5 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { IconButton } from '../../ui/icon-button';
+import { Dialog } from '../../ui/dialog';
 import { Submission } from '../../data/submission';
 import { Today } from '../../today.service';
 import { Sale } from '../sale';
@@ -8,13 +8,13 @@ import { SalesService } from '../sales.service';
 /** Dialog to choose by when a pending sale must be paid. Opened with `open(sale)`. */
 @Component({
   selector: 'app-due-date',
-  imports: [IconButton],
+  imports: [Dialog],
   templateUrl: './due-date.html',
   styleUrl: '../../cash/dialog.scss',
 })
 export class DueDate {
   private readonly sales = inject(SalesService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
 
   private readonly id = signal('');
@@ -27,11 +27,11 @@ export class DueDate {
     this.id.set(sale.id);
     this.error.set('');
     this.field().nativeElement.value = sale.dueDate ?? '';
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async save(): Promise<void> {

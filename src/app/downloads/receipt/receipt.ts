@@ -1,4 +1,5 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
+import { Dialog } from '../../ui/dialog';
 import { IconButton } from '../../ui/icon-button';
 import { NotificationsService } from '../../notifications/notifications.service';
 import { download } from '../download';
@@ -11,13 +12,13 @@ const MIME_TYPE = 'application/pdf';
 /** Dialog with a receipt, to download or share it. Opened with `open(ticket)`. */
 @Component({
   selector: 'app-receipt',
-  imports: [IconButton],
+  imports: [Dialog, IconButton],
   templateUrl: './receipt.html',
   styleUrl: './receipt.scss',
 })
 export class Receipt {
   private readonly notifications = inject(NotificationsService);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required<Dialog>('dialog');
 
   protected readonly ticket = signal<Ticket | undefined>(undefined);
   protected readonly error = signal('');
@@ -30,11 +31,11 @@ export class Receipt {
   open(ticket: Ticket): void {
     this.ticket.set(ticket);
     this.error.set('');
-    this.dialog().nativeElement.showModal();
+    this.dialog().open();
   }
 
   protected close(): void {
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   }
 
   protected async download(): Promise<void> {
