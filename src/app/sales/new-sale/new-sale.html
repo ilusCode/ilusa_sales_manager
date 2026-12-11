@@ -8,16 +8,20 @@
 <div class="columns">
   <section aria-label="Productos">
     <div class="filters">
-      <input
-        #searchInput
-        type="search"
-        aria-label="Buscar por nombre o SKU"
-        placeholder="Buscar por nombre o SKU"
-        autocomplete="off"
-        [value]="search()"
-        (input)="search.set(searchInput.value)"
-        (keydown.enter)="addFromSearch()"
-      />
+      <div class="with-icon">
+        <app-icon name="barcode" />
+        <input
+          #searchInput
+          type="search"
+          aria-label="Escanea el código o busca por nombre o SKU"
+          placeholder="Escanea el código o busca por nombre o SKU"
+          autocomplete="off"
+          spellcheck="false"
+          [value]="search()"
+          (input)="search.set(searchInput.value); scan.clear()"
+          (keydown.enter)="addFromSearch()"
+        />
+      </div>
       <select #filter aria-label="Categoría" (change)="category.set(filter.value)">
         <option value="" [selected]="!category()">Todas las categorías</option>
         @for (c of categories.names(); track c) {
@@ -25,6 +29,7 @@
         }
       </select>
     </div>
+    <app-scan-status [feedback]="scan" (scanned)="addCode($event)" />
 
     @if (filtered().length === 0) {
       <div class="panel empty">
@@ -100,7 +105,7 @@
     } @else {
       <ul class="lines">
         @for (l of cart.lines(); track l.product.id) {
-          <li>
+          <li [class.just-added]="scan.highlighted() === l.product.id">
             <div class="row">
               <span class="name">{{ l.product.name }}</span>
               <button

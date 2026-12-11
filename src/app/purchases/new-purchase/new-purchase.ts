@@ -1,3 +1,6 @@
+import { findByCode, Product, searchText } from '../../inventory/product';
+import { ScanFeedback } from '../../scan/scan-feedback';
+import { ScanStatus } from '../../scan/scan-status';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -17,7 +20,16 @@ import { PurchasesService } from '../purchases.service';
 
 @Component({
   selector: 'app-new-purchase',
-  imports: [CurrencyPipe, DecimalPipe, Icon, Pagination, ProductImage, ProductName, RouterLink],
+  imports: [
+    ScanStatus,
+    CurrencyPipe,
+    DecimalPipe,
+    Icon,
+    Pagination,
+    ProductImage,
+    ProductName,
+    RouterLink,
+  ],
   templateUrl: './new-purchase.html',
   styleUrls: ['../../sales/new-sale/new-sale.scss', './new-purchase.scss'],
 })
@@ -31,11 +43,12 @@ export class NewPurchase {
   protected readonly suppliers = this.service.suppliers;
 
   protected readonly search = signal('');
+  protected readonly scan = new ScanFeedback();
   /** The ones with the least stock go first, since they are the ones usually bought. */
   protected readonly filtered = computed(() => {
     const text = normalize(this.search());
     return this.products()
-      .filter((p) => !text || normalize(`${p.name} ${p.sku}`).includes(text))
+      .filter((p) => !text || searchText(p).includes(text))
       .sort(
         (a, b) =>
           a.stock - a.minStock - (b.stock - b.minStock) ||
@@ -54,16 +67,31 @@ export class NewPurchase {
       !this.submission.inProgress() && this.draft.valid() && this.draft.supplier().trim() !== '',
   );
 
-  /** To add with Enter or a barcode scanner: exact SKU or only result. */
+  /** With Enter in the search: by its barcode or SKU, or the only one found. */
   protected addFromSearch(): void {
-    const sku = normalize(this.search());
+    const text = this.search().trim();
+    if (!text) return;
     const matches = this.filtered();
     const product =
-      matches.find((p) => normalize(p.sku) === sku) ??
-      (matches.length === 1 ? matches[0] : undefined);
-    if (!sku || !product) return;
+      findByCode(this.products(), text) ?? (matches.length === 1 ? matches[0] : undefined);
+    if (product) {
+      this.addScanned(product);
+      this.search.set('');
+    } else if (!matches.length) {
+      this.scan.failed(`No hay ningún producto con el código ${text}.`);
+    }
+  }
+
+  /** What the scanner read while no field had the focus. */
+  protected addCode(code: string): void {
+    const product = findByCode(this.products(), code);
+    if (product) this.addScanned(product);
+    else this.scan.failed(`No hay ningún producto con el código ${code}.`);
+  }
+
+  private addScanned(product: Product): void {
     this.draft.add(product);
-    this.search.set('');
+    this.scan.added(product, this.draft.quantity(product.id), 'la entrada');
   }
 
   protected isNumber(value: number): boolean {

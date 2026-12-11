@@ -1,3 +1,6 @@
+import { findByCode, Product, searchText } from '../../inventory/product';
+import { ScanFeedback } from '../../scan/scan-feedback';
+import { ScanStatus } from '../../scan/scan-status';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -14,7 +17,7 @@ import { ProductName } from '../../product-name';
 import { InventoryService } from '../../inventory/inventory.service';
 import { Pagination } from '../../pagination/pagination';
 import { Paginator } from '../../pagination/paginator';
-import { normalize } from '../../text';
+import { normalize, truncate } from '../../text';
 import { Today } from '../../today.service';
 import { CartService } from '../cart.service';
 import {
@@ -28,7 +31,16 @@ import { SaleInput, SalesService } from '../sales.service';
 
 @Component({
   selector: 'app-new-sale',
-  imports: [CurrencyPipe, DecimalPipe, Icon, ProductImage, ProductName, Pagination, RouterLink],
+  imports: [
+    ScanStatus,
+    CurrencyPipe,
+    DecimalPipe,
+    Icon,
+    ProductImage,
+    ProductName,
+    Pagination,
+    RouterLink,
+  ],
   templateUrl: './new-sale.html',
   styleUrl: './new-sale.scss',
 })
@@ -45,6 +57,7 @@ export class NewSale {
   private readonly submission = new Submission();
 
   protected readonly search = signal('');
+  protected readonly scan = new ScanFeedback();
   protected readonly category = signal('');
   /** Out-of-stock products go last. */
   protected readonly filtered = computed(() => {
@@ -52,9 +65,7 @@ export class NewSale {
     const category = this.category();
     return this.products()
       .filter(
-        (p) =>
-          (!text || normalize(`${p.name} ${p.sku}`).includes(text)) &&
-          (!category || p.category === category),
+        (p) => (!text || searchText(p).includes(text)) && (!category || p.category === category),
       )
       .sort(
         (a, b) =>
@@ -118,16 +129,40 @@ export class NewSale {
   );
   protected readonly error = this.submission.error;
 
-  /** To add with Enter or a barcode scanner: exact SKU or only result. */
+  /** With Enter in the search: by its barcode or SKU, or the only one found. */
   protected addFromSearch(): void {
-    const sku = normalize(this.search());
+    const text = this.search().trim();
+    if (!text) return;
     const matches = this.filtered();
     const product =
-      matches.find((p) => normalize(p.sku) === sku) ??
-      (matches.length === 1 ? matches[0] : undefined);
-    if (!sku || !product) return;
+      findByCode(this.products(), text) ?? (matches.length === 1 ? matches[0] : undefined);
+    if (product) {
+      this.addScanned(product);
+      this.search.set('');
+    } else if (!matches.length) {
+      this.scan.failed(`No hay ningún producto con el código ${text}.`);
+    }
+  }
+
+  /** What the scanner read while no field had the focus. */
+  protected addCode(code: string): void {
+    const product = findByCode(this.products(), code);
+    if (product) this.addScanned(product);
+    else this.scan.failed(`No hay ningún producto con el código ${code}.`);
+  }
+
+  private addScanned(product: Product): void {
+    const quantity = this.cart.quantity(product.id) || 0;
+    if (quantity >= product.stock) {
+      this.scan.failed(
+        product.stock
+          ? `Solo hay ${product.stock} de «${truncate(product.name, 40)}» y ya están en la venta.`
+          : `«${truncate(product.name, 40)}» está agotado.`,
+      );
+      return;
+    }
     this.cart.add(product);
-    this.search.set('');
+    this.scan.added(product, quantity + 1, 'la venta');
   }
 
   protected isNumber(value: number): boolean {
