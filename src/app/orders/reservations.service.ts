@@ -85,6 +85,14 @@ export class ReservationsService {
     });
   }
 
+  /** The orders that are short of that product, with how many they lack. */
+  shortOf(productId: string): { order: Order; quantity: number }[] {
+    return this.open().flatMap((order) => {
+      const shortage = this.shortages(order).find((s) => s.productId === productId);
+      return shortage ? [{ order, quantity: shortage.quantity }] : [];
+    });
+  }
+
   /** The other orders that would be left short if this one were delivered now. */
   leftShort(order: Order): Order[] {
     const stock = new Map(this.stock());

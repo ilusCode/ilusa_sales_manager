@@ -16,6 +16,12 @@ export const INVENTORY_ROUTES: Routes = [
     loadChildren: () => import('../purchases/purchases.routes').then((m) => m.PURCHASES_ROUTES),
   },
   {
+    path: 'shopping-list',
+    title: 'Lista de compras | Ilusia',
+    loadComponent: () =>
+      import('../purchases/shopping-list/shopping-list').then((m) => m.ShoppingListPage),
+  },
+  {
     path: ':id',
     title: 'Detalle del producto | Ilusia',
     loadComponent: () => import('./detail/detail').then((m) => m.ProductDetail),
