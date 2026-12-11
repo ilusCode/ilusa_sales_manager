@@ -6,6 +6,15 @@
   <div class="page-header">
     <h1><app-product-name [name]="p.name" /></h1>
     <div class="actions">
+      <button
+        class="icon-button bordered"
+        type="button"
+        data-tooltip="Descargar etiquetas"
+        aria-label="Descargar etiquetas"
+        (click)="labels.open(p)"
+      >
+        <app-icon name="barcode" />
+      </button>
       <a
         class="icon-button bordered"
         data-tooltip="Modificar"
@@ -89,4 +98,5 @@
   <p>No hay ningún producto con esta dirección.</p>
 }
 
+<app-labels #labels />
 <app-delete-product #deleteProduct (removed)="onDeleted()" />

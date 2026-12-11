@@ -8,6 +8,7 @@ import { ImagesService } from '../../images/images.service';
 import { ProductName } from '../../product-name';
 import { DeleteProduct } from '../delete-product/delete-product';
 import { InventoryService } from '../inventory.service';
+import { Labels } from '../labels/labels';
 import { hasLowStock } from '../product';
 
 @Component({
@@ -19,6 +20,7 @@ import { hasLowStock } from '../product';
     DeleteProduct,
     Gallery,
     Icon,
+    Labels,
     ProductName,
     RouterLink,
   ],

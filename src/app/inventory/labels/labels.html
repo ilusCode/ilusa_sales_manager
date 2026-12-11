@@ -1,0 +1,45 @@
+<dialog #dialog aria-labelledby="labels-title" aria-describedby="labels-text">
+  <h2 id="labels-title">Etiquetas con código de barras</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    (click)="close()"
+  >
+    <app-icon name="close" />
+  </button>
+  @if (product(); as p) {
+    <div id="labels-text">
+      <p>
+        Cada etiqueta lleva el nombre, el precio y el código
+        <strong>{{ p.barcode ?? p.sku }}</strong>
+        {{ p.barcode ? '(su código de barras).' : '(su SKU, porque no tiene código de barras).' }}
+      </p>
+      <p class="note">
+        Es un PDF tamaño carta con 30 etiquetas por hoja, para hojas adhesivas como las Avery 5160.
+        Al imprimirlo, elige tamaño real (100 %).
+      </p>
+    </div>
+    <label class="title" for="labels-quantity">¿Cuántas?</label>
+    <input
+      #quantityInput
+      id="labels-quantity"
+      type="number"
+      min="1"
+      [max]="max"
+      step="1"
+      autofocus
+      aria-describedby="labels-error"
+      [attr.aria-invalid]="!!error()"
+      [value]="quantity()"
+      (input)="quantity.set(quantityInput.valueAsNumber); error.set('')"
+      (keydown.enter)="download()"
+    />
+    <p class="error" id="labels-error" role="alert">{{ error() }}</p>
+  }
+  <div class="actions">
+    <button class="button" type="button" (click)="download()">Descargar</button>
+    <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+  </div>
+</dialog>

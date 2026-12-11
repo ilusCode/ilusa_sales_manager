@@ -2,6 +2,8 @@ import { createCsv } from './csv';
 import { Table } from './table';
 import { createXlsx } from './xlsx';
 import { crc32 } from './zip';
+import { code128, code128Values } from './code128';
+import { createLabels } from './labels';
 
 const table: Table = {
   name: 'Inventario',
@@ -33,5 +35,26 @@ describe('downloads', () => {
 
   it('computes the standard CRC-32', () => {
     expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926);
+  });
+});
+
+describe('labels', () => {
+  it('encodes Code 128, with the digits in pairs', () => {
+    // Start B, C, A, J, -, 0, 0, 3, checksum, stop.
+    expect(code128Values('CAJ-003')).toEqual([104, 35, 33, 42, 13, 16, 16, 19, 74, 106]);
+    // Start C, 75 01 23 45 67 89, then the last digit in set B.
+    expect(code128Values('7501234567890')).toEqual([105, 75, 1, 23, 45, 67, 89, 100, 16, 68, 106]);
+    expect(code128('A').reduce((sum, w) => sum + w, 0)).toBe(11 * 3 + 13);
+    expect(() => code128Values('ñ')).toThrow();
+  });
+
+  it('puts 30 labels on each page', () => {
+    const label = { name: 'Taza…', code: 'HOG-001', price: '$20.00' };
+    // Read as Windows-1252, the encoding of the fonts.
+    const pdf = new TextDecoder('windows-1252').decode(
+      createLabels('Etiquetas', Array(31).fill(label)),
+    );
+    expect(pdf.match(/\/Type \/Page /g)?.length).toBe(2);
+    expect(pdf.match(/\(Taza…\) Tj/g)?.length).toBe(31);
   });
 });
