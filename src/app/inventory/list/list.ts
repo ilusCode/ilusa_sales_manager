@@ -1,3 +1,4 @@
+import { ReservationsService } from '../../orders/reservations.service';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -40,6 +41,7 @@ type Column = 'name' | 'sku' | 'category' | 'price' | 'stock';
 })
 export class ProductList {
   protected readonly products = inject(InventoryService).products;
+  protected readonly reservations = inject(ReservationsService);
   protected readonly images = inject(ImagesService);
   protected readonly search = signal('');
   protected readonly category = signal('');

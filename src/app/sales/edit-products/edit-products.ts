@@ -1,3 +1,4 @@
+import { ReservationsService } from '../../orders/reservations.service';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { CategoriesService } from '../../categories/categories.service';
@@ -31,6 +32,7 @@ export class EditProducts implements OnInit {
   private readonly sales = inject(SalesService);
   private readonly categories = inject(CategoriesService);
   private readonly inventory = inject(InventoryService);
+  private readonly reservations = inject(ReservationsService);
   protected readonly images = inject(ImagesService);
 
   readonly sale = input.required<Sale>();
@@ -42,10 +44,11 @@ export class EditProducts implements OnInit {
   protected readonly lines = computed(() =>
     this.revised().lines.map((line) => {
       const product = this.inventory.get(line.productId);
-      // What the sale already has can be kept, besides what is left in stock.
+      // What the sale already has can be kept, besides what is left and not put aside.
       const sold = this.sale().lines.find((l) => l.productId === line.productId)?.quantity ?? 0;
-      const max = sold + (product?.stock ?? 0);
-      const error = checkQuantity(line.quantity, max);
+      const available = product ? this.reservations.available(product) : 0;
+      const max = sold + available;
+      const error = checkQuantity(line.quantity, max, (product?.stock ?? 0) - available);
       const icon: IconName = product ? this.categories.icon(product.category) : 'tag';
       return { ...line, max, icon, error, amount: error ? 0 : amount(line) };
     }),

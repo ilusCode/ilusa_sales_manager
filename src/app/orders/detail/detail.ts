@@ -1,3 +1,4 @@
+import { ReservationsService } from '../reservations.service';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import {
   Component,
@@ -64,6 +65,7 @@ export class OrderDetail {
   private readonly locale = inject(LOCALE_ID);
   private readonly now = inject(Today).now;
   private readonly service = inject(OrdersService);
+  private readonly reservations = inject(ReservationsService);
   private readonly categories = inject(CategoriesService);
   private readonly customers = inject(CustomersService);
   private readonly inventory = inject(InventoryService);
@@ -77,7 +79,7 @@ export class OrderDetail {
   /** How many of each product cannot be delivered yet. */
   protected readonly missing = computed(() => {
     const order = this.order();
-    const missing = order && isOpen(order) ? this.service.missing(order) : [];
+    const missing = order && isOpen(order) ? this.reservations.shortages(order) : [];
     return new Map(missing.map((m) => [m.productId, m]));
   });
 

@@ -45,7 +45,11 @@
       <ul class="panel products">
         @for (p of paginator.visible(); track p.id) {
           <li>
-            <button type="button" [disabled]="cart.quantity(p.id) >= p.stock" (click)="cart.add(p)">
+            <button
+              type="button"
+              [disabled]="cart.quantity(p.id) >= reservations.available(p)"
+              (click)="cart.add(p)"
+            >
               <app-product-image [url]="images.url(p.id)" [icon]="categories.icon(p.category)" />
               <span class="info-block">
                 <app-product-name [name]="p.name" />
@@ -55,6 +59,9 @@
                     Agotado
                   } @else {
                     {{ p.stock | number }} en existencia
+                  }
+                  @if (reservations.reserved(p.id); as r) {
+                    · {{ r | number }} {{ r === 1 ? 'apartado' : 'apartados' }}
                   }
                   @if (cart.quantity(p.id); as n) {
                     · <strong>{{ n | number }} en la venta</strong>
@@ -145,7 +152,7 @@
                   type="button"
                   data-tooltip="Agregar uno"
                   [attr.aria-label]="'Agregar uno de ' + l.product.name"
-                  [disabled]="l.quantity >= l.product.stock"
+                  [disabled]="l.quantity >= reservations.available(l.product)"
                   (click)="cart.add(l.product)"
                 >
                   <app-icon name="plus" />

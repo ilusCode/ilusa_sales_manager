@@ -1,3 +1,4 @@
+import { ReservationsService } from '../orders/reservations.service';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { CustomersService } from '../customers/customers.service';
 import { DiscountsService } from '../discounts/discounts.service';
@@ -11,6 +12,7 @@ export class CartService {
   private readonly customers = inject(CustomersService);
   private readonly discounts = inject(DiscountsService);
   private readonly inventory = inject(InventoryService);
+  private readonly reservations = inject(ReservationsService);
   private readonly quantities = signal<ReadonlyMap<string, number>>(new Map());
 
   /** Uses current prices and stock; skips products that have been removed. */
@@ -18,7 +20,8 @@ export class CartService {
     [...this.quantities()].flatMap(([id, quantity]) => {
       const product = this.inventory.get(id);
       if (!product) return [];
-      const error = checkQuantity(quantity, product.stock);
+      const available = this.reservations.available(product);
+      const error = checkQuantity(quantity, available, product.stock - available);
       const subtotal = error ? 0 : amount({ price: product.price, quantity });
       return [{ product, quantity, error, subtotal }];
     }),
@@ -58,10 +61,10 @@ export class CartService {
     return this.quantities().get(productId) ?? 0;
   }
 
-  /** Adds one unit, if there is still stock. */
+  /** Adds one unit, if there is still some that is not put aside for an order. */
   add(product: Product): void {
     const quantity = (this.quantity(product.id) || 0) + 1;
-    if (quantity <= product.stock) this.update(product.id, quantity);
+    if (quantity <= this.reservations.available(product)) this.update(product.id, quantity);
   }
 
   update(productId: string, quantity: number): void {

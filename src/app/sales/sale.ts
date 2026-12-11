@@ -180,11 +180,20 @@ export function countItems(lines: { quantity: number }[]): number {
   return lines.reduce((total, l) => total + l.quantity, 0);
 }
 
-/** What is wrong with a quantity to sell; empty if nothing is. */
-export function checkQuantity(quantity: number, stock: number): string {
+/**
+ * What is wrong with a quantity to sell; empty if nothing is. `stock` is what can be sold, and
+ * `reserved` what is put aside for orders.
+ */
+export function checkQuantity(quantity: number, stock: number, reserved = 0): string {
   if (!Number.isInteger(quantity) || quantity < 1) return 'Escribe un número entero mayor que 0.';
-  if (quantity > stock) return stock ? `Solo hay ${stock}.` : 'Ya no hay existencia.';
-  return '';
+  if (quantity <= stock) return '';
+  if (reserved > 0) {
+    const aside = reserved === 1 ? '1 está apartado' : `${reserved} están apartados`;
+    return stock
+      ? `Solo hay ${stock} libres; ${aside} para pedidos.`
+      : 'Lo que hay está apartado para pedidos.';
+  }
+  return stock ? `Solo hay ${stock}.` : 'Ya no hay existencia.';
 }
 
 export function nextFolio(sales: Sale[]): string {

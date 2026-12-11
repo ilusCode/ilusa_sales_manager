@@ -67,6 +67,21 @@
           }
         </dd>
       </div>
+      @if (reservations.reservations(p.id); as list) {
+        @if (list.length) {
+          <div>
+            <dt>Apartados para pedidos</dt>
+            <dd>
+              @for (r of list; track r.order.id) {
+                <div>
+                  <a class="folio" [routerLink]="['/orders', r.order.id]">{{ r.order.folio }}</a>
+                  {{ r.order.customer.name }}: {{ r.quantity | number }}
+                </div>
+              }
+            </dd>
+          </div>
+        }
+      }
       <div>
         <dt>Existencia mínima</dt>
         <dd>{{ p.minStock | number }}</dd>

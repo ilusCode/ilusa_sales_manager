@@ -1,3 +1,4 @@
+import { ReservationsService } from '../reservations.service';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -45,6 +46,7 @@ type Filter = keyof typeof FILTERS;
 })
 export class OrderList {
   private readonly service = inject(OrdersService);
+  private readonly reservations = inject(ReservationsService);
   private readonly now = inject(Today).now;
   protected readonly orders = this.service.orders;
 
@@ -87,7 +89,7 @@ export class OrderList {
   /** `Falta mercancía: Taza (3), Plato (1)`; empty if there is enough. */
   protected missingText(order: Order): string {
     if (!isOpen(order)) return '';
-    const missing = this.service.missing(order).map((m) => `${m.name} (${m.quantity})`);
+    const missing = this.reservations.shortages(order).map((m) => `${m.name} (${m.quantity})`);
     return missing.length ? `Falta mercancía: ${missing.join(', ')}` : '';
   }
 

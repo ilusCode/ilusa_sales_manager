@@ -1,3 +1,4 @@
+import { ReservationsService } from '../../orders/reservations.service';
 import { findByCode, Product, searchText } from '../../inventory/product';
 import { ScanFeedback } from '../../scan/scan-feedback';
 import { ScanStatus } from '../../scan/scan-status';
@@ -49,6 +50,7 @@ export class NewSale {
   private readonly router = inject(Router);
   private readonly products = inject(InventoryService).products;
   protected readonly cart = inject(CartService);
+  protected readonly reservations = inject(ReservationsService);
   protected readonly categories = inject(CategoriesService);
   private readonly discountsService = inject(DiscountsService);
   protected readonly locale = inject(LOCALE_ID);
@@ -69,7 +71,8 @@ export class NewSale {
       )
       .sort(
         (a, b) =>
-          Number(a.stock === 0) - Number(b.stock === 0) ||
+          Number(this.reservations.available(a) === 0) -
+            Number(this.reservations.available(b) === 0) ||
           a.name.localeCompare(b.name, 'es', { numeric: true }),
       );
   });
@@ -153,11 +156,15 @@ export class NewSale {
 
   private addScanned(product: Product): void {
     const quantity = this.cart.quantity(product.id) || 0;
-    if (quantity >= product.stock) {
+    const available = this.reservations.available(product);
+    if (quantity >= available) {
+      const name = `«${truncate(product.name, 40)}»`;
       this.scan.failed(
-        product.stock
-          ? `Solo hay ${product.stock} de «${truncate(product.name, 40)}» y ya están en la venta.`
-          : `«${truncate(product.name, 40)}» está agotado.`,
+        available
+          ? `Solo hay ${available} de ${name} y ya están en la venta.`
+          : product.stock
+            ? `Lo que hay de ${name} está apartado para pedidos.`
+            : `${name} está agotado.`,
       );
       return;
     }

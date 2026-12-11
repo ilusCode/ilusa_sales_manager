@@ -1,3 +1,4 @@
+import { ReservationsService } from '../orders/reservations.service';
 import { formatCurrency, formatDate } from '@angular/common';
 import { inject, Injectable, LOCALE_ID } from '@angular/core';
 import { CustomersService } from '../customers/customers.service';
@@ -58,6 +59,7 @@ export class SalesService {
   private readonly discounts = inject(DiscountsService);
   private readonly history = inject(HistoryService);
   private readonly inventory = inject(InventoryService);
+  private readonly reservations = inject(ReservationsService);
   private readonly notifications = inject(NotificationsService);
   private readonly locale = inject(LOCALE_ID);
   /** From oldest to newest. */
@@ -136,6 +138,9 @@ export class SalesService {
     const saleLines = lines.map(({ productId, quantity }): SaleLine => {
       const product = this.inventory.get(productId);
       if (!product) throw new Error('A product no longer exists.');
+      if (quantity > this.reservations.available(product)) {
+        throw new Error('That much is not left besides what is put aside.');
+      }
       const { sku, name, price, cost } = product;
       return { productId, sku, name, price, cost, quantity };
     });
@@ -209,6 +214,12 @@ export class SalesService {
         }))
         .filter((l) => l.quantity);
       if (!moved.length) return undefined;
+      for (const { productId, quantity } of moved) {
+        const product = this.inventory.get(productId);
+        if (quantity > 0 && (!product || quantity > this.reservations.available(product))) {
+          throw new Error('That much is not left besides what is put aside.');
+        }
+      }
       this.inventory.adjustSold(sale, moved);
       return this.update(sale);
     });

@@ -1,3 +1,4 @@
+import { ReservationsService } from '../reservations.service';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -16,6 +17,7 @@ import { OrdersService } from '../orders.service';
 })
 export class DeliverOrder {
   private readonly service = inject(OrdersService);
+  private readonly reservations = inject(ReservationsService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   private readonly id = signal('');
@@ -23,6 +25,11 @@ export class DeliverOrder {
   protected readonly missing = computed(() => {
     const order = this.order();
     return order && isOpen(order) ? this.service.missing(order) : [];
+  });
+  /** The orders that would be left short, since what is put aside for them would be used. */
+  protected readonly leftShort = computed(() => {
+    const order = this.order();
+    return order && isOpen(order) ? this.reservations.leftShort(order).map((o) => o.folio) : [];
   });
   protected readonly balance = computed(() => {
     const order = this.order();

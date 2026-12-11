@@ -58,6 +58,17 @@
         <p>Ya está pagado.</p>
       }
       <p class="note">Se registrará como venta y los productos saldrán del inventario.</p>
+      @if (leftShort().length) {
+        <p class="warning" role="alert">
+          @if (leftShort().length === 1) {
+            Se usará mercancía apartada para el pedido <strong>{{ leftShort()[0] }}</strong>; a ese
+            pedido le faltará.
+          } @else {
+            Se usará mercancía apartada para los pedidos
+            <strong>{{ leftShort().join(', ') }}</strong>; a esos pedidos les faltará.
+          }
+        </p>
+      }
       <p class="error" role="alert">{{ error() }}</p>
       <div class="actions">
         <button class="button" type="submit" [disabled]="submission.inProgress()">Entregar</button>

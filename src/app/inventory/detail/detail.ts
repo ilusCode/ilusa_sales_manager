@@ -1,3 +1,4 @@
+import { ReservationsService } from '../../orders/reservations.service';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -29,6 +30,7 @@ import { hasLowStock } from '../product';
 })
 export class ProductDetail {
   private readonly inventory = inject(InventoryService);
+  protected readonly reservations = inject(ReservationsService);
   private readonly router = inject(Router);
   protected readonly categories = inject(CategoriesService);
   protected readonly images = inject(ImagesService);

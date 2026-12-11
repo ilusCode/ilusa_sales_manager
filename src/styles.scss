@@ -441,7 +441,7 @@ td {
 }
 
 // In every list, names do not look like links, and folios stand out as labels.
-td .name-link {
+:is(td, dd) .name-link {
   color: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -451,7 +451,7 @@ td .name-link {
   }
 }
 
-td .folio {
+:is(td, dd) .folio {
   padding: 0.25rem 0.6rem;
   border-radius: 6px;
   background: color-mix(in srgb, var(--accent) 12%, transparent);

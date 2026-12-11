@@ -126,6 +126,9 @@
                   /></span>
                 }
                 {{ p.stock | number }}
+                @if (reservations.reserved(p.id); as r) {
+                  <div class="note">{{ r | number }} {{ r === 1 ? 'apartado' : 'apartados' }}</div>
+                }
               </td>
               <td class="number">
                 <div class="buttons">
