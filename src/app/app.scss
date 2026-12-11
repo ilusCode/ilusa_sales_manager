@@ -3,13 +3,20 @@ header {
   align-items: center;
   gap: 2rem;
   padding: 0 1.5rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--brand);
+  border-bottom: 3px solid;
+  border-image: linear-gradient(to right, #00d4ff, #1a5cff, #8a2be2, #e100ff, #ff9d2e) 1;
+
+  :focus-visible {
+    outline-color: #fff;
+    outline-offset: -2px;
+  }
 }
 
 .brand {
-  color: var(--text);
-  font-weight: 700;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
   text-decoration: none;
 }
 
@@ -22,13 +29,17 @@ nav a {
   white-space: nowrap;
   display: block;
   padding: 1rem 0;
-  color: var(--text-muted);
+  color: #c3c9e6;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
+
+  &:hover {
+    color: #fff;
+  }
 
   &.active {
-    color: var(--accent);
-    border-color: var(--accent);
+    color: #fff;
+    border-color: var(--brand-highlight);
   }
 }
 
@@ -37,7 +48,7 @@ nav a {
   min-width: 1.3em;
   padding: 0 0.35em;
   border-radius: 999px;
-  background: var(--error);
+  background: #d92d20;
   color: #fff;
   font-size: 0.75rem;
   font-weight: 700;
