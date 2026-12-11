@@ -438,25 +438,37 @@ td {
   &:hover {
     background: var(--background);
   }
+}
 
-  .name-link {
-    color: inherit;
-    font-weight: 600;
-    text-decoration: none;
-  }
+// In every list, names do not look like links, and folios stand out as labels.
+td .name-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
 
-  // A link, so the row can be reached by keyboard, that stands out as a label.
-  .folio {
-    padding: 0.25rem 0.6rem;
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-    font-weight: 700;
-    text-decoration: none;
+  &:hover {
+    text-decoration: underline;
   }
+}
+
+td .folio {
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+// The time goes below the date.
+td .time {
+  color: var(--text-muted);
+  font-size: 0.875rem;
 }
 
 th {
   color: var(--text-muted);
+  white-space: nowrap;
   font-size: 0.875rem;
   font-weight: 600;
 }

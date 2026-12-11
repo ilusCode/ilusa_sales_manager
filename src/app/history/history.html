@@ -68,13 +68,16 @@
         <tbody>
           @for (m of paginator.visible(); track m.id) {
             <tr>
-              <td class="date">{{ m.date | date: 'd MMM y, h:mm a' }}</td>
+              <td class="date">
+                {{ m.date | date: 'd MMM y' }}
+                <div class="time">{{ m.date | date: 'h:mm a' }}</div>
+              </td>
               <td>
                 <span class="type" [attr.data-type]="m.type">{{ typeNames[m.type] }}</span>
               </td>
               <td>
                 @if (exists(m.productId)) {
-                  <a [routerLink]="['/inventory', m.productId]"
+                  <a class="name-link" [routerLink]="['/inventory', m.productId]"
                     ><app-product-name [name]="m.name"
                   /></a>
                 } @else {
@@ -86,13 +89,13 @@
               </td>
               <td>
                 @if (saleExists(m.sale?.id)) {
-                  <a [routerLink]="['/sales', m.sale?.id]">{{ m.sale?.folio }}</a>
+                  <a class="folio" [routerLink]="['/sales', m.sale?.id]">{{ m.sale?.folio }}</a>
                 } @else {
                   {{ m.sale?.folio }}
                 }
                 {{ m.sale && m.order ? '·' : '' }}
                 @if (orderExists(m.order?.id)) {
-                  <a [routerLink]="['/orders', m.order?.id]">{{ m.order?.folio }}</a>
+                  <a class="folio" [routerLink]="['/orders', m.order?.id]">{{ m.order?.folio }}</a>
                 } @else {
                   {{ m.order?.folio }}
                 }
