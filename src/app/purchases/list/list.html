@@ -12,12 +12,10 @@
 <app-inventory-tabs />
 
 @if (purchases().length === 0) {
-  <div class="panel empty">
-    <p>
-      Aún no hay entradas. Cuando compres mercancía, regístrala con el botón <strong>+</strong>: se
-      sumará al inventario y se actualizará su costo.
-    </p>
-  </div>
+  <app-empty-state
+    >Aún no hay entradas. Cuando compres mercancía, regístrala con el botón <strong>+</strong>: se
+    sumará al inventario y se actualizará su costo.</app-empty-state
+  >
 } @else {
   <dl class="summary">
     @for (r of summary(); track r.name) {
@@ -44,12 +42,9 @@
   </div>
 
   @if (filtered().length === 0) {
-    <div class="panel empty">
-      <p>Ninguna entrada coincide con los filtros.</p>
-      <button class="button secondary" type="button" (click)="clearFilters()">
-        Quitar filtros
-      </button>
-    </div>
+    <app-empty-state clearText="Quitar filtros" (clear)="clearFilters()"
+      >Ninguna entrada coincide con los filtros.</app-empty-state
+    >
   } @else {
     <div class="panel table">
       <table>

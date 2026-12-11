@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { EmptyState } from '../../ui/empty-state';
 import { SearchInput } from '../../ui/search-input';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
@@ -22,6 +23,7 @@ import { SalesService } from '../sales.service';
 @Component({
   selector: 'app-pending-sales',
   imports: [
+    EmptyState,
     SearchInput,
     IconButton,
     CurrencyPipe,

@@ -17,12 +17,10 @@
 <app-inventory-tabs />
 
 @if (rows().length === 0) {
-  <div class="panel empty">
-    <p>
-      No hace falta comprar nada: hay suficiente para los pedidos y ningún producto está en su
-      existencia mínima.
-    </p>
-  </div>
+  <app-empty-state
+    >No hace falta comprar nada: hay suficiente para los pedidos y ningún producto está en su
+    existencia mínima.</app-empty-state
+  >
 } @else {
   <dl class="summary">
     <div class="panel">

@@ -25,9 +25,7 @@
   </p>
 
   @if (l.backups.length === 0) {
-    <div class="panel empty">
-      <p>Aún no hay respaldos.</p>
-    </div>
+    <app-empty-state>Aún no hay respaldos.</app-empty-state>
   } @else {
     <div class="panel table">
       <table>

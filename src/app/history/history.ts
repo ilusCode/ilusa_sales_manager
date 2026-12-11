@@ -6,6 +6,7 @@ import {
   NgTemplateOutlet,
 } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID, signal } from '@angular/core';
+import { EmptyState } from '../ui/empty-state';
 import { SearchInput } from '../ui/search-input';
 import { RouterLink } from '@angular/router';
 import { InventoryService } from '../inventory/inventory.service';
@@ -20,7 +21,15 @@ import { Change, PRODUCT_FIELDS, EntryType, ENTRY_TYPES } from './history-entry'
 
 @Component({
   selector: 'app-history',
-  imports: [SearchInput, DatePipe, NgTemplateOutlet, ProductName, Pagination, RouterLink],
+  imports: [
+    EmptyState,
+    SearchInput,
+    DatePipe,
+    NgTemplateOutlet,
+    ProductName,
+    Pagination,
+    RouterLink,
+  ],
   templateUrl: './history.html',
   styleUrl: './history.scss',
 })

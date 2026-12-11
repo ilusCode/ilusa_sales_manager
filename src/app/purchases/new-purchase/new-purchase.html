@@ -29,15 +29,11 @@
     <app-scan-status [feedback]="scan" (scanned)="addCode($event)" />
 
     @if (filtered().length === 0) {
-      <div class="panel empty">
-        <p>
-          {{
-            search()
-              ? 'Ningún producto coincide con la búsqueda.'
-              : 'Aún no hay productos. Agrégalos primero en el inventario, con existencia 0.'
-          }}
-        </p>
-      </div>
+      <app-empty-state>{{
+        search()
+          ? 'Ningún producto coincide con la búsqueda.'
+          : 'Aún no hay productos. Agrégalos primero en el inventario, con existencia 0.'
+      }}</app-empty-state>
     } @else {
       <ul class="panel products">
         @for (p of paginator.visible(); track p.id) {

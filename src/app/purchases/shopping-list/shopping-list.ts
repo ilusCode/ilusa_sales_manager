@@ -1,5 +1,6 @@
 import { CurrencyPipe, DecimalPipe, formatDate } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { EmptyState } from '../../ui/empty-state';
 import { IconButton } from '../../ui/icon-button';
 import { Router, RouterLink } from '@angular/router';
 import { download } from '../../downloads/download';
@@ -16,7 +17,15 @@ import { ShoppingList } from '../shopping-list.service';
 /** What is to be bought, to pass it to a purchase once it is bought. */
 @Component({
   selector: 'app-shopping-list',
-  imports: [IconButton, CurrencyPipe, DecimalPipe, InventoryTabs, ProductName, RouterLink],
+  imports: [
+    EmptyState,
+    IconButton,
+    CurrencyPipe,
+    DecimalPipe,
+    InventoryTabs,
+    ProductName,
+    RouterLink,
+  ],
   templateUrl: './shopping-list.html',
   styleUrls: ['../../sales/list/list.scss', './shopping-list.scss'],
 })

@@ -45,9 +45,9 @@
 <app-delete-product #deleteProduct />
 
 @if (products().length === 0) {
-  <div class="panel empty">
-    <p>Aún no hay productos. Agrega el primero para empezar tu inventario.</p>
-  </div>
+  <app-empty-state
+    >Aún no hay productos. Agrega el primero para empezar tu inventario.</app-empty-state
+  >
 } @else {
   <div class="filters">
     <input appSearch [(query)]="search" placeholder="Buscar por nombre, SKU o código de barras" />
@@ -69,12 +69,9 @@
   </div>
 
   @if (filtered().length === 0) {
-    <div class="panel empty">
-      <p>Ningún producto coincide con los filtros.</p>
-      <button class="button secondary" type="button" (click)="clearFilters()">
-        Quitar filtros
-      </button>
-    </div>
+    <app-empty-state clearText="Quitar filtros" (clear)="clearFilters()"
+      >Ningún producto coincide con los filtros.</app-empty-state
+    >
   } @else {
     <div class="panel table">
       <table>

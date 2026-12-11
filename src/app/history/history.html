@@ -18,9 +18,10 @@
 </ng-template>
 
 @if (entries().length === 0) {
-  <div class="panel empty">
-    <p>Aún no hay movimientos. Aquí aparecerá cada cambio que hagas a partir de ahora.</p>
-  </div>
+  <app-empty-state
+    >Aún no hay movimientos. Aquí aparecerá cada cambio que hagas a partir de
+    ahora.</app-empty-state
+  >
 } @else {
   <div class="filters">
     <input appSearch [(query)]="search" placeholder="Buscar por nombre, SKU, código o folio" />
@@ -41,12 +42,9 @@
   </div>
 
   @if (filtered().length === 0) {
-    <div class="panel empty">
-      <p>Ningún movimiento coincide con los filtros.</p>
-      <button class="button secondary" type="button" (click)="clearFilters()">
-        Quitar filtros
-      </button>
-    </div>
+    <app-empty-state clearText="Quitar filtros" (clear)="clearFilters()"
+      >Ningún movimiento coincide con los filtros.</app-empty-state
+    >
   } @else {
     <div class="panel table">
       <table>

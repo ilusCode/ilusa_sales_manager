@@ -14,12 +14,10 @@
 <app-due-date #dueDate />
 
 @if (pending().length === 0) {
-  <div class="panel empty">
-    <p>
-      No hay ventas pendientes de pago. Al hacer una venta, elige «Pendiente de pago» para que
-      aparezca aquí.
-    </p>
-  </div>
+  <app-empty-state
+    >No hay ventas pendientes de pago. Al hacer una venta, elige «Pendiente de pago» para que
+    aparezca aquí.</app-empty-state
+  >
 } @else {
   <dl class="summary">
     @for (r of summary(); track r.name) {
@@ -38,12 +36,9 @@
   </div>
 
   @if (filtered().length === 0) {
-    <div class="panel empty">
-      <p>Ninguna venta pendiente coincide con la búsqueda.</p>
-      <button class="button secondary" type="button" (click)="search.set('')">
-        Quitar búsqueda
-      </button>
-    </div>
+    <app-empty-state clearText="Quitar búsqueda" (clear)="search.set('')"
+      >Ninguna venta pendiente coincide con la búsqueda.</app-empty-state
+    >
   } @else {
     <div class="panel table">
       <table>

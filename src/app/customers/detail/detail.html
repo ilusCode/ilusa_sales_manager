@@ -116,7 +116,7 @@
 
   <h2 class="subtitle">Compras</h2>
   @if (sales().length === 0) {
-    <div class="panel empty"><p>Este cliente todavía no ha comprado nada.</p></div>
+    <app-empty-state>Este cliente todavía no ha comprado nada.</app-empty-state>
   } @else {
     <div class="panel table">
       <table>
@@ -192,7 +192,7 @@
   @if (sales().length || payments().length) {
     <h2 class="subtitle">Pagos</h2>
     @if (payments().length === 0) {
-      <div class="panel empty"><p>Este cliente todavía no ha hecho ningún pago.</p></div>
+      <app-empty-state>Este cliente todavía no ha hecho ningún pago.</app-empty-state>
     } @else {
       <div class="panel table">
         <table>

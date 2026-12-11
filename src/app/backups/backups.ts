@@ -1,5 +1,6 @@
 import { DatePipe, formatNumber } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { EmptyState } from '../ui/empty-state';
 import { Dialog } from '../ui/dialog';
 import { IconButton } from '../ui/icon-button';
 import { Api, Backup, BackupList } from '../data/api';
@@ -10,7 +11,7 @@ import { Paginator } from '../pagination/paginator';
 
 @Component({
   selector: 'app-backups',
-  imports: [Dialog, IconButton, DatePipe, Pagination],
+  imports: [EmptyState, Dialog, IconButton, DatePipe, Pagination],
   templateUrl: './backups.html',
   styleUrl: './backups.scss',
 })

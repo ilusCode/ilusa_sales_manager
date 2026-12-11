@@ -14,12 +14,10 @@
 <app-contact-list />
 
 @if (orders().length === 0) {
-  <div class="panel empty">
-    <p>
-      Aún no hay pedidos. Cuando un cliente te encargue algo, regístralo con el botón
-      <strong>+</strong>: al entregarlo se convertirá en una venta.
-    </p>
-  </div>
+  <app-empty-state
+    >Aún no hay pedidos. Cuando un cliente te encargue algo, regístralo con el botón
+    <strong>+</strong>: al entregarlo se convertirá en una venta.</app-empty-state
+  >
 } @else {
   <dl class="summary">
     @for (r of summary(); track r.name) {
@@ -43,18 +41,11 @@
   </div>
 
   @if (filtered().length === 0) {
-    <div class="panel empty">
-      <p>
-        {{
-          filter() === 'open' && !search()
-            ? 'No hay pedidos por entregar.'
-            : 'Ningún pedido coincide con los filtros.'
-        }}
-      </p>
-      <button class="button secondary" type="button" (click)="clearFilters()">
-        Ver todos los pedidos
-      </button>
-    </div>
+    <app-empty-state clearText="Ver todos los pedidos" (clear)="clearFilters()">{{
+      filter() === 'open' && !search()
+        ? 'No hay pedidos por entregar.'
+        : 'Ningún pedido coincide con los filtros.'
+    }}</app-empty-state>
   } @else {
     <div class="panel table">
       <table>

@@ -12,21 +12,18 @@
 <p class="error" role="alert">{{ toggleError() }}</p>
 
 @if (discounts().length === 0) {
-  <div class="panel empty">
-    <p>Aún no hay descuentos. Crea el primero y podrás aplicarlo al cobrar una venta.</p>
-  </div>
+  <app-empty-state
+    >Aún no hay descuentos. Crea el primero y podrás aplicarlo al cobrar una venta.</app-empty-state
+  >
 } @else {
   <div class="filters">
     <input appSearch [(query)]="search" placeholder="Buscar por código o nombre" />
   </div>
 
   @if (filtered().length === 0) {
-    <div class="panel empty">
-      <p>Ningún descuento coincide con la búsqueda.</p>
-      <button class="button secondary" type="button" (click)="search.set('')">
-        Quitar búsqueda
-      </button>
-    </div>
+    <app-empty-state clearText="Quitar búsqueda" (clear)="search.set('')"
+      >Ningún descuento coincide con la búsqueda.</app-empty-state
+    >
   } @else {
     <div class="panel table">
       <table>

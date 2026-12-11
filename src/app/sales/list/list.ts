@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe, formatDate } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID, signal } from '@angular/core';
+import { EmptyState } from '../../ui/empty-state';
 import { SearchInput } from '../../ui/search-input';
 import { IconButton } from '../../ui/icon-button';
 import { RouterLink } from '@angular/router';
@@ -30,6 +31,7 @@ import { SalesService } from '../sales.service';
 @Component({
   selector: 'app-sale-list',
   imports: [
+    EmptyState,
     SearchInput,
     IconButton,
     Receipt,

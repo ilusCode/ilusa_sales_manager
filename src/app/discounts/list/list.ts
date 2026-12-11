@@ -1,5 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { EmptyState } from '../../ui/empty-state';
 import { Dialog } from '../../ui/dialog';
 import { SearchInput } from '../../ui/search-input';
 import { IconButton } from '../../ui/icon-button';
@@ -15,7 +16,17 @@ import { DiscountsService } from '../discounts.service';
 
 @Component({
   selector: 'app-discount-list',
-  imports: [Dialog, SearchInput, IconButton, CurrencyPipe, Icon, Pagination, RouterLink, RowLink],
+  imports: [
+    EmptyState,
+    Dialog,
+    SearchInput,
+    IconButton,
+    CurrencyPipe,
+    Icon,
+    Pagination,
+    RouterLink,
+    RowLink,
+  ],
   templateUrl: './list.html',
   styleUrl: './list.scss',
 })

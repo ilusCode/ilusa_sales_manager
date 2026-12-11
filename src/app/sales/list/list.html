@@ -13,9 +13,9 @@
 <app-receipt #receipt />
 
 @if (sales().length === 0) {
-  <div class="panel empty">
-    <p>Aún no hay ventas. Registra la primera con el botón <strong>+</strong>.</p>
-  </div>
+  <app-empty-state
+    >Aún no hay ventas. Registra la primera con el botón <strong>+</strong>.</app-empty-state
+  >
 } @else {
   <dl class="summary">
     @for (r of summary(); track r.name) {
@@ -48,12 +48,9 @@
   </div>
 
   @if (filtered().length === 0) {
-    <div class="panel empty">
-      <p>Ninguna venta coincide con los filtros.</p>
-      <button class="button secondary" type="button" (click)="clearFilters()">
-        Quitar filtros
-      </button>
-    </div>
+    <app-empty-state clearText="Quitar filtros" (clear)="clearFilters()"
+      >Ninguna venta coincide con los filtros.</app-empty-state
+    >
   } @else {
     <div class="panel table">
       <table>

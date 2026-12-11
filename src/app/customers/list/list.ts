@@ -1,5 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { EmptyState } from '../../ui/empty-state';
 import { Dialog } from '../../ui/dialog';
 import { SearchInput } from '../../ui/search-input';
 import { IconButton } from '../../ui/icon-button';
@@ -16,7 +17,16 @@ import { CustomersService } from '../customers.service';
 
 @Component({
   selector: 'app-customer-list',
-  imports: [Dialog, SearchInput, IconButton, CurrencyPipe, Pagination, RouterLink, RowLink],
+  imports: [
+    EmptyState,
+    Dialog,
+    SearchInput,
+    IconButton,
+    CurrencyPipe,
+    Pagination,
+    RouterLink,
+    RowLink,
+  ],
   templateUrl: './list.html',
   styleUrl: './list.scss',
 })
