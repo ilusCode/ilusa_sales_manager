@@ -1,0 +1,62 @@
+<button
+  class="bell"
+  type="button"
+  popovertarget="bell-panel"
+  [attr.data-tooltip]="label()"
+  [attr.aria-label]="label()"
+>
+  <!-- Tracked by the count, so the bell rings whenever it changes. -->
+  @for (n of [count()]; track n) {
+    <app-icon name="reminder" [class.ringing]="n" />
+    @if (n) {
+      <span class="count">{{ n }}</span>
+    }
+  }
+</button>
+
+<section #panel id="bell-panel" popover aria-labelledby="bell-title">
+  <h2 id="bell-title">Avisos</h2>
+  <button
+    class="icon-button close"
+    type="button"
+    data-tooltip="Cerrar"
+    aria-label="Cerrar"
+    (click)="panel.hidePopover()"
+  >
+    <app-icon name="close" />
+  </button>
+
+  @for (a of alerts(); track a.title) {
+    <a class="alert" [routerLink]="a.link" (click)="panel.hidePopover()">
+      <app-icon [name]="a.icon" />
+      <span>
+        <strong>{{ a.title }}</strong>
+        {{ a.text }}
+      </span>
+    </a>
+  } @empty {
+    <p class="none">No tienes nada pendiente.</p>
+  }
+
+  @if (notifications.recent().length) {
+    <div class="recent">
+      <h3>Recientes</h3>
+      <button
+        class="icon-button"
+        type="button"
+        data-tooltip="Borrar recientes"
+        aria-label="Borrar recientes"
+        (click)="notifications.clear()"
+      >
+        <app-icon name="delete" />
+      </button>
+    </div>
+    <ul>
+      @for (n of notifications.recent(); track n.id) {
+        <li>
+          {{ n.message }} <time>{{ n.date | date: 'h:mm a' }}</time>
+        </li>
+      }
+    </ul>
+  }
+</section>

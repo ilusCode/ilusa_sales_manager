@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, LOCALE_ID } from '@angular/core';
+import { Alert } from '../notifications/alert';
 import { NotificationsService } from '../notifications/notifications.service';
 import { Today } from '../today.service';
 import { atTime, byDeliveryDate, deliveryStatus, needsReminder } from './delivery';
@@ -13,7 +14,7 @@ export class OrderAlerts {
   private readonly now = inject(Today).now;
   private readonly locale = inject(LOCALE_ID);
   /** What was already warned about, so it is not repeated until the next day. */
-  private announced: ReadonlySet<string> = new Set();
+  private announced: ReadonlySet<string> | undefined;
 
   private readonly overdue = computed(() => this.withStatus('overdue'));
   private readonly dueToday = computed(() => this.withStatus('today'));
@@ -46,33 +47,41 @@ export class OrderAlerts {
     ];
   });
 
-  /** Shows the warnings, if there is anything new to warn about. */
+  readonly alerts = computed((): Alert[] => {
+    const deliver = joined(this.toDeliver());
+    const contact = joined(this.toContact().map((o) => this.contactText(o)));
+    const link = '/orders';
+    return [
+      ...(deliver
+        ? [{ icon: 'deliver', title: 'Por entregar', text: deliver, link } as const]
+        : []),
+      ...(contact
+        ? [{ icon: 'reminder', title: 'Clientes por contactar', text: contact, link } as const]
+        : []),
+    ];
+  });
+
+  /** Says what is new to warn about; nothing the first time, when all of it is in the bell. */
   announce(): void {
     const today = this.now().slice(0, 10);
     const keys = (type: string, orders: Order[]) => orders.map((o) => `${today} ${type} ${o.id}`);
     const deliveries = [...keys('overdue', this.overdue()), ...keys('today', this.dueToday())];
     const contacts = keys('contact', this.toContact());
-    const isNew = (key: string) => !this.announced.has(key);
-    if (deliveries.some(isNew)) this.announceDeliveries();
-    if (contacts.some(isNew)) this.announceContacts(today);
+    const before = this.announced;
     this.announced = new Set([...deliveries, ...contacts]);
+    if (!before) return;
+    const isNew = (key: string) => !before.has(key);
+    const news = [
+      ...(deliveries.some(isNew) ? ['pedidos por entregar'] : []),
+      ...(contacts.some(isNew) ? ['clientes por contactar'] : []),
+    ];
+    if (news.length) this.notifications.flash(`Tienes ${joined(news)}. Revisa la campana.`);
   }
 
-  private announceDeliveries(): void {
-    this.notifications.show(`Por entregar: ${joined(this.toDeliver())}. Revisa «Pedidos».`);
-  }
-
-  private announceContacts(today: string): void {
-    const names = this.toContact().map(({ customer, deliveryDate, deliveryTime }) => {
-      const day = deliveryDate === today ? 'hoy' : 'mañana';
-      const time = deliveryTime ? ` ${atTime(deliveryTime, this.locale)}` : '';
-      return `${customer.name} (${day}${time})`;
-    });
-    const more = names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} más`] : names;
-    this.notifications.show(
-      `Contacta a ${joined(more)} para recordarle${names.length === 1 ? '' : 's'} su entrega. ` +
-        'Revisa «Pedidos».',
-    );
+  private contactText({ customer, deliveryDate, deliveryTime }: Order): string {
+    const day = deliveryDate === this.now().slice(0, 10) ? 'hoy' : 'mañana';
+    const time = deliveryTime ? ` ${atTime(deliveryTime, this.locale)}` : '';
+    return `${customer.name} (${day}${time})`;
   }
 
   private withStatus(status: 'overdue' | 'today'): Order[] {

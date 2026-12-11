@@ -23,8 +23,9 @@ describe('NotificationsService', () => {
 
   const messages = () =>
     TestBed.inject(NotificationsService)
-      .visible()
-      .map((n) => n.message);
+      .recent()
+      .map((n) => n.message)
+      .reverse();
 
   it('notifies every change', async () => {
     const inventory = TestBed.inject(InventoryService);
@@ -52,13 +53,18 @@ describe('NotificationsService', () => {
     expect(messages()).toEqual(before);
   });
 
-  it('goes away on its own or when closed', async () => {
+  it('shows only the last one for a moment, and keeps the recent ones', async () => {
     const service = TestBed.inject(NotificationsService);
     service.show('one');
+    vi.advanceTimersByTime(3000);
     service.show('two');
-    service.close(service.visible()[0].id);
-    expect(messages()).toEqual(['two']);
-    vi.advanceTimersByTime(6000);
+    vi.advanceTimersByTime(3000);
+    expect(service.current()).toBe('two');
+    vi.advanceTimersByTime(1000);
+    expect(service.current()).toBe('');
+    for (let i = 0; i < 9; i++) service.show('more');
+    expect(messages().slice(0, 2)).toEqual(['two', 'more']);
+    service.clear();
     expect(messages()).toEqual([]);
   });
 });

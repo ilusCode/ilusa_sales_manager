@@ -92,7 +92,7 @@ describe('Migration', () => {
     await migrate();
     expect([api.revision, api.data.customers.length]).toEqual([0, 1]);
     expect(localStorage.getItem('ilusia.migrado')).toBeNull();
-    expect(TestBed.inject(NotificationsService).visible().length).toBe(1);
+    expect(TestBed.inject(NotificationsService).recent().length).toBe(1);
   });
 
   it('can be retried if it fails', async () => {

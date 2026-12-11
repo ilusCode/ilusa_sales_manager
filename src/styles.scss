@@ -141,6 +141,18 @@ select {
   opacity: 1;
 }
 
+.count {
+  min-width: 1.35em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: #d92d20;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35em;
+  text-align: center;
+}
+
 .badge {
   display: inline-block;
   padding: 0.1rem 0.55rem;

@@ -9,6 +9,7 @@ import { InventoryService } from '../inventory/inventory.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { balance } from '../sales/sale';
 import { SalesService } from '../sales/sales.service';
+import { Today } from '../today.service';
 import { byDeliveryDate, deliveryStatus, deliveryText, needsReminder } from './delivery';
 import { isOpen, Order, orderBalance, orderStatus } from './order';
 import { OrderAlerts } from './order-alerts.service';
@@ -383,17 +384,22 @@ describe('OrdersService', () => {
     const alerts = TestBed.inject(OrderAlerts);
     expect(alerts.count()).toBe(3);
     expect(alerts.text()).toBe('1 pedido atrasado, 1 para hoy y 2 clientes por contactar');
-    alerts.announce();
-    const messages = TestBed.inject(NotificationsService).visible();
-    expect(messages.map((m) => m.message)).toEqual([
-      'Por entregar: 1 pedido atrasado y 1 para hoy. Revisa «Pedidos».',
-      'Contacta a Ana (hoy) y Ana (mañana a las 9:00 AM) para recordarles su entrega. Revisa «Pedidos».',
+    expect(alerts.alerts().map((a) => a.text)).toEqual([
+      '1 pedido atrasado y 1 para hoy',
+      'Ana (hoy) y Ana (mañana a las 9:00 AM)',
     ]);
 
     const orders = TestBed.inject(OrdersService);
-    // It is not repeated.
+    // Only what comes up later is announced.
+    const notifications = TestBed.inject(NotificationsService);
     alerts.announce();
-    expect(TestBed.inject(NotificationsService).visible().length).toBe(2);
+    expect(notifications.current()).toBe('');
+    vi.setSystemTime(new Date('2026-12-11T09:01'));
+    TestBed.inject(Today).refresh();
+    alerts.announce();
+    expect(notifications.current()).toBe('Tienes pedidos por entregar. Revisa la campana.');
+    vi.setSystemTime(new Date(`${today}T09:00`));
+    TestBed.inject(Today).refresh();
     await orders.setContacted('2', true);
     await orders.setContacted('2', true);
     expect([alerts.count(), alerts.toContact().length]).toEqual([2, 1]);

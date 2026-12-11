@@ -1,5 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { NotificationsService } from '../notifications/notifications.service';
+import { Alert } from '../notifications/alert';
 import { Today } from '../today.service';
 import { dueStatus } from './due';
 import { SalesService } from './sales.service';
@@ -7,7 +7,6 @@ import { SalesService } from './sales.service';
 /** Warns about the sales that should have been paid by now. */
 @Injectable({ providedIn: 'root' })
 export class DueAlerts {
-  private readonly notifications = inject(NotificationsService);
   private readonly sales = inject(SalesService).sales;
   private readonly today = inject(Today).day;
 
@@ -30,9 +29,9 @@ export class DueAlerts {
     return parts.filter(Boolean).join(' y ');
   });
 
-  /** Shows the warning, if there is anything to warn about. */
-  announce(): void {
-    if (!this.count()) return;
-    this.notifications.show(`Por cobrar: ${this.text()}. Revisa «Pendientes de pago».`);
-  }
+  readonly alerts = computed((): Alert[] =>
+    this.count()
+      ? [{ icon: 'payment', title: 'Por cobrar', text: this.text(), link: '/sales/pending' }]
+      : [],
+  );
 }

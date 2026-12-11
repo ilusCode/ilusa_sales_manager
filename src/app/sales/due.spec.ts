@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { open, TestApi } from '../data/test-api';
-import { NotificationsService } from '../notifications/notifications.service';
 import { byDueDate, dueStatus, dueText } from './due';
 import { DueAlerts } from './due-alerts.service';
 import { reminderText, whatsAppUrl } from './reminder';
@@ -60,8 +59,7 @@ describe('due date', () => {
     const alerts = TestBed.inject(DueAlerts);
     expect(alerts.count()).toBe(3);
     expect(alerts.text()).toBe('2 ventas vencidas y 1 que vence hoy');
-    alerts.announce();
-    expect(TestBed.inject(NotificationsService).visible().length).toBe(1);
+    expect(alerts.alerts()).toMatchObject([{ text: alerts.text(), link: '/sales/pending' }]);
     vi.useRealTimers();
   });
 });
