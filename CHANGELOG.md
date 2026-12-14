@@ -5,6 +5,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The sign-in screen shows the store's logo** across the top of its card, which sits in the
+  middle of the screen. The version line at the bottom is shown only after signing in.
+
 ## [1.4.0] - 2026-12-14
 
 ### Added
