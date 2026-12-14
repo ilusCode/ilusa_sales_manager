@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-14
+
 ### Changed
 
 - **The sign-in screen shows the store's logo** across the top of its card, which sits in the
@@ -188,6 +190,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.4.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.1
 [1.4.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.0
 [1.3.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.3.0
 [1.2.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.2.0
