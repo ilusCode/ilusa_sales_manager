@@ -461,6 +461,80 @@ describe('OrdersService', () => {
     vi.useRealTimers();
   });
 
+  it('sells and hands over a part now, leaving the rest as an order', async () => {
+    const { inventory, orders, cup, customer } = await prepare();
+    const sales = TestBed.inject(SalesService);
+    const sold = {
+      customerId: customer.id,
+      lines: [{ productId: cup.id, quantity: 3 }],
+      total: 60,
+    };
+    const handed = [{ productId: cup.id, quantity: 2 }];
+
+    // Paid in full: the 2 cups are a sale, and what was paid for the third, its deposit.
+    const first = await orders.sellInPart({ ...sold, handed, paymentMethod: 'cash' });
+    expect(first.sale).toMatchObject({
+      total: 40,
+      paymentMethod: 'cash',
+      lines: [{ quantity: 2 }],
+    });
+    expect(first.sale.order?.folio).toBe(first.order.folio);
+    expect(pendingLines(first.order).map((l) => l.quantity)).toEqual([1]);
+    expect([amountLeftDeposited(first.order), orderBalance(first.order)]).toEqual([20, 0]);
+    expect(orderStatus(first.order)).toBe('partial');
+    expect(inventory.get(cup.id)?.stock).toBe(0);
+    let totals = TestBed.inject(CashService).days().at(-1)?.totals;
+    expect([totals?.sales.cash, totals?.payments.cash]).toEqual([40, 20]);
+
+    // A part paid now: it goes first to what is handed over. The cup of the first order is put aside.
+    await setStock(cup.id, 5);
+    const second = await orders.sellInPart({
+      ...sold,
+      handed,
+      paymentMethod: 'pending',
+      paidNow: [
+        { amount: 25, paymentMethod: 'card' },
+        { amount: 5, paymentMethod: 'cash' },
+      ],
+      dueDate: '2026-12-31',
+    });
+    expect(second.sale.payments?.map((p) => [p.amount, p.paymentMethod])).toEqual([
+      [25, 'card'],
+      [5, 'cash'],
+    ]);
+    expect([balance(second.sale), second.sale.dueDate]).toEqual([10, '2026-12-31']);
+    expect([amountLeftDeposited(second.order), orderBalance(second.order)]).toEqual([0, 20]);
+    // Paid only up to what is handed over, the rest of the payment is a deposit.
+    const third = await orders.sellInPart({
+      ...sold,
+      handed: [{ productId: cup.id, quantity: 1 }],
+      paymentMethod: 'pending',
+      paidNow: [{ amount: 48, paymentMethod: 'transfer' }],
+    });
+    expect([balance(third.sale), amountLeftDeposited(third.order)]).toEqual([0, 28]);
+    expect(orderBalance(third.order)).toBe(12);
+    totals = TestBed.inject(CashService).days().at(-1)?.totals;
+    expect(totals?.sales).toEqual({ cash: 45, card: 25, transfer: 20 });
+    expect(totals?.payments).toEqual({ cash: 20, card: 0, transfer: 28 });
+
+    const count = [sales.sales().length, orders.orders().length];
+    // All of it handed over, more than there is, nothing paid in full, or more paid than the total.
+    for (const wrong of [
+      { ...sold, lines: handed, total: 40, handed, paymentMethod: 'cash' as const },
+      { ...sold, handed: [{ productId: cup.id, quantity: 9 }], paymentMethod: 'cash' as const },
+      {
+        ...sold,
+        handed,
+        paymentMethod: 'pending' as const,
+        paidNow: [{ amount: 61, paymentMethod: 'cash' as const }],
+      },
+      { ...sold, customerId: 'x', handed, paymentMethod: 'cash' as const },
+    ]) {
+      await expect(orders.sellInPart(wrong)).rejects.toThrow();
+    }
+    expect([sales.sales().length, orders.orders().length]).toEqual(count);
+  });
+
   it('shares its discount among the sales of its deliveries', async () => {
     const { orders, cup, input } = await prepare();
     const { id: discountId } = await TestBed.inject(DiscountsService).add({

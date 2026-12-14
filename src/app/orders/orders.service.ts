@@ -11,7 +11,9 @@ import { InventoryService } from '../inventory/inventory.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   amount,
+  balance,
   PaidNow,
+  paymentsNow,
   Payment,
   PAYMENT_METHODS,
   PaymentMethod,
@@ -23,6 +25,7 @@ import {
   toCents,
 } from '../sales/sale';
 import { SalesService } from '../sales/sales.service';
+import { ReservationsService } from './reservations.service';
 import {
   amountLeftDeposited,
   deliveredQuantity,
@@ -72,6 +75,17 @@ export interface DeliveryInput {
   paidNow?: PaidNow[];
 }
 
+/** A sale of which only a part is handed over now; what is left becomes an order. */
+export interface PartSaleInput extends OrderInput {
+  /** What is handed over now, out of `lines`. */
+  handed: ProductQuantity[];
+  paymentMethod: SalePaymentMethod;
+  /** With `pending`: what is paid on the spot, with one or more methods; the rest stays owed. */
+  paidNow?: PaidNow[];
+  /** The day what is owed of what is handed over must be paid by. */
+  dueDate?: string;
+}
+
 /** What a delivery would be worth, and how it would be paid. */
 export interface DeliveryQuote {
   lines: OrderLine[];
@@ -103,6 +117,7 @@ export class OrdersService {
   private readonly inventory = inject(InventoryService);
   private readonly notifications = inject(NotificationsService);
   private readonly sales = inject(SalesService);
+  private readonly reservations = inject(ReservationsService);
   private readonly locale = inject(LOCALE_ID);
   /** From oldest to newest. */
   readonly orders = this.store.list('orders');
@@ -322,42 +337,7 @@ export class OrdersService {
     const { order, sale, rest } = await this.store.save(() => {
       const order = this.open(id);
       const quote = this.deliveryQuote(order, input.lines);
-      const { deliveryDate, deliveryTime } = input;
-      if (!quote.rest) {
-        if (deliveryTime && !isTime(deliveryTime)) throw new Error('The time is not valid.');
-        if (deliveryDate && !isDay(deliveryDate)) throw new Error('The date is not valid.');
-      }
-      const sale = this.sales.recordOrder(order, quote, input.paymentMethod, input.paidNow);
-      const reference = { id: sale.id, folio: sale.folio };
-      const done: OrderDelivery = {
-        date: sale.date,
-        sale: reference,
-        lines: quote.lines.map(({ productId, quantity }) => ({ productId, quantity })),
-        amount: quote.total,
-        deposit: subtract(quote.total, quote.due),
-      };
-      const deliveries = [...(order.deliveries ?? []), done];
-      if (quote.rest) {
-        this.put({ ...order, deliveries, delivery: { date: sale.date, sale: reference } });
-        this.log('orderDelivered', order, '', reference);
-      } else {
-        // What is left has its own date, and has to be put together again.
-        const changed: Order = { ...order, deliveries };
-        delete changed.readyAt;
-        delete changed.deliveryDate;
-        delete changed.deliveryTime;
-        if (deliveryDate) changed.deliveryDate = deliveryDate;
-        if (deliveryDate && deliveryTime) changed.deliveryTime = deliveryTime;
-        this.put(changed);
-        const items = (lines: OrderLine[]) =>
-          lines.map((l) => `${l.name} (${l.quantity})`).join(', ');
-        this.log(
-          'orderPartlyDelivered',
-          changed,
-          `Entregado: ${items(quote.lines)}. Falta: ${items(pendingLines(changed))}`,
-          reference,
-        );
-      }
+      const { sale } = this.handOver(order, quote, input);
       return { order, sale, rest: quote.rest };
     });
     this.notifications.show(
@@ -366,6 +346,121 @@ export class OrdersService {
         : `Se entregó una parte del pedido ${order.folio} y se registró la venta ${sale.folio}.`,
     );
     return sale;
+  }
+
+  /**
+   * Sells some products but hands over only a part of them now: that part becomes a sale, and what
+   * is left becomes an order of the customer, to be delivered later. What is paid now goes first to
+   * the products handed over, and the rest is a deposit of the order.
+   */
+  async sellInPart(input: PartSaleInput): Promise<{ sale: Sale; order: Order }> {
+    const { sale, order } = await this.store.save(() => {
+      const { handed, paymentMethod, paidNow, dueDate, ...data } = input;
+      // What is handed over now cannot be what is put aside for other orders.
+      for (const { productId, quantity } of handed) {
+        const product = this.inventory.get(productId);
+        if (quantity > 0 && (!product || quantity > this.reservations.available(product))) {
+          throw new Error('That much is not left besides what is put aside.');
+        }
+      }
+      if (dueDate && !isDay(dueDate)) throw new Error('The due date is not valid.');
+      if (paymentMethod !== 'pending' && paidNow?.length) {
+        throw new Error('Only a pending sale is paid in parts.');
+      }
+      const customer = this.customers.get(data.customerId);
+      if (!customer) throw new Error('The customer no longer exists.');
+      const date = new Date().toISOString();
+      const created: Order = {
+        id: crypto.randomUUID(),
+        folio: nextOrderFolio(this.orders()),
+        date,
+        ...this.content(data, { id: customer.id, name: customer.name }),
+      };
+      const quote = this.deliveryQuote(created, handed);
+      if (quote.rest) throw new Error('Nothing would be left to deliver.');
+      const paid: PaidNow[] =
+        paymentMethod === 'pending' ? (paidNow ?? []) : [{ amount: created.total, paymentMethod }];
+      const payments = paid.length ? paymentsNow(paid, created.total, date) : [];
+      const { taken, left } = splitDeposits(payments, quote.total);
+      this.store.put('orders', [...this.orders(), created]);
+      this.log('order', created, `Total: ${this.money(created.total)}`);
+      // Paid with one method, it is a sale like any other; if not, it is paid in parts.
+      const { sale, order: rest } = this.handOver(created, quote, {
+        ...data,
+        paymentMethod,
+        ...(paymentMethod === 'pending' && {
+          paidNow: taken.map(({ amount, paymentMethod }) => ({ amount, paymentMethod })),
+        }),
+        dueDate,
+      });
+      const order = left.reduce(
+        (order, { amount, paymentMethod }) =>
+          this.addDeposit(order, { amount, paymentMethod }).order,
+        rest,
+      );
+      return { sale, order };
+    });
+    const owed = sum([balance(sale), orderBalance(order)]);
+    this.notifications.show(
+      `Se registró la venta ${sale.folio} por ${this.money(sale.total)} y el pedido ` +
+        `${order.folio} con lo que falta por entregar.` +
+        (owed > 0 ? ` Falta pagar ${this.money(owed)}.` : ''),
+    );
+    return { sale, order };
+  }
+
+  /**
+   * Records the sale of what is handed over and leaves the order with what is left; if nothing is,
+   * it is delivered. Used inside `Store.save`.
+   */
+  private handOver(
+    order: Order,
+    quote: DeliveryQuote,
+    input: DeliveryInput & { dueDate?: string },
+  ): { sale: Sale; order: Order } {
+    const { deliveryDate, deliveryTime } = input;
+    if (!quote.rest) {
+      if (deliveryTime && !isTime(deliveryTime)) throw new Error('The time is not valid.');
+      if (deliveryDate && !isDay(deliveryDate)) throw new Error('The date is not valid.');
+    }
+    const sale = this.sales.recordOrder(
+      order,
+      quote,
+      input.paymentMethod,
+      input.paidNow,
+      input.dueDate,
+    );
+    const reference = { id: sale.id, folio: sale.folio };
+    const done: OrderDelivery = {
+      date: sale.date,
+      sale: reference,
+      lines: quote.lines.map(({ productId, quantity }) => ({ productId, quantity })),
+      amount: quote.total,
+      deposit: subtract(quote.total, quote.due),
+    };
+    const deliveries = [...(order.deliveries ?? []), done];
+    if (quote.rest) {
+      const delivered = { ...order, deliveries, delivery: { date: sale.date, sale: reference } };
+      this.put(delivered);
+      this.log('orderDelivered', order, '', reference);
+      return { sale, order: delivered };
+    }
+    // What is left has its own date, and has to be put together again.
+    const changed: Order = { ...order, deliveries };
+    delete changed.readyAt;
+    delete changed.deliveryDate;
+    delete changed.deliveryTime;
+    if (deliveryDate) changed.deliveryDate = deliveryDate;
+    if (deliveryDate && deliveryTime) changed.deliveryTime = deliveryTime;
+    this.put(changed);
+    const items = (lines: OrderLine[]) => lines.map((l) => `${l.name} (${l.quantity})`).join(', ');
+    this.log(
+      'orderPartlyDelivered',
+      changed,
+      `Entregado: ${items(quote.lines)}. Falta: ${items(pendingLines(changed))}`,
+      reference,
+    );
+    return { sale, order: changed };
   }
 
   /** `refund` is whether its deposits are given back. */

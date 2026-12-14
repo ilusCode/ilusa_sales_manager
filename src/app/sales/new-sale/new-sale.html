@@ -37,11 +37,7 @@
       <ul class="panel products">
         @for (p of paginator.visible(); track p.id) {
           <li>
-            <button
-              type="button"
-              [disabled]="cart.quantity(p.id) >= reservations.available(p)"
-              (click)="cart.add(p)"
-            >
+            <button type="button" [disabled]="!cart.canAdd(p)" (click)="cart.add(p)">
               <app-product-image [url]="images.url(p.id)" [icon]="categories.icon(p.category)" />
               <span class="info-block">
                 <app-product-name [name]="p.name" />
@@ -140,17 +136,84 @@
                   icon="plus"
                   tooltip="Agregar uno"
                   [label]="'Agregar uno de ' + l.product.name"
-                  [disabled]="l.quantity >= reservations.available(l.product)"
+                  [disabled]="!cart.canAdd(l.product)"
                   (click)="cart.add(l.product)"
                 ></button>
               </div>
               <span class="note">× {{ l.product.price | currency }}</span>
               <span class="number">{{ l.subtotal | currency }}</span>
             </div>
-            <p class="error" role="alert">{{ l.error }}</p>
+            @if (cart.later() && !l.error) {
+              <div class="row">
+                <label [for]="'handed-' + l.product.id">Se entregan ahora</label>
+                <input
+                  #handed
+                  class="handed"
+                  type="number"
+                  min="0"
+                  step="1"
+                  [id]="'handed-' + l.product.id"
+                  [attr.aria-invalid]="!!l.handedError"
+                  [value]="isNumber(l.handed) ? l.handed : ''"
+                  (input)="cart.setHanded(l.product.id, handed.valueAsNumber)"
+                />
+              </div>
+              @if (!l.handedError && l.quantity > l.handed) {
+                <p class="note">
+                  {{
+                    l.quantity - l.handed === 1 ? 'Queda 1' : 'Quedan ' + (l.quantity - l.handed)
+                  }}
+                  para después.
+                </p>
+              }
+            }
+            <p class="error" role="alert">{{ l.error || l.handedError }}</p>
           </li>
         }
       </ul>
+
+      <label class="check">
+        <input
+          #later
+          type="checkbox"
+          [checked]="cart.later()"
+          (change)="cart.setLater(later.checked)"
+        />
+        Entregar una parte después
+      </label>
+      @if (cart.later()) {
+        <div>
+          <label class="title" for="delivery-date"
+            >Fecha de entrega de lo que falta (opcional)</label
+          >
+          <input
+            #deliveryDate
+            id="delivery-date"
+            type="date"
+            [min]="today()"
+            [attr.aria-invalid]="!!deliveryDateError()"
+            aria-describedby="delivery-date-error"
+            [value]="cart.deliveryDate()"
+            (change)="cart.deliveryDate.set(deliveryDate.value)"
+          />
+          <p class="error" id="delivery-date-error" role="alert">{{ deliveryDateError() }}</p>
+        </div>
+        <p class="note" role="status">
+          @if (cart.laterProblem(); as problem) {
+            <span class="error">{{ problem }}</span>
+          } @else if (!cart.customer()) {
+            <span class="error">Elige un cliente para entregarle después lo que falta.</span>
+          } @else if (cart.owedItems(); as n) {
+            {{
+              n === 1
+                ? 'El artículo que falta quedará'
+                : 'Los ' + n + ' artículos que faltan quedarán'
+            }}
+            en un pedido a nombre de <strong>{{ cart.customer()?.name }}</strong>. Lo que pague de
+            más ahora quedará como anticipo de ese pedido.
+          }
+        </p>
+      }
 
       @if (discounts().length) {
         <div>
@@ -250,8 +313,13 @@
         </div>
         <p class="note" role="status">
           @if (cart.customer(); as c) {
-            Quedará a nombre de <strong>{{ c.name }}</strong>. Podrás registrar sus pagos en
-            «Pendientes de pago».
+            Quedará a nombre de <strong>{{ c.name }}</strong>.
+            @if (cart.later()) {
+              Lo que deba de lo que se lleva quedará en «Pendientes de pago», y lo demás se cobra en
+              el pedido.
+            } @else {
+              Podrás registrar sus pagos en «Pendientes de pago».
+            }
           } @else {
             <span class="error">Elige un cliente para dejar la venta pendiente de pago.</span>
           }

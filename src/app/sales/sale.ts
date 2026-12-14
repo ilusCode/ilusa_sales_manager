@@ -204,6 +204,17 @@ export function checkQuantity(quantity: number, stock: number, reserved = 0): st
   return stock ? `Solo hay ${stock}.` : 'Ya no hay existencia.';
 }
 
+/**
+ * What is wrong with how many of `quantity` are handed over now, when the rest is delivered later;
+ * empty if nothing is. `available` is what there is that is not put aside for orders.
+ */
+export function checkHanded(handed: number, quantity: number, available: number): string {
+  if (!Number.isInteger(handed) || handed < 0) return 'Escribe un número entero, 0 o mayor.';
+  if (handed > quantity) return `No pueden ser más de ${quantity}.`;
+  if (handed <= available) return '';
+  return available ? `Solo hay ${available} para entregar ahora.` : 'No hay para entregar ahora.';
+}
+
 export function nextFolio(sales: Sale[]): string {
   const highest = Math.max(0, ...sales.map((v) => Number(v.folio.replace('V-', ''))));
   return `V-${String(highest + 1).padStart(4, '0')}`;

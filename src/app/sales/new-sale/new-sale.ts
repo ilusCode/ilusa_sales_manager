@@ -36,6 +36,7 @@ import {
 } from '../split-payment/split-payment';
 import { countItems, subtract, NO_CUSTOMER } from '../sale';
 import { SaleInput, SalesService } from '../sales.service';
+import { OrdersService } from '../../orders/orders.service';
 
 @Component({
   selector: 'app-new-sale',
@@ -59,6 +60,7 @@ import { SaleInput, SalesService } from '../sales.service';
 })
 export class NewSale {
   private readonly sales = inject(SalesService);
+  private readonly orders = inject(OrdersService);
   private readonly router = inject(Router);
   private readonly products = inject(InventoryService).products;
   protected readonly cart = inject(CartService);
@@ -123,6 +125,10 @@ export class NewSale {
     const day = this.cart.dueDate();
     return this.pending() && day && day < this.today() ? 'Elige hoy o un día posterior.' : '';
   });
+  protected readonly deliveryDateError = computed(() => {
+    const day = this.cart.deliveryDate();
+    return this.cart.later() && day && day < this.today() ? 'Elige hoy o un día posterior.' : '';
+  });
   protected readonly received = signal(NaN);
   /** Negative if the payment falls short; `null` if it was not entered. */
   protected readonly changeDue = computed(() =>
@@ -148,7 +154,9 @@ export class NewSale {
       this.cart.valid() &&
       (this.changeDue() ?? 0) >= 0 &&
       !this.dueDateError() &&
+      !this.deliveryDateError() &&
       !this.splitProblem() &&
+      (!this.cart.later() || !!this.cart.customer()) &&
       (!this.pending() || (!!this.cart.customer() && this.cart.total() > 0)),
   );
   protected readonly error = this.submission.error;
@@ -178,7 +186,7 @@ export class NewSale {
   private addScanned(product: Product): void {
     const quantity = this.cart.quantity(product.id) || 0;
     const available = this.reservations.available(product);
-    if (quantity >= available) {
+    if (!this.cart.canAdd(product)) {
       const name = `«${truncate(product.name, 40)}»`;
       this.scan.failed(
         available
@@ -225,10 +233,27 @@ export class NewSale {
       received: this.changeDue() === null ? undefined : this.received(),
     };
     const action = async () => {
-      const { id } = await this.sales.record(saleInput);
+      const { id } = this.cart.later()
+        ? (await this.sellInPart(saleInput)).sale
+        : await this.sales.record(saleInput);
       this.cart.clear();
       this.router.navigate(['/sales', id], { replaceUrl: true });
     };
     await this.submission.run(action, 'registrar la venta');
+  }
+
+  /** The products handed over are a sale, and the rest an order of the customer. */
+  private sellInPart({ lines, total = 0, paymentMethod, paidNow, discountId, dueDate }: SaleInput) {
+    return this.orders.sellInPart({
+      customerId: this.cart.customer()?.id ?? '',
+      lines,
+      total,
+      discountId,
+      handed: this.cart.lines().map((l) => ({ productId: l.product.id, quantity: l.handed })),
+      paymentMethod,
+      paidNow,
+      dueDate,
+      deliveryDate: this.cart.deliveryDate() || undefined,
+    });
   }
 }

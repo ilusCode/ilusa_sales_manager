@@ -422,6 +422,28 @@ describe('SalesService', () => {
     await expect(sales.setDueDate(paid.id, '2026-12-20')).rejects.toThrow();
   });
 
+  it('the cart can sell more than there is if the rest is handed over later', async () => {
+    const { inventory, id } = await prepare();
+    const cart = TestBed.inject(CartService);
+    const product = inventory.get(id)!;
+    cart.update(id, 7);
+    expect(cart.valid()).toBe(false);
+    cart.setLater(true);
+    expect(cart.canAdd(product)).toBe(true);
+    expect(cart.lines().map((l) => [l.handed, l.handedError])).toEqual([[5, '']]);
+    expect([cart.owedItems(), cart.valid()]).toEqual([2, true]);
+    cart.setHanded(id, 6);
+    expect(cart.lines()[0].handedError).toBe('Solo hay 5 para entregar ahora.');
+    cart.setHanded(id, 0);
+    expect(cart.laterProblem()).toContain('al menos un artículo');
+    cart.update(id, 2);
+    cart.setHanded(id, 2);
+    expect(cart.laterProblem()).toContain('Deja algo');
+    expect(cart.valid()).toBe(false);
+    cart.clear();
+    expect(cart.later()).toBe(false);
+  });
+
   it('products already paid can be returned little by little', async () => {
     const { inventory, sales, id, sell } = await prepare();
     const { id: otherId } = await inventory.add({ ...data, name: 'Plato', price: 60.3 });

@@ -107,13 +107,15 @@ export class SalesService {
    * Records the sale of what is handed over of an order, at the prices that were agreed on. `total`
    * is what those products are worth with their share of the discount, and `deposits` what of the
    * deposits goes to it; what is left to pay is charged as told. With `pending`, `paidNow` is what
-   * is paid of it on the spot, with one or more methods. Used inside `Store.save`.
+   * is paid of it on the spot, with one or more methods, and `dueDate` the day what is left owed
+   * must be paid by. Used inside `Store.save`.
    */
   recordOrder(
     order: Order,
     { lines: handed, total, deposits }: { lines: OrderLine[]; total: number; deposits: Payment[] },
     paymentMethod: SalePaymentMethod,
     paidNow?: PaidNow[],
+    dueDate?: string,
   ): Sale {
     const { id, folio, customer, discount } = order;
     const lines = handed.map((line): SaleLine => {
@@ -135,6 +137,7 @@ export class SalesService {
         ? [{ id: crypto.randomUUID(), date, amount: left, paymentMethod: method, onSale: true }]
         : [];
     const payments = [...deposits, ...paidOnDelivery];
+    const owed = subtract(total, sum(payments.map((p) => p.amount)));
     const sale: Sale = {
       id: crypto.randomUUID(),
       folio: nextFolio(this.sales()),
@@ -145,6 +148,7 @@ export class SalesService {
       ...(discount && discounted > 0 && { discount: { ...discount, amount: discounted } }),
       paymentMethod: payments.length ? 'pending' : method,
       ...(payments.length && { payments }),
+      ...(method === 'pending' && owed > 0 && dueDate && { dueDate }),
       order: { id, folio },
     };
     this.store.put('sales', [...this.sales(), sale]);
