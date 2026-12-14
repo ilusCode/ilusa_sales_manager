@@ -32,9 +32,9 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- The service also serves requests addressed to an IP address, so the app works from another
-  device on the network when it is started with `npm start -- --host 0.0.0.0`. Other domains are
-  still rejected.
+- The service also serves requests addressed to an IP address or to a Tailscale name (`ts.net`),
+  so the app works from another device when it is started with
+  `npm start -- --host 0.0.0.0 --allowed-hosts .ts.net`. Other domains are still rejected.
 
 - The cash cut counts what is charged on delivering an order, and each part of a combined
   payment, as sales in its own method, instead of as payments.

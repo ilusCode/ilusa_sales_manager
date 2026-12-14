@@ -138,7 +138,8 @@ All routes are in [server.mjs](../server/server.mjs).
   `npm start -- --host 0.0.0.0`, they reach it through `ng serve`, which forwards `/api`.
 - It rejects requests addressed to any domain other than `localhost`, so another web page cannot
   use it through a domain pointing to this computer. Requests to an address, such as
-  `192.168.1.20`, are served: they cannot come from such a domain.
+  `192.168.1.20`, or to a Tailscale name under `ts.net` are served: they cannot come from such a
+  domain, since only Tailscale gives out those names.
 - It only accepts `application/json` or image types. Other pages cannot send those types without
   permission, and the service does not grant it.
 - It limits sizes: 15 MB per save and 10 MB per image.
