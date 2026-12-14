@@ -59,20 +59,28 @@
    (`MONGODB_URI=...`). It is used only when Infisical cannot be reached, and **it is never
    committed**, because it holds the password.
 
-4. Start the app:
+4. Create the first administrator. It asks for the name, the user and the password twice, which
+   is not shown:
+
+   ```bash
+   npm run users -- add
+   ```
+
+5. Start the app:
 
    ```bash
    npm start
    ```
 
-5. Open <http://localhost:4200/>.
+6. Open <http://localhost:4200/> and sign in with that user.
 
 To use it from another device on the same network, such as a tablet in the store, start it with
 `npm start -- --host 0.0.0.0` and open the `Network` address it prints, such as
 `http://192.168.x.x:4200/`. To open it by the computer's Tailscale name, add
-`--allowed-hosts .ts.net`: `npm start -- --host 0.0.0.0 --allowed-hosts .ts.net`. Anyone on that
-network can then see and change the data, since the
-app has no password: do it only on a network you trust.
+`--allowed-hosts .ts.net`: `npm start -- --host 0.0.0.0 --allowed-hosts .ts.net`. Everyone still
+needs a user and password, but `npm start` serves plain HTTP, so the password travels unencrypted
+on that network: do it only on a network you trust. On the server, Tailscale serves it over
+HTTPS.
 
 > `npm start` starts the service and the screens. `ng serve` only starts the screens, and the app
 > shows «Sin conexión con la base de datos» (no connection to the database).
@@ -145,10 +153,25 @@ flowchart TD
 | Command                     | Purpose                                                           |
 | --------------------------- | ----------------------------------------------------------------- |
 | `npm start`                 | Starts everything: service, backups and screens.                  |
+| `npm run users -- add`      | Creates an administrator. See [Users](#users).                    |
 | `npm test -- --watch=false` | App tests (Vitest).                                               |
 | `npm run test:server`       | Service tests (`node --test`). They do not use the real database. |
 | `npm run build`             | Builds the app into `dist/`.                                      |
 | `npx prettier --write src`  | Formats the code.                                                 |
+
+## Users
+
+Everyone signs in with a user and password. Administrators manage the others from the «Usuarios»
+(users) screen; the command line is for what cannot be done there:
+
+| Command                         | Purpose                                                             |
+| ------------------------------- | ------------------------------------------------------------------- |
+| `npm run users -- add`          | Creates an administrator, such as the first one.                    |
+| `npm run users -- password ana` | Sets a new password for `ana` and turns the user on, if it was off. |
+| `npm run users -- list`         | Lists the users, with their role and whether they are active.       |
+
+They read the same settings as `npm start` and work while it runs. On the server, they run inside
+the container: see [Running it on the server](deployment.md).
 
 ## Backups
 
@@ -160,12 +183,15 @@ flowchart TD
 - **Restoring:** in the **Respaldos** (backups) module, with the restore button of the chosen one.
   It asks for confirmation.
 - **Permissions:** only the computer's user can read the files.
+- **Users** and their sessions are not in the backups, so restoring one never locks anyone out.
 
 ## Common problems
 
 | Symptom                                                | What to check                                                                                |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
 | «Sin conexión con la base de datos»                    | That MongoDB is running and the app was started with `npm start`. Then «Reintentar» (retry). |
+| «Aún no hay usuarios» on the sign-in screen            | Create the first administrator: `npm run users -- add`.                                      |
+| Someone forgot their password                          | An administrator sets a new one in «Usuarios», or run `npm run users -- password <user>`.    |
 | «No se pudo entrar a Infisical con la llave de la app» | The reason follows. «Invalid credentials»: save the client ID and secret again (step 3).     |
 | «No se pudo leer Infisical con la llave de la app»     | «Not a member of this project»: add the identity to the project as Viewer (step 3).          |
 | «No se pudo leer la configuración de Infisical»        | The reason follows. Usually the session expired: run `infisical login` again (step 3).       |
@@ -192,4 +218,4 @@ flowchart TD
   bottom, cards instead of tables and dialogs from the bottom.
 - Used from the store's computer or from the server, in the Tailscale network. Outside it, the
   service rejects requests addressed to other domains.
-- No users or passwords inside the app. Whoever opens the page can do everything.
+- Two roles: administrator and employee. There are no finer permissions per screen.

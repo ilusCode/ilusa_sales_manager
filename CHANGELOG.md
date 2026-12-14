@@ -5,6 +5,39 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-14
+
+### Changed
+
+- **The sign-in screen shows the store's logo** across the top of its card, which sits in the
+  middle of the screen. The version line at the bottom is shown only after signing in.
+
+## [1.4.0] - 2026-12-14
+
+### Added
+
+- **Sign-in with users and passwords.** Each person enters Ilusia with their own user and
+  password, and stays signed in for 30 days on that device. There are two roles: an
+  **administrator** does everything, and an **employee** does everything except manage the users
+  and restore backups. The header shows who is signed in, with buttons to change one's own
+  password and to sign out (in the «Más» sheet on a phone).
+- **«Usuarios» (users) screen,** for administrators: add users, change their name, role or
+  password, and turn them off or on. Nobody can turn themselves off or remove their own
+  administrator role, and there is always one active administrator.
+- **The history shows who made each change,** in a new «Usuario» (user) column, and it can be
+  searched by user. Changes made before this show «—».
+- **`npm run users`** creates the first administrator (`add`), sets a new password for anyone who
+  forgot theirs (`password <user>`) and lists the users (`list`). On the server it runs inside the
+  container, as [Running it on the server](docs/deployment.md) explains.
+
+### Changed
+
+- **The app and every `/api` route now need a signed-in user,** except signing in itself. After
+  updating, create the first administrator before opening the app. Passwords are stored as
+  scrypt hashes and sessions as the SHA-256 of a random token, in the new `users` and `sessions`
+  collections, which are not part of the backups. After 5 wrong passwords for a user, signing in
+  as that user waits 15 minutes.
+
 ## [1.3.0] - 2026-12-14
 
 ### Added
@@ -157,6 +190,8 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.4.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.1
+[1.4.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.0
 [1.3.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.3.0
 [1.2.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.2.0
 [1.1.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.1.0

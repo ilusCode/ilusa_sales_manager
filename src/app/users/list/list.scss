@@ -1,0 +1,53 @@
+.name {
+  min-width: 9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+
+  .note {
+    margin: 0 0 0 0.35rem;
+    font-weight: 400;
+  }
+}
+
+.username {
+  font-family: var(--mono, ui-monospace, monospace);
+  overflow-wrap: anywhere;
+}
+
+.inactive {
+  color: var(--text-muted);
+}
+
+.status {
+  display: inline-block;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+  color: var(--text-muted);
+  vertical-align: middle;
+
+  &[data-active='true'] {
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+    color: var(--success);
+  }
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin: -0.25rem 0;
+
+  // Turned off.
+  button:not(.success, .danger) {
+    color: var(--text-muted);
+  }
+}
+
+.error {
+  margin: 0;
+}
+
+.note {
+  margin: 0 0 1rem;
+}

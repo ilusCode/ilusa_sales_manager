@@ -1,0 +1,45 @@
+:host {
+  display: grid;
+  // The whole screen but the main area's padding, so the card sits in the middle.
+  min-height: calc(100dvh - 4rem);
+  place-items: center;
+}
+
+form {
+  display: grid;
+  width: min(24rem, 100%);
+  gap: 0.5rem;
+  padding: 0 1.5rem 2rem;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.08);
+}
+
+// The logo across the top of the card, centered, edge to edge.
+.logo {
+  margin: 0 -1.5rem 1rem;
+  line-height: 0;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.note {
+  margin: 0 0 0.5rem;
+  text-align: center;
+}
+
+.title {
+  margin-top: 0.5rem;
+}
+
+.error {
+  min-height: 1.25rem;
+}
+
+.button {
+  justify-content: center;
+  width: 100%;
+}

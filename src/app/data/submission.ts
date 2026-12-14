@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { ConnectionError } from './api';
+import { ConnectionError, NotAllowed, RequestError, SignedOut } from './api';
 
 /** State of a form or dialog while saving. */
 export class Submission {
@@ -17,9 +17,15 @@ export class Submission {
       return true;
     } catch (error) {
       this.error.set(
-        error instanceof ConnectionError
-          ? `No se pudo ${failedAction}. Revisa que la base de datos esté encendida e inténtalo de nuevo.`
-          : `No se pudo ${failedAction} porque los datos cambiaron. Revísalos e inténtalo de nuevo.`,
+        error instanceof RequestError
+          ? error.message
+          : error instanceof NotAllowed
+            ? `Solo un administrador puede ${failedAction}.`
+            : error instanceof SignedOut
+              ? 'Tu sesión terminó. Vuelve a entrar.'
+              : error instanceof ConnectionError
+                ? `No se pudo ${failedAction}. Revisa que la base de datos esté encendida e inténtalo de nuevo.`
+                : `No se pudo ${failedAction} porque los datos cambiaron. Revísalos e inténtalo de nuevo.`,
       );
       return false;
     } finally {

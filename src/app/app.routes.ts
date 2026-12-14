@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { onlyAdmins } from './users/users.routes';
 
 export const routes: Routes = [
   {
@@ -45,6 +46,11 @@ export const routes: Routes = [
     path: 'backups',
     title: 'Respaldos | Ilusia',
     loadComponent: () => import('./backups/backups').then((m) => m.BackupsPage),
+  },
+  {
+    path: 'users',
+    canMatch: [onlyAdmins],
+    loadChildren: () => import('./users/users.routes').then((m) => m.USERS_ROUTES),
   },
   { path: '**', redirectTo: 'inventory' },
 ];

@@ -1,0 +1,88 @@
+<div class="page-header">
+  <h1>Usuarios</h1>
+  <a
+    appIconButton
+    icon="plus"
+    tooltip="Nuevo usuario"
+    class="bordered primary"
+    routerLink="/users/new"
+  ></a>
+</div>
+
+<p class="error" role="alert">{{ reading.error() || toggling.error() }}</p>
+
+<p class="note">
+  Cada persona entra con su propio usuario y contraseña, y el historial muestra quién hizo cada
+  cambio. Los administradores pueden además manejar los usuarios y restaurar respaldos.
+</p>
+
+@if (users(); as list) {
+  @if (list.length === 0) {
+    <app-empty-state>Aún no hay usuarios.</app-empty-state>
+  } @else {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Usuario</th>
+            <th scope="col">Rol</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="number">Funciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of sorted(); track u.id) {
+            <tr appRowLink [class.inactive]="!u.active">
+              <td class="name">
+                <a class="name-link" [routerLink]="['/users', u.id, 'edit']">{{ u.name }}</a>
+                @if (u.id === me()) {
+                  <span class="note">(tú)</span>
+                }
+              </td>
+              <td>
+                <span class="username">{{ u.username }}</span>
+              </td>
+              <td>{{ roles[u.role] }}</td>
+              <td>
+                <span
+                  class="status"
+                  role="img"
+                  [attr.data-active]="u.active"
+                  [attr.data-tooltip]="u.active ? 'Activo' : 'Desactivado'"
+                  [attr.aria-label]="u.active ? 'Activo' : 'Desactivado'"
+                >
+                  <app-icon [name]="u.active ? 'current' : 'inactive'" />
+                </span>
+              </td>
+              <td>
+                <div class="buttons">
+                  @if (u.id !== me()) {
+                    <button
+                      appIconButton
+                      icon="power"
+                      [tooltip]="u.active ? 'Desactivar' : 'Activar'"
+                      [label]="(u.active ? 'Desactivar a ' : 'Activar a ') + u.name"
+                      [class.success]="u.active"
+                      [disabled]="toggling.inProgress()"
+                      (click)="setActive(u)"
+                    ></button>
+                  }
+                  <a
+                    appIconButton
+                    icon="edit"
+                    tooltip="Modificar"
+                    [label]="'Modificar a ' + u.name"
+                    [routerLink]="['/users', u.id, 'edit']"
+                  ></a>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else if (!reading.error()) {
+  <p role="status">Cargando…</p>
+}

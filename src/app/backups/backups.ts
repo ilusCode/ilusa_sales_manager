@@ -31,6 +31,7 @@ export class BackupsPage {
   protected readonly creating = new Submission();
   protected readonly restoring = new Submission();
   protected readonly toRestore = signal<Backup | undefined>(undefined);
+  protected readonly isAdmin = computed(() => this.api.user()?.role === 'admin');
 
   constructor() {
     this.read();

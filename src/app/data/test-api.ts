@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Store } from './store.service';
 import { Api, Conflict, ConnectionError } from './api';
+import { User } from '../users/user';
 import { Changes, keyOf, COLLECTIONS, AppData, emptyData } from './data';
 
 type Doc = AppData[keyof AppData][number];
@@ -11,6 +13,21 @@ export class TestApi {
   data = emptyData();
   /** Simulates losing the connection. */
   offline = false;
+
+  /** Signed in as an administrator, unless a test changes it. */
+  readonly user = signal<User | null | undefined>({
+    id: 'u1',
+    username: 'ana',
+    name: 'Ana',
+    role: 'admin',
+    active: true,
+  });
+  readonly needsSetup = signal(false);
+
+  async session(): Promise<User | null> {
+    if (this.offline) throw new ConnectionError();
+    return this.user() ?? null;
+  }
 
   async read() {
     if (this.offline) throw new ConnectionError();
