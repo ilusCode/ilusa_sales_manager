@@ -5,6 +5,24 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- **The limit on wrong passwords cannot be skipped.** Attempts sent at once were all checked
+  before the first one counted; now each one counts before its password is checked.
+- **Nobody can lock a user out from another device.** The 5 wrong passwords count per user and
+  device. A device also stops after 20 wrong passwords with any user names, and a user after 50
+  from all devices together. Made-up user names are forgotten after 15 minutes.
+- **The history cannot be changed or erased.** The service keeps the entries already recorded,
+  whatever a save sends.
+- **Live notices end with the session.** Signing out, or being turned off, closes them at once, so
+  that tab shows the sign-in screen.
+- **There is always an active administrator,** even if two of them turn each other off at once.
+
+### Changed
+
+- **The history also shows the user name** under the person's name, so two people with the same
+  name can be told apart, and it can be searched by it.
+
 ## [1.4.1] - 2026-12-14
 
 ### Changed
