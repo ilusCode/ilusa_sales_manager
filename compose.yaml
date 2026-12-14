@@ -1,0 +1,18 @@
+# The app on the server: see docs/deployment.md. Expects, next to this folder, `infisical.env`
+# with the server's Infisical key, and a `backups` folder.
+services:
+  ilusia:
+    build: .
+    image: ilusia-sales-manager
+    restart: unless-stopped
+    # Reaches MongoDB and Infisical on the server itself; only `tailscale serve` publishes it.
+    network_mode: host
+    environment:
+      HOST: 127.0.0.1
+      PORT: '4300'
+      INFISICAL_ENV: dev
+      BACKUP_FOLDER: /data/backups
+    # INFISICAL_CLIENT_ID, INFISICAL_CLIENT_SECRET and INFISICAL_DOMAIN.
+    env_file: ../infisical.env
+    volumes:
+      - ../backups:/data/backups

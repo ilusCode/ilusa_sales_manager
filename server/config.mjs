@@ -1,6 +1,8 @@
 /**
  * Where `npm start` gets its settings (`MONGODB_URI`, `BACKUP_FOLDER`), in this order:
  *
+ * 0. On the server, Infisical's API, with the server's machine identity, whose keys come in
+ *    environment variables.
  * 1. Infisical, with the app's own machine identity, whose keys are in the macOS Keychain. It does
  *    not expire.
  * 2. Infisical, with the person's session from `infisical login`, which does expire.
@@ -124,6 +126,45 @@ export async function readInfisical(env, exec = run, login = null, project = nul
 }
 
 /**
+ * Reads an environment's secrets through Infisical's API, with the machine identity whose keys are
+ * in `INFISICAL_CLIENT_ID` and `INFISICAL_CLIENT_SECRET`, at `INFISICAL_DOMAIN`. It is how the
+ * server reads them, where there is no Keychain nor `infisical` command. Gives the values, null
+ * when the keys are not set, or the reason it could not.
+ */
+export async function readInfisicalApi(env, project, keys = process.env, request = fetch) {
+  const { INFISICAL_CLIENT_ID: clientId, INFISICAL_CLIENT_SECRET: clientSecret } = keys;
+  if (!clientId || !clientSecret) return null;
+  // Without its own server, the keys would go to Infisical's cloud.
+  if (!keys.INFISICAL_DOMAIN) return { error: 'falta INFISICAL_DOMAIN' };
+  if (!project) return { error: 'falta project-id en .infisical.yaml' };
+  const base = keys.INFISICAL_DOMAIN.replace(/\/+$/, '');
+  try {
+    const login = await request(`${base}/api/v1/auth/universal-auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId, clientSecret }),
+    });
+    if (!login.ok) return { error: `Infisical respondió ${login.status} al entrar` };
+    const { accessToken } = await login.json();
+    const query = new URLSearchParams({
+      projectId: project,
+      environment: env,
+      secretPath: '/',
+      viewSecretValue: 'true',
+      expandSecretReferences: 'true',
+    });
+    const response = await request(`${base}/api/v4/secrets?${query}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!response.ok) return { error: `Infisical respondió ${response.status} al leer` };
+    const { secrets = [] } = await response.json();
+    return { values: Object.fromEntries(secrets.map((s) => [s.secretKey, s.secretValue])) };
+  } catch (error) {
+    return { error: error.cause?.message ?? error.message };
+  }
+}
+
+/**
  * Fills `process.env` (without replacing what is already set) and says where the settings came
  * from, such as `Infisical (dev, llave de la app)`, or null when nothing worked.
  */
@@ -134,10 +175,20 @@ export async function loadConfig({
   exec = run,
   target = process.env,
   warn = console.warn,
+  request = fetch,
 } = {}) {
   const fill = (values) => {
     for (const [key, value] of Object.entries(values)) target[key] ??= value;
   };
+
+  const server = await readInfisicalApi(env, await projectId(projectFile), target, request);
+  // Nothing else needs the key once it was used.
+  delete target.INFISICAL_CLIENT_SECRET;
+  if (server?.values) {
+    fill(server.values);
+    return `Infisical (${env}, llave del servidor)`;
+  }
+  if (server?.error) warn(`No se pudo leer Infisical con la llave del servidor: ${server.error}.`);
 
   const login = await machineLogin(exec);
   if (login?.token) {

@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "node server/start.mjs",
     "build": "ng build",
+    "serve": "node server/serve.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:server": "node --test server/"

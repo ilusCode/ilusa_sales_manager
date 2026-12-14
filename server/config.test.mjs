@@ -143,3 +143,60 @@ test('gives the server message as the reason, without a final period', () => {
   assert.equal(reason(failure(stderr)), 'Not a member');
   assert.equal(reason(failure('unable to authenticate.\nmore')), 'unable to authenticate');
 });
+
+/** A stand-in for Infisical's API: answers the login and the secrets, and records the calls. */
+function fakeApi({ loginStatus = 200, secrets = [] } = {}) {
+  const calls = [];
+  const request = async (url, init = {}) => {
+    calls.push({ url: String(url), init });
+    const answer = (status, body) => ({ ok: status < 400, status, json: async () => body });
+    if (String(url).endsWith('/universal-auth/login')) {
+      return answer(loginStatus, { accessToken: 'tok' });
+    }
+    return answer(200, { secrets });
+  };
+  return { request, calls };
+}
+
+test('on the server, the key in the environment reads Infisical through its API first', async () => {
+  const { request, calls } = fakeApi({
+    secrets: [{ secretKey: 'MONGODB_URI', secretValue: 'mongodb://server' }],
+  });
+  const target = {
+    INFISICAL_CLIENT_ID: 'id',
+    INFISICAL_CLIENT_SECRET: 'secret',
+    INFISICAL_DOMAIN: 'http://127.0.0.1:8080/',
+    BACKUP_FOLDER: '/data/backups',
+  };
+  const opts = await options({ target, request, exec: fakeExec().exec });
+  assert.equal(await loadConfig(opts), 'Infisical (dev, llave del servidor)');
+  assert.equal(target.MONGODB_URI, 'mongodb://server');
+  // What was already set stays, and the key is not left around.
+  assert.equal(target.BACKUP_FOLDER, '/data/backups');
+  assert.equal(target.INFISICAL_CLIENT_SECRET, undefined);
+  assert.equal(calls[0].url, 'http://127.0.0.1:8080/api/v1/auth/universal-auth/login');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { clientId: 'id', clientSecret: 'secret' });
+  const read = new URL(calls[1].url);
+  assert.equal(read.pathname, '/api/v4/secrets');
+  assert.deepEqual(
+    [read.searchParams.get('projectId'), read.searchParams.get('environment')],
+    ['p-1', 'dev'],
+  );
+  assert.equal(calls[1].init.headers.Authorization, 'Bearer tok');
+});
+
+test('on the server, it says why Infisical failed, and never goes to the cloud', async () => {
+  const warnings = [];
+  const { request, calls } = fakeApi({ loginStatus: 401 });
+  const keys = { INFISICAL_CLIENT_ID: 'id', INFISICAL_CLIENT_SECRET: 'secret' };
+  const exec = fakeExec().exec;
+  let opts = await options({ target: { ...keys }, request, exec, warn: (w) => warnings.push(w) });
+  assert.equal(await loadConfig(opts), null);
+  assert.equal(calls.length, 0);
+  assert.match(warnings[0], /falta INFISICAL_DOMAIN/);
+
+  const target = { ...keys, INFISICAL_DOMAIN: 'http://127.0.0.1:8080' };
+  opts = await options({ target, request, exec, warn: (w) => warnings.push(w) });
+  assert.equal(await loadConfig(opts), null);
+  assert.ok(warnings.some((w) => w.includes('respondió 401 al entrar')));
+});
