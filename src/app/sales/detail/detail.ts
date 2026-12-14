@@ -19,6 +19,7 @@ import { DueBadge } from '../due-badge';
 import { DueDate } from '../due-date/due-date';
 import { ReminderLink } from '../reminder-link';
 import { saleTicket } from '../sale-ticket';
+import { Installment, installments, nextInstallment } from '../installments';
 import { EditProducts } from '../edit-products/edit-products';
 import { RecordPayment } from '../record-payment/record-payment';
 import {
@@ -39,7 +40,9 @@ import {
   SaleReturn,
   paymentText,
   Sale,
+  toCents,
 } from '../sale';
+import { Today } from '../../today.service';
 import { ReturnProducts } from '../return-products/return-products';
 import { SalesService } from '../sales.service';
 
@@ -79,6 +82,7 @@ export class SaleDetail {
   private readonly paymentDialog = viewChild.required<Dialog>('paymentDialog');
 
   protected readonly images = inject(ImagesService);
+  private readonly today = inject(Today).day;
 
   readonly id = input.required<string>();
   protected readonly sale = computed(() => this.sales.get(this.id()));
@@ -91,6 +95,8 @@ export class SaleDetail {
   protected readonly paymentNames = PAYMENT_METHODS;
   protected readonly paymentText = paymentText;
   protected readonly amountPaid = amountPaid;
+  protected readonly installments = installments;
+  protected readonly nextInstallment = nextInstallment;
   protected readonly balance = balance;
   protected readonly noCustomer = NO_CUSTOMER;
   protected readonly amount = amount;
@@ -158,6 +164,14 @@ export class SaleDetail {
     if (!payment) return;
     const action = () => this.sales.removePayment(this.id(), payment.id);
     if (await this.submission.run(action, 'quitar')) this.closePaymentDialog();
+  }
+
+  /** `Pagado`, `Vencido`, `Pagado en parte`… */
+  protected installmentStatus(sale: Sale, { date, amount, paid }: Installment): string {
+    if (toCents(paid) >= toCents(amount)) return 'Pagado';
+    if (sale.canceledAt) return 'Cancelado';
+    if (date < this.today()) return 'Vencido';
+    return paid > 0 ? 'Pagado en parte' : 'Por pagar';
   }
 
   protected async cancel(): Promise<void> {

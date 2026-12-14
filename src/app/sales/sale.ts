@@ -87,6 +87,11 @@ export interface Sale {
   payments?: Payment[];
   /** The day it must be paid by, as `yyyy-MM-dd`; only if it was left pending payment. */
   dueDate?: string;
+  /**
+   * How many monthly payments what was left owed is split into, from 2 to 6; then it has no
+   * `dueDate`, since each payment has its own.
+   */
+  installments?: number;
   /** How much the customer handed over, if it was in cash and it was entered. */
   received?: number;
   /** From oldest to newest; the lines and the total stay as they were sold. */

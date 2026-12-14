@@ -2,7 +2,7 @@ import { ReservationsService } from '../../orders/reservations.service';
 import { findByCode, Product, searchText } from '../../inventory/product';
 import { ScanFeedback } from '../../scan/scan-feedback';
 import { ScanStatus } from '../../scan/scan-status';
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID, signal } from '@angular/core';
 import { EmptyState } from '../../ui/empty-state';
 import { SearchInput } from '../../ui/search-input';
@@ -34,7 +34,8 @@ import {
   SplitPayment,
   splitProblem,
 } from '../split-payment/split-payment';
-import { countItems, subtract, NO_CUSTOMER } from '../sale';
+import { countItems, subtract, sum, NO_CUSTOMER } from '../sale';
+import { installmentPlan, MAX_INSTALLMENTS } from '../installments';
 import { SaleInput, SalesService } from '../sales.service';
 import { OrdersService } from '../../orders/orders.service';
 
@@ -47,6 +48,7 @@ import { OrdersService } from '../../orders/orders.service';
     IconButton,
     ScanStatus,
     CurrencyPipe,
+    DatePipe,
     DecimalPipe,
     Icon,
     ProductImage,
@@ -123,7 +125,9 @@ export class NewSale {
   protected readonly today = inject(Today).day;
   protected readonly dueDateError = computed(() => {
     const day = this.cart.dueDate();
-    return this.pending() && day && day < this.today() ? 'Elige hoy o un día posterior.' : '';
+    return this.pending() && !this.plan().length && day && day < this.today()
+      ? 'Elige hoy o un día posterior.'
+      : '';
   });
   protected readonly deliveryDateError = computed(() => {
     const day = this.cart.deliveryDate();
@@ -147,6 +151,36 @@ export class NewSale {
   protected readonly owedLater = computed(() =>
     this.splitProblem() ? this.cart.total() : leftToPay(this.cart.split(), this.cart.total()),
   );
+  protected readonly installmentOptions = Array.from({ length: MAX_INSTALLMENTS }, (_, i) => i + 1);
+  /** The monthly payments what is left owed is split into; empty if it is paid at once. */
+  protected readonly plan = computed(() => {
+    const months = this.cart.installments();
+    if (!this.pending() || this.cart.later() || months < 2 || !(this.owedLater() > 0)) return [];
+    return installmentPlan(this.owedLater(), months, this.today());
+  });
+  /**
+   * When a part is handed over later: what is paid now goes first to what is taken, and the rest of
+   * the order is charged when it is delivered.
+   */
+  protected readonly breakdown = computed(() => {
+    const [total, taken] = [this.cart.total(), this.cart.handedTotal()];
+    const method = this.paymentMethod();
+    const paid =
+      method !== 'pending'
+        ? total
+        : this.splitProblem()
+          ? 0
+          : sum(paidNowOf(this.cart.split()).map((p) => p.amount));
+    const rest = subtract(total, taken);
+    const extra = Math.max(0, subtract(paid, taken));
+    return {
+      taken,
+      rest,
+      paid,
+      owedNow: Math.max(0, subtract(taken, paid)),
+      onDelivery: subtract(rest, extra),
+    };
+  });
   protected readonly items = computed(() => countItems(this.cart.lines().filter((l) => !l.error)));
   protected readonly canCheckout = computed(
     () =>
@@ -229,7 +263,8 @@ export class NewSale {
       paidNow: paidNowOf(this.cart.split()),
       customerId: this.cart.customer()?.id,
       discountId: this.cart.discount()?.id,
-      dueDate: this.pending() ? this.cart.dueDate() || undefined : undefined,
+      dueDate: this.pending() && !this.plan().length ? this.cart.dueDate() || undefined : undefined,
+      installments: this.plan().length || undefined,
       received: this.changeDue() === null ? undefined : this.received(),
     };
     const action = async () => {

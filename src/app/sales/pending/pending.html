@@ -66,9 +66,12 @@
                 }
               </td>
               <td class="nowrap">
-                @if (v.dueDate) {
-                  {{ v.dueDate | date: 'd MMM y' }}
+                @if (dueDay(v); as day) {
+                  {{ day | date: 'd MMM y' }}
                   <app-due-badge [sale]="v" />
+                  @if (nextInstallment(v); as next) {
+                    <div class="note">Pago {{ next.number }} de {{ v.installments }}</div>
+                  }
                 } @else {
                   <span class="none">Sin fecha</span>
                 }
@@ -81,13 +84,15 @@
               <td>
                 <div class="buttons">
                   <app-reminder-link [sales]="[v]" />
-                  <button
-                    appIconButton
-                    icon="scheduled"
-                    tooltip="Fecha límite de pago"
-                    [label]="'Fecha límite de pago de la venta ' + v.folio"
-                    (click)="dueDate.open(v)"
-                  ></button>
+                  @if (!v.installments) {
+                    <button
+                      appIconButton
+                      icon="scheduled"
+                      tooltip="Fecha límite de pago"
+                      [label]="'Fecha límite de pago de la venta ' + v.folio"
+                      (click)="dueDate.open(v)"
+                    ></button>
+                  }
                   <button
                     appIconButton
                     icon="payment"

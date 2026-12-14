@@ -297,20 +297,44 @@
 
       @if (pending()) {
         <app-split-payment mode="partial" [owed]="cart.total()" [(rows)]="cart.split" />
-        <div>
-          <label class="title" for="due-date">Fecha límite de pago (opcional)</label>
-          <input
-            #dueDate
-            id="due-date"
-            type="date"
-            [min]="today()"
-            [attr.aria-invalid]="!!dueDateError()"
-            aria-describedby="due-date-error"
-            [value]="cart.dueDate()"
-            (change)="cart.dueDate.set(dueDate.value)"
-          />
-          <p class="error" id="due-date-error" role="alert">{{ dueDateError() }}</p>
-        </div>
+        @if (!cart.later()) {
+          <div>
+            <label class="title" for="installments">Plazos</label>
+            <select #months id="installments" (change)="cart.installments.set(+months.value)">
+              @for (n of installmentOptions; track n) {
+                <option [value]="n" [selected]="n === cart.installments()">
+                  {{ n === 1 ? 'Un solo pago' : n + ' pagos mensuales, sin intereses' }}
+                </option>
+              }
+            </select>
+          </div>
+        }
+        @if (plan().length) {
+          <ul class="plan" aria-label="Pagos mensuales">
+            @for (p of plan(); track p.date; let i = $index) {
+              <li class="row">
+                <span>Pago {{ i + 1 }} · {{ p.date | date: 'd MMM y' }}</span>
+                <span>{{ p.amount | currency }}</span>
+              </li>
+            }
+          </ul>
+          <p class="note">Si abona de más, se adelantan los siguientes pagos.</p>
+        } @else {
+          <div>
+            <label class="title" for="due-date">Fecha límite de pago (opcional)</label>
+            <input
+              #dueDate
+              id="due-date"
+              type="date"
+              [min]="today()"
+              [attr.aria-invalid]="!!dueDateError()"
+              aria-describedby="due-date-error"
+              [value]="cart.dueDate()"
+              (change)="cart.dueDate.set(dueDate.value)"
+            />
+            <p class="error" id="due-date-error" role="alert">{{ dueDateError() }}</p>
+          </div>
+        }
         <p class="note" role="status">
           @if (cart.customer(); as c) {
             Quedará a nombre de <strong>{{ c.name }}</strong>.
@@ -335,6 +359,28 @@
           <div class="row discount">
             <span>{{ d.name }}</span>
             <span>−{{ d.amount | currency }}</span>
+          </div>
+        </div>
+      }
+      @if (cart.later() && cart.valid()) {
+        <div class="breakdown">
+          <div class="row">
+            <span>Se lleva ahora</span>
+            <span>{{ breakdown().taken | currency }}</span>
+          </div>
+          <div class="row">
+            <span>Paga ahora</span>
+            <span>{{ breakdown().paid | currency }}</span>
+          </div>
+          @if (breakdown().owedNow > 0) {
+            <div class="row">
+              <span>Queda debiendo de lo que se lleva</span>
+              <span>{{ breakdown().owedNow | currency }}</span>
+            </div>
+          }
+          <div class="row">
+            <span>Se cobra contra entrega</span>
+            <strong>{{ breakdown().onDelivery | currency }}</strong>
           </div>
         </div>
       }

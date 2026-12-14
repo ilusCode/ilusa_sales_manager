@@ -24,7 +24,9 @@ import {
   Sale,
   SALE_PAYMENT_METHODS,
   sum,
+  toCents,
 } from './sale';
+import { installments } from './installments';
 
 /** A sale's receipt. */
 export function saleTicket(sale: Sale, locale: string): Ticket {
@@ -91,6 +93,13 @@ export function saleTicket(sale: Sale, locale: string): Ticket {
           ...(sale.dueDate && balance(sale) > 0
             ? spread('Pagar antes del', formatDate(sale.dueDate, 'd MMM y', locale))
             : []),
+          // Each monthly payment, with what is left of it.
+          ...installments(sale).flatMap((i) =>
+            spread(
+              `Pago ${i.number} · ${formatDate(i.date, 'd MMM y', locale)}`,
+              toCents(i.paid) >= toCents(i.amount) ? 'Pagado' : money(subtract(i.amount, i.paid)),
+            ),
+          ),
         ]
       : []),
     SEPARATOR,

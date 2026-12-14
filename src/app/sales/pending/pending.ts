@@ -19,6 +19,7 @@ import { ReminderLink } from '../reminder-link';
 import { SalesTabs } from '../tabs/tabs';
 import { RecordPayment } from '../record-payment/record-payment';
 import { amountPaid, balance, sum, Sale } from '../sale';
+import { dueDay, nextInstallment } from '../installments';
 import { SalesService } from '../sales.service';
 
 @Component({
@@ -74,6 +75,8 @@ export class PendingSales {
   ]);
 
   protected readonly amountPaid = amountPaid;
+  protected readonly dueDay = dueDay;
+  protected readonly nextInstallment = nextInstallment;
   protected readonly balance = balance;
   protected readonly phoneText = phoneText;
 

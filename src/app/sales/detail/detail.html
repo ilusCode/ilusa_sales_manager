@@ -121,23 +121,33 @@
             <strong>{{ balance(v) | currency }}</strong>
           </dd>
         </div>
-        <div>
-          <dt>Fecha límite de pago</dt>
-          <dd class="due">
-            @if (v.dueDate) {
-              {{ v.dueDate | date: 'd MMM y' }}
+        @if (nextInstallment(v); as next) {
+          <div>
+            <dt>Siguiente pago ({{ next.number }} de {{ v.installments }})</dt>
+            <dd class="due">
+              {{ subtract(next.amount, next.paid) | currency }} el {{ next.date | date: 'd MMM y' }}
               <app-due-badge [sale]="v" />
-            } @else {
-              Sin fecha
-            }
-            <button
-              appIconButton
-              [icon]="v.dueDate ? 'edit' : 'add'"
-              [tooltip]="v.dueDate ? 'Cambiar fecha límite' : 'Poner fecha límite'"
-              (click)="dueDate.open(v)"
-            ></button>
-          </dd>
-        </div>
+            </dd>
+          </div>
+        } @else {
+          <div>
+            <dt>Fecha límite de pago</dt>
+            <dd class="due">
+              @if (v.dueDate) {
+                {{ v.dueDate | date: 'd MMM y' }}
+                <app-due-badge [sale]="v" />
+              } @else {
+                Sin fecha
+              }
+              <button
+                appIconButton
+                [icon]="v.dueDate ? 'edit' : 'add'"
+                [tooltip]="v.dueDate ? 'Cambiar fecha límite' : 'Poner fecha límite'"
+                (click)="dueDate.open(v)"
+              ></button>
+            </dd>
+          </div>
+        }
       }
     }
     @if (v.canceledAt) {
@@ -262,6 +272,36 @@
         </tbody>
       </table>
     </div>
+  }
+
+  @if (installments(v); as plan) {
+    @if (plan.length) {
+      <h2 class="subtitle">Plan de pagos ({{ plan.length }} meses)</h2>
+      <div class="panel table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Pago</th>
+              <th scope="col">Fecha</th>
+              <th scope="col" class="number">Importe</th>
+              <th scope="col" class="number">Pagado</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (i of plan; track i.number) {
+              <tr>
+                <td>{{ i.number }} de {{ plan.length }}</td>
+                <td>{{ i.date | date: 'd MMM y' }}</td>
+                <td class="number">{{ i.amount | currency }}</td>
+                <td class="number">{{ i.paid | currency }}</td>
+                <td>{{ installmentStatus(v, i) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
   }
 
   @if (v.returns?.length) {

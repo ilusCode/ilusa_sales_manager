@@ -178,3 +178,18 @@ fieldset {
 .handed {
   width: 5rem;
 }
+
+.plan {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breakdown {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}

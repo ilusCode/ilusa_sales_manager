@@ -5,7 +5,7 @@ import { CustomersService } from '../customers/customers.service';
 import { DiscountsService } from '../discounts/discounts.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { Product } from '../inventory/product';
-import { amount, checkHanded, checkQuantity, countItems, subtract, sum } from './sale';
+import { amount, checkHanded, checkQuantity, countItems, subtract, sum, toCents } from './sale';
 
 /** The sale being put together. Kept while visiting other screens, but not on reload. */
 @Injectable({ providedIn: 'root' })
@@ -58,6 +58,24 @@ export class CartService {
     }
     return '';
   });
+  /**
+   * What the products handed over now are worth, with their share of the discount, as the sale of
+   * that delivery will be.
+   */
+  readonly handedTotal = computed(() => {
+    const lines = this.lines();
+    const full = sum(lines.map((l) => l.subtotal));
+    const handed = sum(
+      lines.map((l) => amount({ price: l.product.price, quantity: l.handed || 0 })),
+    );
+    if (!full) return 0;
+    return Math.min(
+      this.total(),
+      Math.round((toCents(this.total()) * toCents(handed)) / toCents(full)) / 100,
+    );
+  });
+  /** How many monthly payments what is left owed is split into; 1 is a single payment. */
+  readonly installments = signal(1);
   /** The day what is left is delivered, or empty. */
   readonly deliveryDate = signal('');
   readonly subtotal = computed(() => sum(this.lines().map((l) => l.subtotal)));
@@ -135,6 +153,7 @@ export class CartService {
     this.paymentMethod.set('cash');
     this.split.set([]);
     this.dueDate.set('');
+    this.installments.set(1);
     this.discountId.set('');
     this.setLater(false);
   }

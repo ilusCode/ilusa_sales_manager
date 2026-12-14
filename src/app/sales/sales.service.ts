@@ -33,6 +33,7 @@ import {
   sum,
   Sale,
 } from './sale';
+import { isInstallments, nextInstallment } from './installments';
 
 export interface SaleInput {
   lines: { productId: string; quantity: number }[];
@@ -44,6 +45,8 @@ export interface SaleInput {
   customerId?: string;
   /** The day it must be paid by; only for pending sales. */
   dueDate?: string;
+  /** How many monthly payments what is left owed is split into, from 2 to 6; then no `dueDate`. */
+  installments?: number;
   /**
    * With `pending`: what is paid on the spot, with one or more methods. If it covers the total,
    * the sale is paid with all of them; if not, the rest is left pending.
@@ -96,9 +99,10 @@ export class SalesService {
           ? '.'
           : owed === 0
             ? ` (${paymentText(sale)}).`
-            : sale.payments?.length
-              ? `; abonó ${this.money(amountPaid(sale))} y falta ${this.money(owed)}.`
-              : ', pendiente de pago.'),
+            : (sale.payments?.length
+                ? `; abonó ${this.money(amountPaid(sale))} y falta ${this.money(owed)}`
+                : ', pendiente de pago') +
+              (sale.installments ? `, en ${sale.installments} pagos mensuales.` : '.')),
     );
     return sale;
   }
@@ -166,6 +170,7 @@ export class SalesService {
     customerId,
     dueDate,
     paidNow,
+    installments,
   }: SaleInput): Sale {
     if (!lines.length) throw new Error('The sale has no products.');
     const customer = customerId ? this.customers.get(customerId) : undefined;
@@ -193,6 +198,9 @@ export class SalesService {
       throw new Error('A pending sale needs a customer and a total.');
     }
     if (dueDate && !isDay(dueDate)) throw new Error('The due date is not valid.');
+    if (installments !== undefined && !(isInstallments(installments) && owed > 0 && !dueDate)) {
+      throw new Error('Only what is left owed is split into monthly payments.');
+    }
     if (received !== undefined && subtract(received, total) < 0) {
       throw new Error('The payment does not cover the total.');
     }
@@ -207,6 +215,7 @@ export class SalesService {
       paymentMethod,
       ...(paymentMethod === 'cash' && received !== undefined && { received }),
       ...(paymentMethod === 'pending' && owed > 0 && dueDate && { dueDate }),
+      ...(installments && { installments }),
       ...(payments && { payments }),
     };
   }
@@ -354,9 +363,16 @@ export class SalesService {
       return { sale, payment };
     });
     const remaining = balance(sale);
+    const next = nextInstallment(sale);
     this.notifications.show(
       `Se registró un pago de ${this.money(payment.amount)} de la venta ${sale.folio}. ` +
-        (remaining > 0 ? `Falta ${this.money(remaining)}.` : 'Ya quedó pagada.'),
+        (remaining <= 0
+          ? 'Ya quedó pagada.'
+          : `Falta ${this.money(remaining)}` +
+            (next
+              ? `; el siguiente pago es de ${this.money(subtract(next.amount, next.paid))} ` +
+                `el ${this.dayText(next.date)}.`
+              : '.')),
     );
   }
 
@@ -387,6 +403,7 @@ export class SalesService {
       const sale = this.get(id);
       if (!sale || balance(sale) <= 0) throw new Error('The sale is not pending.');
       if (dueDate && !isDay(dueDate)) throw new Error('The due date is not valid.');
+      if (sale.installments) throw new Error('Each monthly payment has its own date.');
       const { dueDate: previous, ...data } = sale;
       if (previous === dueDate) return false;
       this.update({ ...data, ...(dueDate && { dueDate }) });

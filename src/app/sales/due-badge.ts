@@ -1,3 +1,4 @@
+import { dueDay } from './installments';
 import { Component, computed, inject, input } from '@angular/core';
 import { Icon } from '../icon';
 import { Today } from '../today.service';
@@ -31,5 +32,5 @@ export class DueBadge {
     const status = this.status();
     return status !== undefined && status !== 'later';
   });
-  protected readonly text = computed(() => dueText(this.sale().dueDate ?? '', this.today()));
+  protected readonly text = computed(() => dueText(dueDay(this.sale()) ?? '', this.today()));
 }
