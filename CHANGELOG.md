@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-14
+
 ### Added
 
 - **Reports.** A new «Reportes» (reports) section shows how the business did in a period: today,
@@ -25,6 +27,8 @@ follow [Semantic Versioning](https://semver.org/).
   that `npm start` reads, the service forwards the photos (`/api/files`) to the files API, a Python
   service in a container that keeps them in the same MongoDB collection. Without it, nothing
   changes.
+- **On the server, photos go to the files API.** The container sets
+  `FILES_API_URL=http://127.0.0.1:4310`: the files API runs in its own container next to it.
 - Excel downloads can have several sheets.
 - On paper, tables stay tables even when the page is narrow.
 
@@ -133,6 +137,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.2.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.2.0
 [1.1.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.1.0
 [1.0.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.0.0
