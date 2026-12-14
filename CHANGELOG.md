@@ -17,6 +17,10 @@ follow [Semantic Versioning](https://semver.org/).
   shows each payment, and the receipt how much was paid with each method.
 - **Part paid now.** With «Pendiente de pago», a part can be paid on the spot («Abono ahora»), and
   only the rest is left owed. It works for new sales and for order deliveries.
+- **Selling with a part handed over later.** In a new sale, «Entregar una parte después» lets you
+  choose how many of each product leave now; more than there is can be sold. What leaves becomes
+  the sale, and the rest an order of the customer, partly delivered. What is paid goes first to the
+  sale, and anything beyond it is a deposit of the order.
 
 ### Changed
 

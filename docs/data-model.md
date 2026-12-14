@@ -127,7 +127,9 @@ erDiagram
   which it was added. Everything is read back in that order.
 - **Partial deliveries** live in the order's `deliveries`, each with its sale. What is left to
   deliver, and the unused deposit, are worked out from them, never stored. Orders delivered all at
-  once before this existed only have `delivery`, and count as one delivery of everything.
+  once before this existed only have `delivery`, and count as one delivery of everything. A sale
+  with a part handed over later is stored the same way: an order with all of it, already with one
+  delivery and its sale, and what was paid beyond that sale as a deposit.
 - **Paid in parts.** A sale paid with several methods, or partly paid when sold, is stored with
   `paymentMethod: "pending"` and its `payments`; what it owes is the total minus those payments, so
   a combined sale owes nothing. Payments charged together with the sale carry `onSale: true`, and

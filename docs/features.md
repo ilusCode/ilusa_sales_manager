@@ -51,6 +51,15 @@ flowchart TD
 - **«Abono ahora» (paid now):** with «Pendiente de pago», a part can be paid on the spot, with its
   method; the rest is left owed, and the button says how much. It must be less than the total;
   if everything is paid, choose a method instead.
+- **«Entregar una parte después» (hand over a part later):** for when only part of what is sold
+  leaves now, such as 3 sold and 2 handed over. Each product gets «Se entregan ahora» (handed over
+  now); by default, all there is. More than there is can be sold, since only what is handed over
+  now has to be in stock. It needs a customer, and asks optionally for the date of the rest. On
+  charging, what is handed over becomes the sale, and what is left becomes an order of that
+  customer, already «Entregado en parte» (partly delivered), with its share of the discount. What
+  is paid now goes first to the sale; anything beyond it is a deposit of the order. So 3 sold at
+  $50, 2 handed over and $130 paid leave the sale paid ($100) and the order owing $20 ($30
+  deposited).
 - **Available:** only what is not reserved for orders can be sold (see [Orders](#orders)).
 - **Prices:** the sale keeps them as they were charged, even if the product's price changes later.
 

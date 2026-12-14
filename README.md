@@ -8,7 +8,8 @@ stores everything in MongoDB. The screens are in Spanish.
 ## What it does
 
 - **Sales** with a barcode scanner, combined payments (several methods at once), sales on credit
-  with a part paid now, partial payments, returns and PDF receipts.
+  with a part paid now, partial payments, returns and PDF receipts. Part of a sale can be handed
+  over later, as an order.
 - **Orders** with deposits, delivery dates, partial deliveries and reserved stock.
 - **Inventory** with merchandise purchases, a shopping list and barcode labels.
 - **Customers**, **discounts**, daily **cash cut**, change **history** and automatic **backups**.
