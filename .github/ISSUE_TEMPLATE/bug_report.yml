@@ -1,0 +1,61 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste passwords, keys, customer data or backups here: this repository is public.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: It is shown at the bottom of every screen («Ilusia · versión …»).
+      placeholder: 1.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options:
+        - Ventas (sales)
+        - Pedidos (orders)
+        - Inventario (inventory)
+        - Clientes (customers)
+        - Caja (cash)
+        - Reportes (reports)
+        - Respaldos (backups)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Computer
+        - Phone
+        - Both
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Press …
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen, and what happens instead
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages or logs
+      description: Error messages from the screen or the service, without private data.
+      render: text

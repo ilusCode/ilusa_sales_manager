@@ -5,6 +5,12 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Repository.** A CI workflow runs the tests, the format check and the build on every push and
+  pull request. Contributing guide, security policy, code of conduct, issue and pull request
+  templates, and monthly dependency updates (Dependabot) for `develop`.
+
 ## [1.2.0] - 2026-12-14
 
 ### Added

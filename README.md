@@ -60,6 +60,11 @@ such as iCloud or an external drive, set `BACKUP_FOLDER` in Infisical (or in
 
 Code, comments, tests and docs are in English; on-screen text is in Spanish.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as
+[SECURITY.md](SECURITY.md) explains. Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## License
 
 [GPL-3.0](LICENSE).
