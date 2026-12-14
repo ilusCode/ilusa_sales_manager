@@ -158,6 +158,17 @@ open tabs. The API follows the same rules as [backups.mjs](../server/backups.mjs
 restoring as a single save through the `state` revision, so both services can work on the
 database at the same time. If it cannot be reached, the routes answer `503`.
 
+**Signing in:** with `AUTH_API_URL`, `POST /api/login`, `POST /api/logout`, `GET /api/session`,
+`POST /api/password` and the `/api/users` routes are forwarded to the sign-in API
+(ilusia-auth-api, in Python) by [auth-api.mjs](../server/auth-api.mjs), with the session cookie,
+the device's address in `X-Forwarded-For` and `X-Forwarded-Proto` saying whether the page uses
+HTTPS; its `Set-Cookie` and `Retry-After` come back as they are. This service still checks the
+session of every other request, and that an employee does not reach the administrators' routes,
+by reading the same `sessions` and `users` collections, and still closes the live notices of the
+sessions that end. The API keeps the same password hashes, session tokens, documents and limits
+as [auth.mjs](../server/auth.mjs) and [users.mjs](../server/users.mjs), so both can work on them
+at the same time. If it cannot be reached, those routes answer `503`.
+
 On the server, `npm run serve` (`server/serve.mjs`) runs the same service, which also serves the
 built app, without `ng serve`: see [Running it on the server](deployment.md).
 

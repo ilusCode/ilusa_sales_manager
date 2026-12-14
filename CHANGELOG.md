@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Signing in through the sign-in API.** With `AUTH_API_URL` set, the service forwards signing
+  in and out, the session, one's own password and the «Usuarios» (users) screen to a separate
+  service, ilusia-auth-api (Python, FastAPI), with each device's address and whether the page uses
+  HTTPS. It keeps the same users and sessions in the same format, so nobody has to sign in again.
+  This service still checks every other request's session. Without it, nothing changes.
+
 ## [1.4.2] - 2026-12-14
 
 ### Security

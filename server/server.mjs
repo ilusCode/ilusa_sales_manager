@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
 import { createSignInLimits, deviceOf, readCookie, sessionCookie } from './auth.mjs';
+import { AuthApiUnavailable, createAuthApi } from './auth-api.mjs';
 import { BackupsApiUnavailable, createBackupsApi } from './backups-api.mjs';
 import { createBackups } from './backups.mjs';
 import { createDatabase, InvalidData } from './database.mjs';
@@ -43,7 +44,8 @@ export function allowedHost(hostname) {
 /**
  * Service that connects the app to MongoDB. It listens on `host`, this computer by default; with
  * `staticFolder`, it also serves the built app, as on the server. With `filesApi`, the address of
- * the files API, the photos go to it instead of straight to MongoDB.
+ * the files API, the photos go to it instead of straight to MongoDB; with `backupsApi`, the backups
+ * API makes the backups; with `authApi`, the sign-in API signs people in and manages the users.
  */
 export function startServer({
   uri,
@@ -54,6 +56,7 @@ export function startServer({
   staticFolder,
   filesApi,
   backupsApi,
+  authApi,
   secureCookies = true,
 }) {
   const database = createDatabase(uri, prefix);
@@ -64,6 +67,7 @@ export function startServer({
   // With the backups API, it makes the backups; this service only passes the requests on.
   const remoteBackups = backupsApi ? createBackupsApi(backupsApi) : null;
   const backups = remoteBackups ? null : createBackups(database, backupFolder);
+  const remoteAuth = authApi ? createAuthApi(authApi) : null;
   /** The open tabs, to notify them when the data changes, with the session each one uses. */
   const tabs = new Map();
 
@@ -218,6 +222,48 @@ export function startServer({
     },
   };
 
+  // With the sign-in API, it signs people in and manages the users; this service only passes
+  // those routes on. It still checks every other request's session, and closes the live notices
+  // of the sessions that end.
+  if (remoteAuth) {
+    async function forward(request, response, path) {
+      const hasBody = request.method !== 'GET';
+      if (hasBody) requireType(request, ['application/json']);
+      const answer = await remoteAuth.forward({
+        method: request.method,
+        path,
+        body: hasBody ? (await readBody(request, 4096)).toString() : undefined,
+        cookie: request.headers.cookie,
+        device: deviceOf(request),
+        secure: secureCookies,
+      });
+      if (answer.setCookie) response.setHeader('Set-Cookie', answer.setCookie);
+      if (answer.retryAfter) response.setHeader('Retry-After', answer.retryAfter);
+      send(response, answer.status, answer.body);
+      return answer;
+    }
+    Object.assign(routes, {
+      'POST /api/login': (request, response) => forward(request, response, '/api/login'),
+      'POST /api/logout': async (request, response) => {
+        const user = await users.session(readCookie(request.headers.cookie));
+        await forward(request, response, '/api/logout');
+        if (user) await closeEndedTabs(user.id);
+      },
+      'GET /api/session': (request, response) => forward(request, response, '/api/session'),
+      'POST /api/password': async (request, response, _, session) => {
+        await forward(request, response, '/api/password');
+        await closeEndedTabs(session.user.id);
+      },
+      'GET /api/users': (request, response) => forward(request, response, '/api/users'),
+      'POST /api/users': (request, response) => forward(request, response, '/api/users'),
+      'PATCH /api/users': async (request, response, id) => {
+        if (!id) return send(response, 404, { error: 'Not found.' });
+        await forward(request, response, `/api/users/${encodeURIComponent(id)}`);
+        await closeEndedTabs(id);
+      },
+    });
+  }
+
   const server = createServer(async (request, response) => {
     try {
       const { hostname, pathname } = new URL(request.url, `http://${request.headers.host}`);
@@ -252,6 +298,10 @@ export function startServer({
       if (error instanceof FilesApiUnavailable) {
         console.error('No se pudo usar la API de fotos:', error.message);
         return send(response, 503, { error: 'The files API could not be used.' });
+      }
+      if (error instanceof AuthApiUnavailable) {
+        console.error('No se pudo usar la API de inicio de sesión:', error.message);
+        return send(response, 503, { error: 'The sign-in API could not be used.' });
       }
       if (error instanceof BackupsApiUnavailable) {
         console.error('No se pudo usar la API de respaldos:', error.message);
