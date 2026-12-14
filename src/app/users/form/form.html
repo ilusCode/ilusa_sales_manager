@@ -1,0 +1,124 @@
+<app-back-link to="/users">Volver a usuarios</app-back-link>
+
+@if (notFound()) {
+  <h1>Usuario no encontrado</h1>
+  <p>No hay ningún usuario con esta dirección.</p>
+} @else if (id() && !user()) {
+  <p class="error" role="alert">{{ reading.error() }}</p>
+  @if (!reading.error()) {
+    <p role="status">Cargando…</p>
+  }
+} @else {
+  <div class="page-header">
+    <h1>{{ id() ? 'Modificar usuario' : 'Nuevo usuario' }}</h1>
+  </div>
+
+  <form class="panel" (submit)="$event.preventDefault(); save()" novalidate>
+    <div>
+      <label class="title" for="name">Nombre</label>
+      <input
+        id="name"
+        type="text"
+        autocomplete="off"
+        placeholder="Por ejemplo: Ana López"
+        [value]="name()"
+        (input)="name.set($any($event.target).value)"
+        [attr.aria-invalid]="!!errors().name"
+        aria-describedby="name-error name-note"
+      />
+      <p class="note" id="name-note">Así aparece en el historial.</p>
+      <span class="error" id="name-error">{{ errors().name }}</span>
+    </div>
+
+    <div>
+      <label class="title" for="username">Usuario</label>
+      <input
+        id="username"
+        type="text"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        placeholder="Por ejemplo: ana"
+        [readonly]="!!id()"
+        [value]="username()"
+        (input)="username.set($any($event.target).value)"
+        [attr.aria-invalid]="!!errors().username"
+        aria-describedby="username-error username-note"
+      />
+      <p class="note" id="username-note">
+        {{ id() ? 'El usuario no cambia.' : 'Con él entra a Ilusia. No cambia después.' }}
+      </p>
+      <span class="error" id="username-error">{{ errors().username }}</span>
+    </div>
+
+    <fieldset class="full-width" [disabled]="isMe()">
+      <legend class="title">Rol</legend>
+      <div class="segments">
+        @for (r of roles; track r[0]) {
+          <label>
+            <input
+              type="radio"
+              name="role"
+              [value]="r[0]"
+              [checked]="role() === r[0]"
+              (change)="role.set(r[0])"
+            />{{ r[1] }}
+          </label>
+        }
+      </div>
+      <p class="note">
+        @if (isMe()) {
+          No puedes cambiar tu propio rol.
+        } @else {
+          El administrador puede además manejar los usuarios y restaurar respaldos.
+        }
+      </p>
+    </fieldset>
+
+    <div>
+      <label class="title" for="password">
+        {{ id() ? 'Contraseña nueva (opcional)' : 'Contraseña' }}
+      </label>
+      <input
+        id="password"
+        type="password"
+        autocomplete="new-password"
+        [value]="password()"
+        (input)="password.set($any($event.target).value)"
+        [attr.aria-invalid]="!!errors().password"
+        aria-describedby="password-error password-note"
+      />
+      <p class="note" id="password-note">
+        Al menos {{ minPassword }} caracteres.
+        @if (id()) {
+          Déjala vacía para no cambiarla. Si la cambias, se cierra su sesión en todos sus
+          dispositivos.
+        }
+      </p>
+      <span class="error" id="password-error">{{ errors().password }}</span>
+    </div>
+
+    <div>
+      <label class="title" for="repeat">Repite la contraseña</label>
+      <input
+        id="repeat"
+        type="password"
+        autocomplete="new-password"
+        [value]="repeat()"
+        (input)="repeat.set($any($event.target).value)"
+        [attr.aria-invalid]="!!errors().repeat"
+        aria-describedby="repeat-error"
+      />
+      <span class="error" id="repeat-error">{{ errors().repeat }}</span>
+    </div>
+
+    <p class="error full-width" role="alert">{{ submission.error() }}</p>
+
+    <div class="actions full-width">
+      <button class="button" type="submit" [disabled]="submission.inProgress()">
+        {{ id() ? 'Guardar cambios' : 'Agregar usuario' }}
+      </button>
+      <a class="button secondary" routerLink="/users">Cancelar</a>
+    </div>
+  </form>
+}

@@ -57,6 +57,39 @@ app-bell {
   margin-left: auto;
 }
 
+// Who is signed in, with their password and the way out.
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: -1.25rem;
+  color: #fff;
+
+  .icon-button {
+    color: #c3c9e6;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+}
+
+.who {
+  display: grid;
+  margin-right: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.role {
+  color: #c3c9e6;
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
 // On small screens the menu moves to its own row.
 @media (max-width: 58rem) {
   header {
@@ -70,7 +103,11 @@ app-bell {
   }
 
   app-bell {
-    margin-right: 1.5rem;
+    margin-right: 0;
+  }
+
+  .account {
+    margin: 0 1.5rem 0 0.25rem;
   }
 
   .sections {
@@ -217,15 +254,20 @@ footer {
     background: var(--surface);
     box-shadow: 0 -4px 20px rgb(0 0 0 / 20%);
 
-    a {
+    a,
+    button {
       display: grid;
       justify-items: center;
       gap: 0.35rem;
       padding: 0.5rem 0.25rem;
+      border: 0;
       border-radius: 10px;
+      background: none;
       color: var(--text);
+      font: inherit;
       font-size: 0.85rem;
       text-decoration: none;
+      cursor: pointer;
 
       &.active {
         background: var(--background);
@@ -238,6 +280,21 @@ footer {
 
       padding: 0.6rem;
     }
+  }
+
+  // On the phone, who is signed in is in «Más».
+  .account {
+    display: none;
+  }
+
+  .sheet-user {
+    grid-column: 1 / -1;
+    margin: 0.25rem 0 -0.25rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-align: center;
   }
 }
 

@@ -121,16 +121,26 @@ On start, the service deletes images no product has used for more than a day.
 
 All routes are in [server.mjs](../server/server.mjs).
 
-| Route                | Purpose                                                                                         |
-| -------------------- | ----------------------------------------------------------------------------------------------- |
-| `GET /api/data`      | All the data and the current revision.                                                          |
-| `POST /api/changes`  | Saves changes: `{ revision, changes }`. Returns the new revision, or `409` if the data changed. |
-| `GET /api/events`    | Live notices (Server-Sent Events) with the revision every time something changes.               |
-| `POST /api/files`    | Uploads an image (JPEG, PNG, WebP, GIF or AVIF; 10 MB at most).                                 |
-| `GET /api/files/:id` | Returns an image.                                                                               |
-| `GET /api/backups`   | Lists the backups.                                                                              |
-| `POST /api/backups`  | Makes a backup now, if anything changed.                                                        |
-| `POST /api/restore`  | Restores a backup: `{ id }`.                                                                    |
+| Route                  | Purpose                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------- |
+| `GET /api/data`        | All the data and the current revision.                                                          |
+| `POST /api/changes`    | Saves changes: `{ revision, changes }`. Returns the new revision, or `409` if the data changed. |
+| `GET /api/events`      | Live notices (Server-Sent Events) with the revision every time something changes.               |
+| `POST /api/files`      | Uploads an image (JPEG, PNG, WebP, GIF or AVIF; 10 MB at most).                                 |
+| `GET /api/files/:id`   | Returns an image.                                                                               |
+| `GET /api/backups`     | Lists the backups.                                                                              |
+| `POST /api/backups`    | Makes a backup now, if anything changed.                                                        |
+| `POST /api/restore`    | Restores a backup: `{ id }`. Administrators only.                                               |
+| `POST /api/login`      | Signs in: `{ username, password }`. Sets the session cookie and returns the user.               |
+| `POST /api/logout`     | Ends this session.                                                                              |
+| `GET /api/session`     | Who is signed in, or `401` with `setup: true` when there are no users yet.                      |
+| `POST /api/password`   | Changes one's own password: `{ current, password }`. Ends the other sessions.                   |
+| `GET /api/users`       | Lists the users. Administrators only.                                                           |
+| `POST /api/users`      | Adds a user: `{ username, name, role, password }`. Administrators only.                         |
+| `PATCH /api/users/:id` | Changes a user's name, role, password or whether it is active. Administrators only.             |
+
+Every route except `login`, `logout` and `session` needs a signed-in user, or answers `401`; the
+ones for administrators answer `403` to an employee. See [Users and sessions](#users-and-sessions).
 
 **Photos:** with `FILES_API_URL` (in `local.env` for `npm start`), both `/api/files` routes are
 forwarded to that address, the files API (ilusia-files-api, in Python), by
@@ -163,12 +173,55 @@ built app, without `ng serve`: see [Running it on the server](deployment.md).
   permission, and the service does not grant it.
 - It limits sizes: 15 MB per save and 10 MB per image.
 - It checks the shape of the changes before saving them.
+- It needs a signed-in user for everything but signing in, and an administrator to manage users
+  or restore backups (see [Users and sessions](#users-and-sessions)). Users and sessions are not
+  part of the backups.
 - The MongoDB password lives in Infisical (or in the local `config.env`), never in the repository.
   `.infisical.yaml` only names the project. The app's key and the server address stay in the
   computer's Keychain.
 - The app's key only signs in to the server saved next to it, never to Infisical's cloud, and is
   passed to the `infisical` command in environment variables, not in its arguments, which other
   programs can list. Infisical's telemetry is turned off.
+
+### Users and sessions
+
+[users.mjs](../server/users.mjs) keeps the users and sessions in MongoDB, and
+[auth.mjs](../server/auth.mjs) has the password and cookie rules.
+
+```mermaid
+sequenceDiagram
+  participant A as App
+  participant S as Service
+  participant M as MongoDB
+  A->>S: GET /api/session
+  S-->>A: 401 (setup: true if there are no users)
+  A->>S: POST /api/login {username, password}
+  S->>M: find the user, check the scrypt hash
+  S->>M: save sha256(token) in sessions, 30 days
+  S-->>A: Set-Cookie ilusia_session=token, and the user
+  A->>S: GET /api/data, POST /api/changes… (with the cookie)
+  S->>M: find the session by sha256(token)
+  S-->>A: the data; changes are saved with the user's name in history
+```
+
+- **Passwords:** scrypt with a random salt per user, at least 8 characters. A wrong user name
+  takes as long as a wrong password, so it does not show which names exist.
+- **Sessions:** a random 32-byte token in the `ilusia_session` cookie (`HttpOnly`,
+  `SameSite=Strict`, and `Secure` on the server, where Tailscale serves HTTPS). Only its SHA-256
+  is stored. They last 30 days.
+- **Attempts:** after 5 wrong passwords for a user within 15 minutes, signing in as that user
+  answers `429` until they pass.
+- **Ending sessions:** signing out ends this one. Changing one's own password ends the others.
+  Turning a user off, or changing their role or password, ends all of theirs.
+- **Always an administrator:** the service refuses to turn off, or make an employee, the last
+  active administrator, and nobody can turn themselves off or change their own role.
+- **History:** the service writes the signed-in user's name into each new `history` entry, so
+  it cannot be faked from the browser. Entries saved before keep what they had.
+- In the app, [api.ts](../src/app/data/api.ts) keeps who is signed in; a `401` at any time shows
+  the sign-in screen again. The `/users` route is guarded for administrators
+  ([users.routes.ts](../src/app/users/users.routes.ts)).
+- The first administrator is created with [users-cli.mjs](../server/users-cli.mjs)
+  (`npm run users -- add`), which talks to MongoDB directly.
 
 ## Backups
 
@@ -210,6 +263,8 @@ flowchart TB
     reports["reports/<br/>Reports by period"]
     history["history/"]
     backups["backups/"]
+    login["login/<br/>Sign-in screen"]
+    users["users/<br/>Users, own password"]
   end
   subgraph Shared["Shared pieces"]
     direction LR

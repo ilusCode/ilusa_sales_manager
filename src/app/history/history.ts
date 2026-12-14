@@ -59,7 +59,7 @@ export class HistoryPage {
         return (
           (!text ||
             normalize(
-              [m.name, m.sku, m.code, m.sale?.folio, m.order?.folio, m.detail]
+              [m.name, m.sku, m.code, m.sale?.folio, m.order?.folio, m.detail, m.user]
                 .filter(Boolean)
                 .join(' '),
             ).includes(text)) &&

@@ -1,0 +1,35 @@
+:host {
+  display: grid;
+  min-height: 70dvh;
+  place-items: center;
+}
+
+form {
+  display: grid;
+  width: min(22rem, 100%);
+  gap: 0.5rem;
+  padding: 2rem 1.5rem;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  text-align: center;
+}
+
+.note {
+  margin: 0 0 0.5rem;
+  text-align: center;
+}
+
+.title {
+  margin-top: 0.5rem;
+}
+
+.error {
+  min-height: 1.25rem;
+}
+
+.button {
+  justify-content: center;
+  width: 100%;
+}

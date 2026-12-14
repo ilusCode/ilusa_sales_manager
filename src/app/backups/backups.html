@@ -22,6 +22,9 @@
   <p class="note">
     Se hacen automáticamente cada 10 minutos, si hubo cambios, mientras la aplicación esté iniciada.
     Se guardan en <span class="folder">{{ folderName(l.folder) }}</span>
+    @if (!isAdmin()) {
+      Solo un administrador puede restaurarlos.
+    }
   </p>
 
   @if (l.backups.length === 0) {
@@ -45,14 +48,16 @@
               </td>
               <td>{{ content(b) }}</td>
               <td class="number">
-                <button
-                  appIconButton
-                  icon="restore"
-                  tooltip="Restaurar"
-                  [label]="'Restaurar el respaldo del ' + (b.date | date: 'd MMM y, h:mm a')"
-                  class="restore"
-                  (click)="confirm(b)"
-                ></button>
+                @if (isAdmin()) {
+                  <button
+                    appIconButton
+                    icon="restore"
+                    tooltip="Restaurar"
+                    [label]="'Restaurar el respaldo del ' + (b.date | date: 'd MMM y, h:mm a')"
+                    class="restore"
+                    (click)="confirm(b)"
+                  ></button>
+                }
               </td>
             </tr>
           }

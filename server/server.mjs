@@ -1,10 +1,12 @@
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
+import { createLimiter, readCookie, sessionCookie } from './auth.mjs';
 import { BackupsApiUnavailable, createBackupsApi } from './backups-api.mjs';
 import { createBackups } from './backups.mjs';
 import { createDatabase, InvalidData } from './database.mjs';
 import { createFilesApi, FilesApiUnavailable } from './files-api.mjs';
 import { serveFile } from './static.mjs';
+import { createUsers, stampHistory, UserError } from './users.mjs';
 
 const MEGABYTE = 1024 * 1024;
 /** The app's pages are not shown inside other pages, nor say where the person came from. */
@@ -14,6 +16,15 @@ const PAGE_HEADERS = {
   'Referrer-Policy': 'no-referrer',
 };
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+/** Routes that work without signing in. */
+const PUBLIC_ROUTES = new Set(['POST /api/login', 'POST /api/logout', 'GET /api/session']);
+/** Routes only for administrators. */
+const ADMIN_ROUTES = new Set([
+  'GET /api/users',
+  'POST /api/users',
+  'PATCH /api/users',
+  'POST /api/restore',
+]);
 
 /**
  * Whether a request for that host can be served: this computer by its name, any address, or a
@@ -43,8 +54,12 @@ export function startServer({
   staticFolder,
   filesApi,
   backupsApi,
+  secureCookies = true,
 }) {
   const database = createDatabase(uri, prefix);
+  const users = createUsers(database.collection);
+  const limiter = createLimiter();
+  const cookie = (token) => sessionCookie(token, { secure: secureCookies });
   const files = filesApi ? createFilesApi(filesApi) : null;
   // With the backups API, it makes the backups; this service only passes the requests on.
   const remoteBackups = backupsApi ? createBackupsApi(backupsApi) : null;
@@ -53,12 +68,73 @@ export function startServer({
   const tabs = new Set();
 
   const routes = {
+    'POST /api/login': async (request, response) => {
+      requireType(request, ['application/json']);
+      const { username, password } = parseBody(await readBody(request, 4096));
+      // By user name: behind `tailscale serve` every request comes from the same address.
+      const key = String(username ?? '')
+        .trim()
+        .toLowerCase();
+      const wait = limiter.wait(key);
+      if (wait > 0) {
+        response.setHeader('Retry-After', Math.ceil(wait / 1000));
+        return send(response, 429, { error: 'Too many attempts.' });
+      }
+      const user = await users.check(username, password);
+      if (!user) {
+        limiter.failed(key);
+        return send(response, 401, { error: 'Wrong user name or password.' });
+      }
+      limiter.succeeded(key);
+      response.setHeader('Set-Cookie', cookie(await users.signIn(user.id)));
+      send(response, 200, { user });
+    },
+
+    'POST /api/logout': async (request, response) => {
+      requireType(request, ['application/json']);
+      await users.signOut(readCookie(request.headers.cookie));
+      response.setHeader('Set-Cookie', cookie());
+      send(response, 200, { user: null });
+    },
+
+    'GET /api/session': async (request, response) => {
+      const user = await users.session(readCookie(request.headers.cookie));
+      if (user) return send(response, 200, { user });
+      send(response, 401, { error: 'Sign in first.', setup: !(await users.exist()) });
+    },
+
+    'POST /api/password': async (request, response, _, session) => {
+      requireType(request, ['application/json']);
+      const { current, password } = parseBody(await readBody(request, 4096));
+      await users.changePassword(session.user, current, password, session.token);
+      send(response, 200, { changed: true });
+    },
+
+    'GET /api/users': async (_, response) => send(response, 200, { users: await users.list() }),
+
+    'POST /api/users': async (request, response) => {
+      requireType(request, ['application/json']);
+      send(response, 201, { user: await users.create(parseBody(await readBody(request, 4096))) });
+    },
+
+    'PATCH /api/users': async (request, response, id, session) => {
+      requireType(request, ['application/json']);
+      if (!id) return send(response, 404, { error: 'Not found.' });
+      const changes = parseBody(await readBody(request, 4096));
+      send(response, 200, { user: await users.update(id, changes, session.user) });
+    },
+
     'GET /api/data': async (_, response) => send(response, 200, await database.read()),
 
-    'POST /api/changes': async (request, response) => {
+    'POST /api/changes': async (request, response, _, session) => {
       requireType(request, ['application/json']);
-      const { revision, changes } = parseBody(await readBody(request, 15 * MEGABYTE));
-      const newRevision = await database.save(revision, changes);
+      const body = parseBody(await readBody(request, 15 * MEGABYTE));
+      const changes = stampHistory(
+        body.changes,
+        session.user.name,
+        await database.historyUsers(body.changes?.history?.save),
+      );
+      const newRevision = await database.save(body.revision, changes);
       if (newRevision === undefined) return send(response, 409, { error: 'The data changed.' });
       send(response, 200, { revision: newRevision });
       for (const tab of tabs) notify(tab, newRevision);
@@ -143,12 +219,26 @@ export function startServer({
         for (const [name, value] of Object.entries(PAGE_HEADERS)) response.setHeader(name, value);
         return await serveFile(staticFolder, pathname, request, response);
       }
-      const route = routes[`${request.method} /${api}/${resource}`];
+      const name = `${request.method} /${api}/${resource}`;
+      const route = routes[name];
       if (!route) return send(response, 404, { error: 'Not found.' });
-      await route(request, response, id);
+      let session;
+      if (!PUBLIC_ROUTES.has(name)) {
+        const token = readCookie(request.headers.cookie);
+        const user = await users.session(token);
+        if (!user) return send(response, 401, { error: 'Sign in first.' });
+        if (ADMIN_ROUTES.has(name) && user.role !== 'admin') {
+          return send(response, 403, { error: 'Only an administrator can do this.' });
+        }
+        session = { user, token };
+      }
+      await route(request, response, id, session);
     } catch (error) {
       if (response.headersSent) return response.destroy();
       if (error instanceof InvalidData) return send(response, 400, { error: error.message });
+      if (error instanceof UserError) {
+        return send(response, 400, { error: error.message, code: error.code });
+      }
       if (error instanceof FilesApiUnavailable) {
         console.error('No se pudo usar la API de fotos:', error.message);
         return send(response, 503, { error: 'The files API could not be used.' });
@@ -170,6 +260,7 @@ export function startServer({
     server.listen(port, host, () => {
       database
         .cleanUpFiles()
+        .then(() => users.prepare())
         .then(() => console.log('Conectado a MongoDB.'))
         .catch((e) => console.error('No se pudo conectar a MongoDB:', e.message));
       backups?.start();
