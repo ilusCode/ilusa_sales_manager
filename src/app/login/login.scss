@@ -1,19 +1,29 @@
 :host {
   display: grid;
-  min-height: 70dvh;
+  // The whole screen but the main area's padding, so the card sits in the middle.
+  min-height: calc(100dvh - 4rem);
   place-items: center;
 }
 
 form {
   display: grid;
-  width: min(22rem, 100%);
+  width: min(24rem, 100%);
   gap: 0.5rem;
-  padding: 2rem 1.5rem;
+  padding: 0 1.5rem 2rem;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.08);
 }
 
-h1 {
-  margin: 0 0 0.25rem;
-  text-align: center;
+// The logo across the top of the card, centered, edge to edge.
+.logo {
+  margin: 0 -1.5rem 1rem;
+  line-height: 0;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
 }
 
 .note {

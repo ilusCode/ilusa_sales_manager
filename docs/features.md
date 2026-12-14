@@ -7,7 +7,7 @@ The top menu has: Ventas (sales), Pedidos (orders), Inventario (inventory), Clie
 Descuentos (discounts), Caja (cash), Reportes (reports), Historial (history) and Respaldos (backups), and
 for administrators Usuarios (users). The bell on the right gathers the alerts. Next to it are the
 name and role of who is signed in, a key to change one's own password and a button to sign out. A
-small line at the bottom of every screen shows the version of the app.
+small line at the bottom of every screen shows the version of the app, once signed in.
 
 On a phone (screens up to 48rem wide) the menu moves to tabs at the bottom: Inicio (home), Ventas,
 Pedidos, Inventario and «Más» (more), which opens a sheet with the other sections and, under them,
@@ -15,6 +15,9 @@ who is signed in with «Contraseña» (password) and «Salir» (sign out). Table
 cards, with each value under its column name, and dialogs open from the bottom of the screen.
 
 ## Signing in
+
+The sign-in screen shows the store's logo in the middle, above the user and password fields. The
+version line is not shown until someone signs in.
 
 Each person enters with their own **user** and **password**. The session lasts 30 days on that
 device, or until «Salir» (sign out). After 5 wrong passwords for a user, it waits 15 minutes before

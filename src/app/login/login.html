@@ -1,5 +1,7 @@
 <form class="panel" (submit)="$event.preventDefault(); submit()" novalidate>
-  <h1>Ilusia</h1>
+  <h1 class="logo">
+    <img src="logo.webp" width="3840" height="2560" alt="Ilusia, tienda de productos diversos" />
+  </h1>
   @if (needsSetup()) {
     <p class="note" id="setup-note">
       Aún no hay usuarios. Quien instaló Ilusia debe crear el primer administrador; los pasos están

@@ -111,7 +111,9 @@
     </button>
   </nav>
 }
-<footer>Ilusia · versión {{ version }}</footer>
+@if (user()) {
+  <footer>Ilusia · versión {{ version }}</footer>
+}
 <app-password-dialog />
 <app-notifications />
 <app-tooltip />
