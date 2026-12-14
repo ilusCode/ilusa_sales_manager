@@ -32,6 +32,10 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The service also serves requests addressed to an IP address, so the app works from another
+  device on the network when it is started with `npm start -- --host 0.0.0.0`. Other domains are
+  still rejected.
+
 - The cash cut counts what is charged on delivering an order, and each part of a combined
   payment, as sales in its own method, instead of as payments.
 - Payments cannot be removed from a sale without a customer, since it cannot be left owed.

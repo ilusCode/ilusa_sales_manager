@@ -134,9 +134,11 @@ All routes are in [server.mjs](../server/server.mjs).
 
 ### Service security
 
-- It only listens on `127.0.0.1`: other computers on the network cannot reach it.
-- It rejects requests not addressed to `localhost`, so another web page cannot use it through a
-  domain pointing to this computer.
+- It only listens on `127.0.0.1`: other computers on the network cannot reach it directly. With
+  `npm start -- --host 0.0.0.0`, they reach it through `ng serve`, which forwards `/api`.
+- It rejects requests addressed to any domain other than `localhost`, so another web page cannot
+  use it through a domain pointing to this computer. Requests to an address, such as
+  `192.168.1.20`, are served: they cannot come from such a domain.
 - It only accepts `application/json` or image types. Other pages cannot send those types without
   permission, and the service does not grant it.
 - It limits sizes: 15 MB per save and 10 MB per image.

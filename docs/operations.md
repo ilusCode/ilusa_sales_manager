@@ -67,6 +67,11 @@
 
 5. Open <http://localhost:4200/>.
 
+To use it from another device on the same network, such as a tablet in the store, start it with
+`npm start -- --host 0.0.0.0` and open the `Network` address it prints, such as
+`http://192.168.x.x:4200/`. Anyone on that network can then see and change the data, since the
+app has no password: do it only on a network you trust.
+
 > `npm start` starts the service and the screens. `ng serve` only starts the screens, and the app
 > shows «Sin conexión con la base de datos» (no connection to the database).
 
