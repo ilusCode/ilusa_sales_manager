@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-14
+
 ### Added
 
 - **Signing in through the sign-in API.** With `AUTH_API_URL` set, the service forwards signing
@@ -12,6 +14,13 @@ follow [Semantic Versioning](https://semver.org/).
   service, ilusia-auth-api (Python, FastAPI), with each device's address and whether the page uses
   HTTPS. It keeps the same users and sessions in the same format, so nobody has to sign in again.
   This service still checks every other request's session. Without it, nothing changes.
+
+### Changed
+
+- **The server signs people in through the sign-in API.** `compose.yaml` sets
+  `AUTH_API_URL=http://127.0.0.1:4330`, so ilusia-auth-api 1.0.0 must be running next to the app
+  before updating (see [deployment](docs/deployment.md), step 7). The first administrator is now
+  step 8.
 
 ## [1.4.2] - 2026-12-14
 
@@ -221,6 +230,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.5.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.5.0
 [1.4.2]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.2
 [1.4.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.1
 [1.4.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.0

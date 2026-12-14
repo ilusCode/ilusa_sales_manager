@@ -106,7 +106,22 @@ The commands use `kiri`, the server's container engine; `docker` works the same.
    listens only on `127.0.0.1:4320`. It runs as user 1000, like the app's container, so the
    backups made before can still be listed and restored.
 
-7. **The first administrator.** Nobody can sign in until it exists. It asks for the name, the user
+7. **The sign-in API,** which signs people in and keeps the users. The app's `compose.yaml` sets
+   `AUTH_API_URL=http://127.0.0.1:4330`, so it must be running, or nobody can sign in:
+
+   ```bash
+   git clone --branch main https://github.com/ilusCode/ilusia-auth-api.git ~/ilusia/auth-api
+   cd ~/ilusia/auth-api
+   sed -n 's/^ *project-id: */INFISICAL_PROJECT_ID=/p' ../app/.infisical.yaml > .env
+   echo INFISICAL_ENV=dev >> .env
+   ./scripts/up-server.sh
+   ```
+
+   It uses the same `infisical.env` key and the server's network, and listens only on
+   `127.0.0.1:4330`. It keeps the users and sessions in the same MongoDB collections, in the same
+   format, so nobody has to sign in again.
+
+8. **The first administrator.** Nobody can sign in until it exists. It asks for the name, the user
    and the password twice, which is not shown:
 
    ```bash
@@ -129,7 +144,8 @@ kiri compose up -d --build
 ```
 
 The first time it is updated to version 1.4.0, which adds users, create the first
-administrator as step 7 explains.
+administrator as step 8 explains. Version 1.5.0 signs people in through the sign-in API: install
+it first (step 7).
 
 ## Common problems
 
@@ -139,5 +155,6 @@ administrator as step 7 explains.
 | `Falta MONGODB_URI…`                                   | The identity reads the project, but `dev` has no `MONGODB_URI`.                 |
 | `No se pudo usar la API de fotos…`                     | Check the files API: `kiri ps`, or `./scripts/up-server.sh` in `files-api`.     |
 | `No se pudo usar la API de respaldos…`                 | Check the backups API: `kiri ps`, or `./scripts/up-server.sh` in `backups-api`. |
+| `No se pudo usar la API de inicio de sesión…`          | Check the sign-in API: `kiri ps`, or `./scripts/up-server.sh` in `auth-api`.    |
 | `No se pudo conectar a MongoDB…`                       | Check that MongoDB is running on the server.                                    |
-| «Aún no hay usuarios» on the sign-in screen            | Create the first administrator (step 7).                                        |
+| «Aún no hay usuarios» on the sign-in screen            | Create the first administrator (step 8).                                        |

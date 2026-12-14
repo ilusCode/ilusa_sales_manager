@@ -18,6 +18,9 @@ services:
       # The backups are made by the backups API, in its own container next to this one, in the
       # same backups folder (see docs/deployment.md).
       BACKUPS_API_URL: http://127.0.0.1:4320
+      # Signing in and the users are handled by the sign-in API, in its own container next to this
+      # one (see docs/deployment.md).
+      AUTH_API_URL: http://127.0.0.1:4330
     # INFISICAL_CLIENT_ID, INFISICAL_CLIENT_SECRET and INFISICAL_DOMAIN.
     env_file: ../infisical.env
     volumes:
