@@ -25,6 +25,7 @@ import { Bell } from './notifications/bell/bell';
 import { Tooltip } from './tooltip';
 import { Notifications } from './notifications/notifications';
 import { watchTables } from './table-labels';
+import { VERSION } from './version';
 
 interface Section {
   path: string;
@@ -74,6 +75,7 @@ export class App {
     ...this.sections.slice(0, 3),
   ];
   protected readonly more = this.sections.slice(3);
+  protected readonly version = VERSION;
   protected readonly status = signal<'loading' | 'ready' | 'offline'>('loading');
   protected readonly moreOpen = signal(false);
   private readonly url = toSignal(

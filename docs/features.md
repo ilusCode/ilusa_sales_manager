@@ -5,7 +5,7 @@ quoted as they appear, «like this», with the English meaning next to them.
 
 The top menu has: Ventas (sales), Pedidos (orders), Inventario (inventory), Clientes (customers),
 Descuentos (discounts), Caja (cash), Reportes (reports), Historial (history) and Respaldos (backups). The bell on the
-right gathers the alerts.
+right gathers the alerts. A small line at the bottom of every screen shows the version of the app.
 
 On a phone (screens up to 48rem wide) the menu moves to tabs at the bottom: Inicio (home), Ventas,
 Pedidos, Inventario and «Más» (more), which opens a sheet with the other sections. Tables become

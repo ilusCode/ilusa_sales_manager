@@ -136,7 +136,8 @@ flowchart TD
 
 ## Releasing a version
 
-1. Raise `version` in `package.json` and write the changes in [CHANGELOG.md](../CHANGELOG.md).
+1. Raise `version` in `package.json` and write the changes in [CHANGELOG.md](../CHANGELOG.md). The
+   footer of the app shows that version.
 2. Check that `npm test -- --watch=false`, `npm run test:server` and `npm run build` pass.
 3. Bring `develop` into `main`, create the `vX.Y.Z` tag and publish the release on GitHub.
 4. Update the server, which follows `main` (see [Running it on the server](deployment.md)).

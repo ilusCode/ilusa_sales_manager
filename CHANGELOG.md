@@ -16,6 +16,8 @@ follow [Semantic Versioning](https://semver.org/).
   inventory and its value by category, and the orders. Sales and profit are compared with as many
   days right before. It downloads as an Excel workbook with a sheet for each part, and prints, or
   saves as PDF, without the menu or the controls.
+- **Version at the bottom.** A small line at the foot of every screen shows the version of the app,
+  taken from `package.json`.
 
 ### Changed
 
