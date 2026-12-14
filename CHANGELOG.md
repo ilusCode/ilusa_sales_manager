@@ -3,6 +3,58 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.1.0] - 2026-12-14
+
+### Added
+
+- **Partial deliveries of orders.** The deliver dialog lets you choose how many of each product
+  are handed over. Each part becomes its own sale, with its share of the discount; the deposits pay
+  the first ones. The order shows «Entregado en parte» (partly delivered), only reserves what is
+  left, and asks for the date and time of the rest, which alerts, reminders and WhatsApp messages
+  use. The order page lists each delivery with its sale, and the receipt shows them too.
+- **Combined payments.** A sale, or what is due when delivering an order, can be paid with several
+  methods at once («Combinado»): each method with its amount, adding up to the total. The sale
+  shows each payment, and the receipt how much was paid with each method.
+- **Part paid now.** With «Pendiente de pago», a part can be paid on the spot («Abono ahora»), and
+  only the rest is left owed. It works for new sales and for order deliveries.
+- **Selling with a part handed over later.** In a new sale, «Entregar una parte después» lets you
+  choose how many of each product leave now; more than there is can be sold. What leaves becomes
+  the sale, and the rest an order of the customer, partly delivered. What is paid goes first to the
+  sale, and anything beyond it is a deposit of the order. A breakdown shows what is charged on
+  delivery.
+- **Discount per product.** In a new sale, each product can get its own discount, in pesos per
+  unit. The discount of the whole sale goes on what is left. The sale page and the receipt show
+  the price before and after it.
+- **Monthly payments.** What a pending sale leaves owed can be split into 2 to 6 monthly payments,
+  without interest. Paying more than one moves the next ones ahead. The next unpaid one is the due
+  date for alerts, reminders and the pending list; the sale page shows the plan and the receipt
+  lists it.
+- **Running it on the server.** A `Dockerfile` and `compose.yaml` run the app and its service in
+  one container on the store's server, published in the Tailscale network with `tailscale serve`.
+  It reads its settings from Infisical's API with the server's own machine identity. `npm run
+serve` serves the built app together with the service. See `docs/deployment.md`.
+- **Phone layout.** On narrow screens (up to 48rem) the page fills the screen: the top menu
+  becomes a bar of tabs at the bottom (Inicio, Ventas, Pedidos, Inventario and «Más» for the rest),
+  tables turn into cards with a label on each value, dialogs open as sheets from the bottom, and
+  summaries and filters stack. The computer view does not change.
+
+### Changed
+
+- The service also serves requests addressed to an IP address or to a Tailscale name (`ts.net`),
+  so the app works from another device when it is started with
+  `npm start -- --host 0.0.0.0 --allowed-hosts .ts.net`. Other domains are still rejected.
+- If `npm run serve` cannot start, it waits a minute before closing, so the container's restarts
+  do not lock the Infisical identity with too many sign-ins.
+- The cash cut counts what is charged on delivering an order, and each part of a combined
+  payment, as sales in its own method, instead of as payments.
+- Payments cannot be removed from a sale without a customer, since it cannot be left owed.
+- `npm start` takes its settings (`MONGODB_URI`, `BACKUP_FOLDER`) from Infisical, the **dev**
+  environment of the `ilusa_sales_manager` project, and says where it took them from. It signs in
+  with the app's own machine identity, whose keys live in the macOS Keychain and do not expire; a
+  personal `infisical login` and the `config.env` file are fallbacks, in that order.
+
 ## [1.0.1] - 2026-12-11
 
 ### Changed
@@ -58,5 +110,6 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.1.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.1.0
 [1.0.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.0.0

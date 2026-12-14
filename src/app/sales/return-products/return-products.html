@@ -6,7 +6,7 @@
         <li>
           <div>
             <app-product-name [name]="l.name" />
-            <span class="note">{{ l.max | number }} × {{ l.price | currency }}</span>
+            <span class="note">{{ l.max | number }} × {{ unitPrice(l) | currency }}</span>
           </div>
           <div class="quantity">
             <button

@@ -7,6 +7,10 @@ The top menu has: Ventas (sales), Pedidos (orders), Inventario (inventory), Clie
 Descuentos (discounts), Caja (cash), Historial (history) and Respaldos (backups). The bell on the
 right gathers the alerts.
 
+On a phone (screens up to 48rem wide) the menu moves to tabs at the bottom: Inicio (home), Ventas,
+Pedidos, Inventario and «Más» (more), which opens a sheet with the other sections. Tables become
+cards, with each value under its column name, and dialogs open from the bottom of the screen.
+
 ## Home
 
 Shows the logo and the **day summary**:
@@ -32,8 +36,10 @@ flowchart TD
   F --> G{"Payment method"}
   G -- "Cash" --> H["Enter what was received:<br/>the change is calculated"]
   G -- "Card / Transfer" --> I
-  G -- "Pending payment" --> J["Due date (optional)"]
+  G -- "Combined" --> M["How much with each method:<br/>they must add up to the total"]
+  G -- "Pending payment" --> J["Optional part paid now,<br/>and a due date or<br/>2 to 6 monthly payments"]
   H --> I["Charge"]
+  M --> I
   J --> I
   I --> K["Saved in one step:<br/>sale with folio V-0001,<br/>stock lowered,<br/>history"]
   K --> L(["PDF receipt,<br/>and WhatsApp if it is owed"])
@@ -42,21 +48,51 @@ flowchart TD
 - **Scanning:** with a barcode scanner, the product is added without touching the search field. A
   scanner "types" very fast and ends with Enter; that is how the app tells it apart. It looks up
   the barcode or the SKU.
+- **«Combinado» (combined):** the sale is paid with several methods at once, such as part in cash
+  and part by card. Each method gets its amount; «Poner lo que falta» (put in what is missing)
+  fills the last one with the rest, and «Agregar otra forma de pago» adds another method. The
+  amounts must add up exactly to the total. It needs no customer.
+- **«Abono ahora» (paid now):** with «Pendiente de pago», a part can be paid on the spot, with its
+  method; the rest is left owed, and the button says how much. It must be less than the total;
+  if everything is paid, choose a method instead.
+- **«Plazos» (monthly payments):** with «Pendiente de pago», what is left owed can be split into 2
+  to 6 monthly payments, without interest. Each one falls on the same day of the following months
+  (the last day, if the month is shorter), and the cents that do not split evenly go to the first
+  ones. The list shows them before charging. Payments cover them in order, so paying more than one
+  moves the next ones ahead; the plan does not change. The next unpaid one works as the due date:
+  alerts, the «Pendientes de pago» list, WhatsApp reminders and the receipt use it. The sale page
+  shows the «Plan de pagos» with what was paid of each and its status. They are not available
+  with «Entregar una parte después».
+- **«Entregar una parte después» (hand over a part later):** for when only part of what is sold
+  leaves now, such as 3 sold and 2 handed over. Each product gets «Se entregan ahora» (handed over
+  now); by default, all there is. More than there is can be sold, since only what is handed over
+  now has to be in stock. It needs a customer, and asks optionally for the date of the rest. On
+  charging, what is handed over becomes the sale, and what is left becomes an order of that
+  customer, already «Entregado en parte» (partly delivered), with its share of the discount. What
+  is paid now goes first to the sale; anything beyond it is a deposit of the order. So 3 sold at
+  $50, 2 handed over and $130 paid leave the sale paid ($100) and the order owing $20 ($30
+  deposited). Before charging, a breakdown shows what is taken now, what is paid now, what is
+  left owed of what is taken, and what is charged on delivery («Se cobra contra entrega»).
 - **Available:** only what is not reserved for orders can be sold (see [Orders](#orders)).
+- **Discount per product:** the % button of a product in the sale shows «Descuento por pieza»,
+  the pesos taken off each unit of that product only. The cart shows the new price with the old
+  one crossed out, and how much is saved. It cannot be more than the price. The discount of the
+  whole sale, if any, goes on what is left after it. The sale page, the receipt and, when a part
+  is handed over later, the order keep it.
 - **Prices:** the sale keeps them as they were charged, even if the product's price changes later.
 
 ### After the sale
 
-| Action                 | What it does                                                                                 |
-| ---------------------- | -------------------------------------------------------------------------------------------- |
-| **Record payment**     | On pending sales: full or partial payments, by any method.                                   |
-| **Remove payment**     | If it was recorded by mistake.                                                               |
-| **Due date**           | Sets or removes the day it must be paid by.                                                  |
-| **Charge by WhatsApp** | Opens WhatsApp with a message of what the customer owes.                                     |
-| **Edit products**      | On pending sales: changes quantities or removes products and adjusts the stock.              |
-| **Return products**    | On paid sales: records the money given back and, if chosen, puts the products back in stock. |
-| **Cancel**             | Puts all the products back in stock.                                                         |
-| **Receipt**            | Ticket with the logo, to view or download as PDF.                                            |
+| Action                 | What it does                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Record payment**     | On pending sales: full or partial payments, by any method; with monthly payments, it suggests the next one. |
+| **Remove payment**     | If it was recorded by mistake. Not on sales without a customer, which cannot be left owed.                  |
+| **Due date**           | Sets or removes the day it must be paid by. Not on sales with monthly payments.                             |
+| **Charge by WhatsApp** | Opens WhatsApp with a message of what the customer owes.                                                    |
+| **Edit products**      | On pending sales: changes quantities or removes products and adjusts the stock.                             |
+| **Return products**    | On paid sales: records the money given back and, if chosen, puts the products back in stock.                |
+| **Cancel**             | Puts all the products back in stock.                                                                        |
+| **Receipt**            | Ticket with the logo, to view or download as PDF.                                                           |
 
 The **«Pendientes de pago»** (pending payment) tab gathers what customers owe, including what is
 overdue. The bell warns about sales overdue or due today.
@@ -69,16 +105,23 @@ An order is what a customer asks for, to be delivered later. Its folio is `P-000
 stateDiagram-v2
   state "To prepare" as Pending
   state "Ready" as Ready
+  state "Partly delivered" as Partial
   state "Delivered" as Delivered
   state "Canceled" as Canceled
   [*] --> Pending: New order<br/>(optional deposit)
   Pending --> Ready: Mark as ready
   Ready --> Pending: Back to prepare
-  Pending --> Delivered: Deliver
-  Ready --> Delivered: Deliver
+  Pending --> Partial: Deliver a part<br/>(a sale)
+  Ready --> Partial: Deliver a part
+  Partial --> Ready: Mark as ready
+  Partial --> Partial: Deliver another part
+  Pending --> Delivered: Deliver the rest<br/>(a sale)
+  Ready --> Delivered: Deliver the rest
+  Partial --> Delivered: Deliver the rest
   Pending --> Canceled: Cancel<br/>(refund deposits or not)
   Ready --> Canceled: Cancel
-  Delivered --> [*]: Becomes a sale
+  Partial --> Canceled: Cancel the rest
+  Delivered --> [*]
   Canceled --> [*]
 ```
 
@@ -88,7 +131,46 @@ stateDiagram-v2
 - **Contact:** «Ya lo contacté» (already contacted) marks that the customer was reminded. If the
   date changes, they are reminded again.
 - **Deliver** creates the sale at the agreed prices, lowers the stock and links the order to that
-  sale.
+  sale. It can hand over everything that is left or only part of it (see below).
+
+### Partial deliveries
+
+An order can be handed over in parts: each part is its own sale, on the day the products leave.
+
+```mermaid
+flowchart TD
+  A["«Entregar» (deliver)"] --> B["Choose how many of each product.<br/>By default, all that is left<br/>and there is in stock"]
+  B --> C{"Is it all<br/>that is left?"}
+  C -- No --> D["«Entrega de lo que falta» (delivery of the rest):<br/>date and time, the order's by default"]
+  C -- Yes --> E
+  D --> E["Its value: the agreed prices,<br/>with its share of the discount"]
+  E --> F["The deposits pay first;<br/>the rest is charged as chosen"]
+  F --> G["A sale with what was handed over;<br/>the products leave the inventory"]
+  G --> H{"Is anything left?"}
+  H -- Yes --> I(["«Entregado en parte» (partly delivered):<br/>it goes back to be prepared, with the new date"])
+  H -- No --> J(["«Entregado» (delivered)"])
+```
+
+- **How many:** each product can be handed over up to what is left and what there is in stock.
+  When there is none of anything that is left, the app says what is missing, as before.
+- **Value of each part:** the agreed prices, minus the discount in proportion. The last part
+  takes whatever is left, so the sales add up exactly to the order's total.
+- **Deposits:** they go to the first sales, oldest first, until they run out. What is not used
+  stays in the order as «Anticipo sin usar» (unused deposit). The cash cut counts each peso once,
+  on the day it was received.
+- **Paying it:** what the deposits do not cover is charged with one method, «Combinado»
+  (several methods that add up to it) or «Pendiente de pago», optionally with a part paid now; what
+  is not paid stays owed in its sale.
+- **The rest:** its new date and time are asked for in the same dialog; alerts, reminders,
+  WhatsApp messages and the order list use them. The order goes back to «Por preparar» (to
+  prepare).
+- **On the order page:** a «Entregado» (delivered) column for each product, and an «Entregas»
+  (deliveries) table with the date, the products, the sale and its amount.
+- **Changing it:** a product cannot go below what was already handed over, nor be removed.
+- **Canceling:** only what is left is canceled; what was handed over stays sold. Only the unused
+  deposit can be refunded, and only an unused deposit can be removed.
+- **History:** each part is recorded as «Entrega parcial de pedido» (partial order delivery), with
+  what was handed over and what is left.
 
 ### Reserving stock
 
@@ -103,7 +185,8 @@ flowchart TD
 ```
 
 - The inventory and the product page show «N apartados» (N reserved), with the folios.
-- When delivering an order leaves other orders short, the app says which ones.
+- Once part of an order is delivered, it only reserves what is left.
+- When delivering an order, or part of it, leaves other orders short, the app says which ones.
 
 ## Inventory
 
@@ -196,6 +279,9 @@ flowchart TD
 ```
 
 - The cut shows, by payment method, what came in minus what went out, and the total.
+- What is charged together with a sale, including each part of a combined payment and what is
+  paid on delivering an order, counts as **sales**, in its own method. Deposits and later payments
+  of pending sales count as **payments**.
 - **Count cash** compares what is in the drawer with what is expected.
 - If an expense of a day already closed is corrected, its cut is corrected too.
 - Each cut has its PDF receipt.

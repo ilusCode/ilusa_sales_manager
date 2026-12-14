@@ -1,12 +1,14 @@
 import { daysBetween } from '../day';
+import { dueDay } from './installments';
 import { balance, Sale } from './sale';
 
 export type DueStatus = 'overdue' | 'today' | 'soon' | 'later';
 
 /** How close its due date is; `undefined` if it has none or nothing is owed. */
 export function dueStatus(sale: Sale, today: string): DueStatus | undefined {
-  if (!sale.dueDate || balance(sale) <= 0) return undefined;
-  return closeness(sale.dueDate, today);
+  const day = dueDay(sale);
+  if (!day || balance(sale) <= 0) return undefined;
+  return closeness(day, today);
 }
 
 export function closeness(day: string, today: string): DueStatus {
@@ -27,7 +29,8 @@ export function dueText(dueDate: string, today: string): string {
 
 /** The ones that are due sooner go first; without a due date, the oldest first. */
 export function byDueDate(a: Sale, b: Sale): number {
-  if (a.dueDate === b.dueDate) return a.date < b.date ? -1 : 1;
-  if (!a.dueDate || !b.dueDate) return a.dueDate ? -1 : 1;
-  return a.dueDate < b.dueDate ? -1 : 1;
+  const [first, second] = [dueDay(a), dueDay(b)];
+  if (first === second) return a.date < b.date ? -1 : 1;
+  if (!first || !second) return first ? -1 : 1;
+  return first < second ? -1 : 1;
 }

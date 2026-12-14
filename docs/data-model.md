@@ -12,11 +12,12 @@ erDiagram
   CUSTOMER ||--o{ SALE : "buys"
   CUSTOMER ||--o{ ORDER : "orders"
   SALE ||--|{ SALE_LINE : "contains"
-  SALE ||--o{ PAYMENT : "payments (if left pending)"
+  SALE ||--o{ PAYMENT : "payments (combined or left pending)"
   SALE ||--o{ SALE_RETURN : "returns"
   ORDER ||--|{ ORDER_LINE : "contains"
   ORDER ||--o{ PAYMENT : "deposits"
-  ORDER |o--o| SALE : "becomes on delivery"
+  ORDER ||--o{ DELIVERY : "handed over in"
+  DELIVERY ||--|| SALE : "becomes"
   DISCOUNT |o--o{ SALE : "applied to"
   DISCOUNT |o--o{ ORDER : "applied to"
   PURCHASE ||--|{ PURCHASE_LINE : "contains"
@@ -44,6 +45,7 @@ erDiagram
     number total
     string paymentMethod "cash, card, transfer or pending"
     string dueDate "optional"
+    number installments "optional, 2 to 6 monthly payments"
     string canceledAt "optional"
   }
   ORDER {
@@ -51,8 +53,22 @@ erDiagram
     string folio "P-0001"
     string deliveryDate
     string readyAt "optional"
-    object delivery "date and sale"
+    object delivery "when the last of it was delivered, and its sale"
     object cancellation "date and whether refunded"
+  }
+  PAYMENT {
+    string id
+    string date
+    number amount
+    string paymentMethod "cash, card or transfer"
+    boolean onSale "charged with the sale (optional)"
+  }
+  DELIVERY {
+    string date
+    object sale "id and folio"
+    array lines "productId and quantity"
+    number amount "what its sale is worth"
+    number deposit "what of the deposits went to it"
   }
   PURCHASE {
     string id
@@ -85,7 +101,7 @@ erDiagram
 | `categories` | `name`               | Each category's name and icon.                                                                  |
 | `images`     | `id` (the product's) | The ids of each product's photos, in order. The first is the main one.                          |
 | `sales`      | `id`                 | Sales with their lines, customer, discount, payment method, payments, returns and cancellation. |
-| `orders`     | `id`                 | Orders with lines, delivery, deposits, contact, ready, delivered or canceled.                   |
+| `orders`     | `id`                 | Orders with lines, delivery date, deposits, contact, ready, deliveries, delivered or canceled.  |
 | `purchases`  | `id`                 | Merchandise purchases: supplier, lines with previous and new cost.                              |
 | `customers`  | `id`                 | Customers: name, phone, email and address.                                                      |
 | `discounts`  | `id`                 | Discounts with their type, scope, conditions and code.                                          |
@@ -110,6 +126,22 @@ erDiagram
 - **Consecutive folios** per type: `V-` sales, `P-` orders, `E-` purchases, `D-` discounts.
 - **Order of arrival.** The service stores in each document an `order` field with the position in
   which it was added. Everything is read back in that order.
+- **Partial deliveries** live in the order's `deliveries`, each with its sale. What is left to
+  deliver, and the unused deposit, are worked out from them, never stored. Orders delivered all at
+  once before this existed only have `delivery`, and count as one delivery of everything. A sale
+  with a part handed over later is stored the same way: an order with all of it, already with one
+  delivery and its sale, and what was paid beyond that sale as a deposit.
+- **Paid in parts.** A sale paid with several methods, or partly paid when sold, is stored with
+  `paymentMethod: "pending"` and its `payments`; what it owes is the total minus those payments, so
+  a combined sale owes nothing. Payments charged together with the sale carry `onSale: true`, and
+  the cash cut counts them as sales; deposits and later payments do not.
+- **Discount per product.** A sale line keeps its `price` and, if any, its `discount`: the pesos
+  taken off each unit. What it is worth is `(price − discount) × quantity`, and the discount of the
+  whole sale is worked out on that. Order lines keep it the same way.
+- **Monthly payments are worked out, not stored.** A sale only keeps how many there are
+  (`installments`). Their days and amounts come from the sale's day and what was left owed after
+  the payments marked `onSale`; the other payments cover them in order. If the products of the
+  sale change, the plan follows the new total.
 - **Dates** in ISO 8601 (UTC), and days as `YYYY-MM-DD`.
 - **Money** in Mexican pesos, as a number.
 - **Data from before the database.** The first version stored everything in the browser. On

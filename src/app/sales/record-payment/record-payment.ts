@@ -1,16 +1,17 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Dialog } from '../../ui/dialog';
 import { Submission } from '../../data/submission';
-import { toCents, PaymentMethod, PAYMENT_METHODS, balance, Sale } from '../sale';
+import { toCents, PaymentMethod, PAYMENT_METHODS, balance, Sale, subtract } from '../sale';
 import { amountDeposited, Order, orderBalance } from '../../orders/order';
 import { OrdersService } from '../../orders/orders.service';
 import { SalesService } from '../sales.service';
+import { nextInstallment } from '../installments';
 
 /** Dialog to record a payment for a pending sale, or a deposit for an order. */
 @Component({
   selector: 'app-record-payment',
-  imports: [Dialog, CurrencyPipe],
+  imports: [Dialog, CurrencyPipe, DatePipe],
   templateUrl: './record-payment.html',
   styleUrl: './record-payment.scss',
 })
@@ -39,10 +40,18 @@ export class RecordPayment {
   protected readonly submission = new Submission();
   protected readonly error = this.submission.error;
 
-  /** Suggests paying the whole balance. */
+  /** The next monthly payment, if the sale is split into them. */
+  protected readonly next = computed(() => {
+    const sale = this.sale();
+    return !this.isOrder() && sale ? nextInstallment(sale) : undefined;
+  });
+  protected readonly installments = computed(() => this.sale()?.installments);
+
+  /** Suggests paying the whole balance, or what is left of the next monthly payment. */
   open(sale: Sale): void {
     this.isOrder.set(false);
-    this.show(sale.id, balance(sale));
+    const next = nextInstallment(sale);
+    this.show(sale.id, next ? subtract(next.amount, next.paid) : balance(sale));
   }
 
   /** Suggests no amount for the first deposit, since it is seldom the whole order. */

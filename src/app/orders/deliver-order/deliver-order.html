@@ -3,17 +3,17 @@
     Pedido {{ order()?.folio }} de <strong>{{ order()?.customer?.name }}</strong>
   </p>
 
-  @if (missing().length) {
-    <p>No se puede entregar todavía porque falta mercancía:</p>
-    <ul>
-      @for (m of missing(); track m.productId) {
+  @if (blocked()) {
+    <p class="blocked">No se puede entregar todavía porque falta mercancía:</p>
+    <ul class="missing">
+      @for (l of lines(); track l.productId) {
         <li>
-          {{ m.name }}:
+          <app-product-name [name]="l.name" />
           <strong>
-            @if (m.removed) {
+            @if (l.removed) {
               ya no está en el inventario
             } @else {
-              {{ m.quantity === 1 ? 'falta' : 'faltan' }} {{ m.quantity | number }}
+              {{ l.left === 1 ? 'falta' : 'faltan' }} {{ l.left | number }}
             }
           </strong>
         </li>
@@ -27,27 +27,122 @@
     </div>
   } @else {
     <form (submit)="$event.preventDefault(); save()" novalidate>
-      @if (balance() > 0) {
+      <p>¿Cuántos artículos se entregan?</p>
+      <ul>
+        @for (l of lines(); track l.productId) {
+          <li>
+            <div>
+              <app-product-name [name]="l.name" />
+              <span class="note">
+                {{ l.left === 1 ? 'Falta' : 'Faltan' }} {{ l.left | number }}
+                @if (l.removed) {
+                  · Ya no está en el inventario
+                } @else if (l.max < l.left) {
+                  · {{ l.max ? 'Solo hay ' + (l.max | number) : 'Agotado' }}
+                }
+              </span>
+            </div>
+            <div class="quantity">
+              <button
+                appIconButton
+                icon="minus"
+                tooltip="Quitar uno"
+                [label]="'Quitar uno de ' + l.name"
+                [disabled]="l.quantity === 0"
+                (click)="change(l.productId, l.quantity - 1)"
+              ></button>
+              <output [attr.aria-label]="'Cuántos se entregan de ' + l.name">{{
+                l.quantity | number
+              }}</output>
+              <button
+                appIconButton
+                icon="plus"
+                tooltip="Agregar uno"
+                [label]="'Agregar uno de ' + l.name"
+                [disabled]="l.quantity >= l.max"
+                (click)="change(l.productId, l.quantity + 1)"
+              ></button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      @if (!rest()) {
         <fieldset>
-          <legend class="title">¿Cómo paga {{ balance() | currency }}?</legend>
-          <div class="segments">
-            @for (f of paymentMethods; track f[0]) {
-              <label>
-                <input
-                  type="radio"
-                  name="deliver-payment-method"
-                  [checked]="f[0] === paymentMethod()"
-                  (change)="paymentMethod.set(f[0])"
-                />
-                {{ f[1] }}
-              </label>
-            }
+          <legend class="title">Entrega de lo que falta</legend>
+          <div class="delivery">
+            <div>
+              <label for="rest-date">Fecha</label>
+              <input
+                #restDate
+                id="rest-date"
+                type="date"
+                [min]="today()"
+                [attr.aria-invalid]="!!dateError()"
+                aria-describedby="rest-error"
+                [value]="deliveryDate()"
+                (change)="setDate(restDate.value)"
+              />
+            </div>
+            <div>
+              <label for="rest-time">Hora</label>
+              <input
+                #restTime
+                id="rest-time"
+                type="time"
+                [disabled]="!deliveryDate()"
+                [attr.aria-invalid]="!!timeError()"
+                aria-describedby="rest-error"
+                [value]="deliveryTime()"
+                (change)="deliveryTime.set(restTime.value)"
+              />
+            </div>
           </div>
+          <p class="error" id="rest-error" role="alert">{{ dateError() || timeError() }}</p>
         </fieldset>
-      } @else {
-        <p>Ya está pagado.</p>
       }
-      <p class="note">Se registrará como venta y los productos saldrán del inventario.</p>
+
+      @if (quote(); as q) {
+        @if (q.due > 0) {
+          <fieldset>
+            <legend class="title">¿Cómo paga {{ q.due | currency }}?</legend>
+            <div class="segments">
+              @for (f of paymentMethods; track f[0]) {
+                <label>
+                  <input
+                    type="radio"
+                    name="deliver-payment-method"
+                    [checked]="f[0] === paymentMethod()"
+                    (change)="choose(f[0])"
+                  />
+                  {{ f[1] }}
+                </label>
+              }
+            </div>
+          </fieldset>
+          @if (paymentMethod() === 'combined') {
+            <app-split-payment mode="combined" [owed]="q.due" [(rows)]="split" />
+          } @else if (paymentMethod() === 'pending') {
+            <app-split-payment mode="partial" [owed]="q.due" [(rows)]="split" />
+          }
+          @if (q.total !== q.due) {
+            <p class="note">
+              Esta entrega vale {{ q.total | currency }}; el anticipo cubre
+              {{ subtract(q.total, q.due) | currency }}.
+            </p>
+          }
+        } @else {
+          <p class="paid">
+            Esta entrega vale {{ q.total | currency }} y ya está pagada con el anticipo.
+          </p>
+        }
+      }
+      <p class="note">
+        Se registrará como venta y los productos saldrán del inventario.
+        @if (!rest()) {
+          Lo que no se entregue se queda en el pedido.
+        }
+      </p>
       @if (leftShort().length) {
         <p class="warning" role="alert">
           @if (leftShort().length === 1) {
@@ -61,7 +156,9 @@
       }
       <p class="error" role="alert">{{ error() }}</p>
       <div class="actions">
-        <button class="button" type="submit" [disabled]="submission.inProgress()">Entregar</button>
+        <button class="button" type="submit" [disabled]="submission.inProgress()">
+          {{ rest() ? 'Entregar' : 'Entregar una parte' }}
+        </button>
         <button class="button secondary" type="button" (click)="close()">Cancelar</button>
       </div>
     </form>

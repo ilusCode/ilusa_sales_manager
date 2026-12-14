@@ -1,20 +1,18 @@
 /** `npm start`: starts the MongoDB service and the app. */
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
+import { loadConfig } from './config.mjs';
 import { startServer } from './server.mjs';
 
 // The same port as in `proxy.conf.json`.
 const PORT = 4300;
 
-try {
-  process.loadEnvFile('config.env');
-} catch {
-  // Checked below.
-}
+const source = await loadConfig();
 if (!process.env.MONGODB_URI) {
-  console.error('Falta MONGODB_URI en el archivo config.env.');
+  console.error('Falta MONGODB_URI: no está en Infisical ni en el archivo config.env.');
   process.exit(1);
 }
+console.log(`Configuración tomada de ${source}.`);
 
 await startServer({
   uri: process.env.MONGODB_URI,

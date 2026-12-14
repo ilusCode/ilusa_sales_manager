@@ -23,6 +23,7 @@ export const ENTRY_TYPES = {
   orderContacted: 'Cliente contactado',
   orderReady: 'Pedido listo',
   orderNotReady: 'Pedido sin preparar',
+  orderPartlyDelivered: 'Entrega parcial de pedido',
   orderDelivered: 'Pedido entregado',
   orderCanceled: 'Pedido cancelado',
   deposit: 'Anticipo recibido',

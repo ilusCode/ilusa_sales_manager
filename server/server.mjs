@@ -1,12 +1,37 @@
 import { createServer } from 'node:http';
+import { isIP } from 'node:net';
 import { createBackups } from './backups.mjs';
 import { createDatabase, InvalidData } from './database.mjs';
+import { serveFile } from './static.mjs';
 
 const MEGABYTE = 1024 * 1024;
+/** The app's pages are not shown inside other pages, nor say where the person came from. */
+const PAGE_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+};
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 
-/** Service that connects the app to MongoDB. It only serves this computer. */
-export function startServer({ uri, port, prefix, backupFolder }) {
+/**
+ * Whether a request for that host can be served: this computer by its name, any address, or a
+ * name of the store's Tailscale network. Keeps other web pages from using the service through a
+ * domain pointing to this computer: a request to an address cannot come from one, and only
+ * Tailscale gives out names under `ts.net`.
+ */
+export function allowedHost(hostname) {
+  return (
+    ['localhost', '127.0.0.1', '[::1]'].includes(hostname) ||
+    isIP(hostname.replace(/^\[|\]$/g, '')) > 0 ||
+    hostname.endsWith('.ts.net')
+  );
+}
+
+/**
+ * Service that connects the app to MongoDB. It listens on `host`, this computer by default; with
+ * `staticFolder`, it also serves the built app, as on the server.
+ */
+export function startServer({ uri, port, prefix, backupFolder, host = '127.0.0.1', staticFolder }) {
   const database = createDatabase(uri, prefix);
   const backups = createBackups(database, backupFolder);
   /** The open tabs, to notify them when the data changes. */
@@ -71,11 +96,14 @@ export function startServer({ uri, port, prefix, backupFolder }) {
   const server = createServer(async (request, response) => {
     try {
       const { hostname, pathname } = new URL(request.url, `http://${request.headers.host}`);
-      // Keeps other web pages from using the service through a domain pointing to this computer.
-      if (!['localhost', '127.0.0.1', '[::1]'].includes(hostname)) {
+      if (!allowedHost(hostname)) {
         return send(response, 403, { error: 'Not allowed.' });
       }
       const [, api, resource, id] = pathname.split('/');
+      if (api !== 'api' && staticFolder && ['GET', 'HEAD'].includes(request.method ?? '')) {
+        for (const [name, value] of Object.entries(PAGE_HEADERS)) response.setHeader(name, value);
+        return await serveFile(staticFolder, pathname, request, response);
+      }
       const route = routes[`${request.method} /${api}/${resource}`];
       if (!route) return send(response, 404, { error: 'Not found.' });
       await route(request, response, id);
@@ -92,7 +120,7 @@ export function startServer({ uri, port, prefix, backupFolder }) {
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(port, '127.0.0.1', () => {
+    server.listen(port, host, () => {
       database
         .cleanUpFiles()
         .then(() => console.log('Conectado a MongoDB.'))

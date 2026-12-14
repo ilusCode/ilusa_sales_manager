@@ -1,24 +1,31 @@
 # Ilusia
 
-Sales, orders, inventory and cash system for the store. It runs in the computer's browser and
+Sales, orders, inventory and cash system for the store. It runs in the browser, on the computer or the phone, and
 stores everything in MongoDB. The screens are in Spanish.
 
-**Version 1.0.1**: see [CHANGELOG.md](CHANGELOG.md).
+**Version 1.1.0**: see [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
 
-- **Sales** with a barcode scanner, sales on credit, partial payments, returns and PDF receipts.
-- **Orders** with deposits, delivery dates and reserved stock.
+- **Sales** with a barcode scanner, discounts per product, combined payments (several methods at once), sales on credit
+  with a part paid now, up to 6 monthly payments, partial payments, returns and PDF receipts. Part of a sale can be handed
+  over later, as an order.
+- **Orders** with deposits, delivery dates, partial deliveries and reserved stock.
 - **Inventory** with merchandise purchases, a shopping list and barcode labels.
 - **Customers**, **discounts**, daily **cash cut**, change **history** and automatic **backups**.
 
 ## Getting started
 
 1. Start MongoDB.
-2. Create the `config.env` file with the connection (it is never committed):
-   `MONGODB_URI=mongodb://...`
+2. Give the app its Infisical key, where the settings live (`MONGODB_URI`, `BACKUP_FOLDER`):
+   a machine identity whose keys are saved in the macOS Keychain. Without it, a personal
+   `infisical login` or a `config.env` file with `MONGODB_URI=mongodb://...` work too (the file is
+   never committed).
 3. Run `npm install` the first time, then `npm start`.
 4. Open <http://localhost:4200/>.
+
+See [Installation and operation](docs/operations.md) for the details. To run it on the store's
+server, in a container reached through Tailscale, see [Running it on the server](docs/deployment.md).
 
 `npm start` also starts the service in the `server` folder, which saves the data in MongoDB.
 `ng serve` does not start that service, and the app cannot find the database.
@@ -27,7 +34,8 @@ stores everything in MongoDB. The screens are in Spanish.
 
 While the app is running, all the data is backed up every 10 minutes if anything changed. Backups
 go to `backups/auto` and are restored from the «Respaldos» (backups) module. To use another folder,
-such as iCloud or an external drive, add `BACKUP_FOLDER="/path/to/the/folder"` to `config.env`.
+such as iCloud or an external drive, set `BACKUP_FOLDER` in Infisical (or in
+`config.env`).
 
 ## Documentation
 
@@ -35,16 +43,18 @@ such as iCloud or an external drive, add `BACKUP_FOLDER="/path/to/the/folder"` t
 - [Architecture](docs/architecture.md): parts, data flow, API, security and backups.
 - [Data model](docs/data-model.md): collections and relationships.
 - [Installation and operation](docs/operations.md): configuration, commands and common problems.
+- [Running it on the server](docs/deployment.md): the container, Infisical and Tailscale.
 
 ## Development
 
-| Command                     | Purpose                       |
-| --------------------------- | ----------------------------- |
-| `npm start`                 | Service, backups and screens. |
-| `npm test -- --watch=false` | App tests (Vitest).           |
-| `npm run test:server`       | Service tests.                |
-| `npm run build`             | Builds into `dist/`.          |
-| `npx prettier --write src`  | Formats the code.             |
+| Command                     | Purpose                                  |
+| --------------------------- | ---------------------------------------- |
+| `npm start`                 | Service, backups and screens.            |
+| `npm test -- --watch=false` | App tests (Vitest).                      |
+| `npm run test:server`       | Service tests.                           |
+| `npm run build`             | Builds into `dist/`.                     |
+| `npm run serve`             | Serves what was built, as on the server. |
+| `npx prettier --write src`  | Formats the code.                        |
 
 Code, comments, tests and docs are in English; on-screen text is in Spanish.
 

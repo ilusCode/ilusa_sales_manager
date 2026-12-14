@@ -24,12 +24,23 @@ import {
   Payment,
   PAYMENT_METHODS,
   subtract,
+  unitPrice,
 } from '../../sales/sale';
 import { Today } from '../../today.service';
 import { DeliverOrder } from '../deliver-order/deliver-order';
 import { needsReminder } from '../delivery';
 import { DeliveryBadge } from '../delivery-badge';
-import { amountDeposited, isOpen, Order, orderBalance } from '../order';
+import {
+  amountLeftDeposited,
+  deliveredAmount,
+  deliveredQuantity,
+  depositsLeft,
+  isOpen,
+  Order,
+  orderBalance,
+  OrderDelivery,
+  pendingTotal,
+} from '../order';
 import { OrderMessageLink } from '../order-message-link';
 import { orderTicket } from '../order-ticket';
 import { OrdersService } from '../orders.service';
@@ -58,6 +69,7 @@ import { OrdersService } from '../orders.service';
   styleUrls: ['../../sales/detail/detail.scss', './detail.scss'],
 })
 export class OrderDetail {
+  protected readonly unitPrice = unitPrice;
   protected readonly discountText = discountText;
   private readonly locale = inject(LOCALE_ID);
   private readonly now = inject(Today).now;
@@ -80,7 +92,10 @@ export class OrderDetail {
   });
 
   protected readonly amount = amount;
-  protected readonly amountDeposited = amountDeposited;
+  protected readonly amountLeftDeposited = amountLeftDeposited;
+  protected readonly deliveredAmount = deliveredAmount;
+  protected readonly deliveredQuantity = deliveredQuantity;
+  protected readonly pendingTotal = pendingTotal;
   protected readonly countItems = countItems;
   protected readonly isOpen = isOpen;
   protected readonly orderBalance = orderBalance;
@@ -103,6 +118,25 @@ export class OrderDetail {
   protected icon(productId: string): IconName {
     const product = this.inventory.get(productId);
     return product ? this.categories.icon(product.category) : 'tag';
+  }
+
+  protected countDelivered(order: Order): number {
+    return order.lines.reduce((total, l) => total + deliveredQuantity(order, l.productId), 0);
+  }
+
+  /** `6 × Taza, 2 × Plato` */
+  protected deliveredText(order: Order, delivery: OrderDelivery): string {
+    return delivery.lines
+      .map(({ productId, quantity }) => {
+        const name = order.lines.find((l) => l.productId === productId)?.name ?? '';
+        return `${quantity} × ${name}`;
+      })
+      .join(', ');
+  }
+
+  /** Only a deposit that has not gone to the sale of a delivery. */
+  protected canRemove(order: Order, deposit: Payment): boolean {
+    return depositsLeft(order).find((d) => d.id === deposit.id)?.amount === deposit.amount;
   }
 
   protected exists(productId: string): boolean {

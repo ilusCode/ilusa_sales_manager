@@ -14,6 +14,7 @@ import {
   Sale,
   suggestedRefund,
   toCents,
+  unitPrice,
 } from '../sale';
 import { SalesService } from '../sales.service';
 
@@ -25,6 +26,7 @@ import { SalesService } from '../sales.service';
   styleUrl: './return-products.scss',
 })
 export class ReturnProducts {
+  protected readonly unitPrice = unitPrice;
   private readonly sales = inject(SalesService);
   private readonly dialog = viewChild.required<Dialog>('dialog');
   private readonly amountField = viewChild.required<ElementRef<HTMLInputElement>>('amountField');

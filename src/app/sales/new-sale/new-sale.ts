@@ -2,7 +2,7 @@ import { ReservationsService } from '../../orders/reservations.service';
 import { findByCode, Product, searchText } from '../../inventory/product';
 import { ScanFeedback } from '../../scan/scan-feedback';
 import { ScanStatus } from '../../scan/scan-status';
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID, signal } from '@angular/core';
 import { EmptyState } from '../../ui/empty-state';
 import { SearchInput } from '../../ui/search-input';
@@ -26,13 +26,18 @@ import { normalize, truncate } from '../../text';
 import { Today } from '../../today.service';
 import { CartService } from '../cart.service';
 import {
-  countItems,
-  SALE_PAYMENT_METHODS,
-  SalePaymentMethod,
-  subtract,
-  NO_CUSTOMER,
-} from '../sale';
+  CHARGE_METHODS,
+  ChargeMethod,
+  leftToPay,
+  newRows,
+  paidNowOf,
+  SplitPayment,
+  splitProblem,
+} from '../split-payment/split-payment';
+import { countItems, subtract, sum, NO_CUSTOMER } from '../sale';
+import { installmentPlan, MAX_INSTALLMENTS } from '../installments';
 import { SaleInput, SalesService } from '../sales.service';
+import { OrdersService } from '../../orders/orders.service';
 
 @Component({
   selector: 'app-new-sale',
@@ -43,18 +48,21 @@ import { SaleInput, SalesService } from '../sales.service';
     IconButton,
     ScanStatus,
     CurrencyPipe,
+    DatePipe,
     DecimalPipe,
     Icon,
     ProductImage,
     ProductName,
     Pagination,
     RouterLink,
+    SplitPayment,
   ],
   templateUrl: './new-sale.html',
   styleUrl: './new-sale.scss',
 })
 export class NewSale {
   private readonly sales = inject(SalesService);
+  private readonly orders = inject(OrdersService);
   private readonly router = inject(Router);
   private readonly products = inject(InventoryService).products;
   protected readonly cart = inject(CartService);
@@ -111,16 +119,19 @@ export class NewSale {
   );
   protected readonly valueText = valueText;
 
-  protected readonly paymentMethods = Object.entries(SALE_PAYMENT_METHODS) as [
-    SalePaymentMethod,
-    string,
-  ][];
+  protected readonly paymentMethods = Object.entries(CHARGE_METHODS) as [ChargeMethod, string][];
   protected readonly paymentMethod = this.cart.paymentMethod;
   protected readonly pending = computed(() => this.paymentMethod() === 'pending');
   protected readonly today = inject(Today).day;
   protected readonly dueDateError = computed(() => {
     const day = this.cart.dueDate();
-    return this.pending() && day && day < this.today() ? 'Elige hoy o un día posterior.' : '';
+    return this.pending() && !this.plan().length && day && day < this.today()
+      ? 'Elige hoy o un día posterior.'
+      : '';
+  });
+  protected readonly deliveryDateError = computed(() => {
+    const day = this.cart.deliveryDate();
+    return this.cart.later() && day && day < this.today() ? 'Elige hoy o un día posterior.' : '';
   });
   protected readonly received = signal(NaN);
   /** Negative if the payment falls short; `null` if it was not entered. */
@@ -129,6 +140,47 @@ export class NewSale {
       ? subtract(this.received(), this.cart.total())
       : null,
   );
+  /** What is wrong with the amounts of a combined payment, or of what is paid now. */
+  protected readonly splitProblem = computed(() => {
+    const [method, rows, total] = [this.paymentMethod(), this.cart.split(), this.cart.total()];
+    if (method === 'combined') return splitProblem(rows, total, 'combined');
+    if (method === 'pending' && paidNowOf(rows).length) return splitProblem(rows, total, 'partial');
+    return '';
+  });
+  /** What is left owed of a pending sale, after what is paid now. */
+  protected readonly owedLater = computed(() =>
+    this.splitProblem() ? this.cart.total() : leftToPay(this.cart.split(), this.cart.total()),
+  );
+  protected readonly installmentOptions = Array.from({ length: MAX_INSTALLMENTS }, (_, i) => i + 1);
+  /** The monthly payments what is left owed is split into; empty if it is paid at once. */
+  protected readonly plan = computed(() => {
+    const months = this.cart.installments();
+    if (!this.pending() || this.cart.later() || months < 2 || !(this.owedLater() > 0)) return [];
+    return installmentPlan(this.owedLater(), months, this.today());
+  });
+  /**
+   * When a part is handed over later: what is paid now goes first to what is taken, and the rest of
+   * the order is charged when it is delivered.
+   */
+  protected readonly breakdown = computed(() => {
+    const [total, taken] = [this.cart.total(), this.cart.handedTotal()];
+    const method = this.paymentMethod();
+    const paid =
+      method !== 'pending'
+        ? total
+        : this.splitProblem()
+          ? 0
+          : sum(paidNowOf(this.cart.split()).map((p) => p.amount));
+    const rest = subtract(total, taken);
+    const extra = Math.max(0, subtract(paid, taken));
+    return {
+      taken,
+      rest,
+      paid,
+      owedNow: Math.max(0, subtract(taken, paid)),
+      onDelivery: subtract(rest, extra),
+    };
+  });
   protected readonly items = computed(() => countItems(this.cart.lines().filter((l) => !l.error)));
   protected readonly canCheckout = computed(
     () =>
@@ -136,6 +188,9 @@ export class NewSale {
       this.cart.valid() &&
       (this.changeDue() ?? 0) >= 0 &&
       !this.dueDateError() &&
+      !this.deliveryDateError() &&
+      !this.splitProblem() &&
+      (!this.cart.later() || !!this.cart.customer()) &&
       (!this.pending() || (!!this.cart.customer() && this.cart.total() > 0)),
   );
   protected readonly error = this.submission.error;
@@ -165,7 +220,7 @@ export class NewSale {
   private addScanned(product: Product): void {
     const quantity = this.cart.quantity(product.id) || 0;
     const available = this.reservations.available(product);
-    if (quantity >= available) {
+    if (!this.cart.canAdd(product)) {
       const name = `«${truncate(product.name, 40)}»`;
       this.scan.failed(
         available
@@ -180,6 +235,23 @@ export class NewSale {
     this.scan.added(product, quantity + 1, 'la venta');
   }
 
+  /** Shows the field for the discount of that product, or removes it. */
+  protected toggleDiscount(productId: string): void {
+    const shown = this.cart.hasDiscount(productId);
+    this.cart.setDiscount(productId, shown ? undefined : NaN);
+    if (!shown) {
+      // Once it is drawn.
+      setTimeout(() => document.getElementById(`discount-${productId}`)?.focus());
+    }
+  }
+
+  protected choose(method: ChargeMethod): void {
+    this.paymentMethod.set(method);
+    this.cart.split.set(
+      method === 'combined' ? newRows('combined') : method === 'pending' ? newRows('partial') : [],
+    );
+  }
+
   protected isNumber(value: number): boolean {
     return !Number.isNaN(value);
   }
@@ -192,20 +264,45 @@ export class NewSale {
 
   protected async checkout(): Promise<void> {
     if (!this.canCheckout()) return;
+    const method = this.paymentMethod();
     const saleInput: SaleInput = {
-      lines: this.cart.lines().map((l) => ({ productId: l.product.id, quantity: l.quantity })),
+      lines: this.cart.lines().map((l) => ({
+        productId: l.product.id,
+        quantity: l.quantity,
+        ...(l.discount && { discount: l.discount }),
+      })),
       total: this.cart.total(),
-      paymentMethod: this.paymentMethod(),
+      // Several methods at once are payments of a sale that ends up paid.
+      paymentMethod: method === 'combined' ? 'pending' : method,
+      paidNow: paidNowOf(this.cart.split()),
       customerId: this.cart.customer()?.id,
       discountId: this.cart.discount()?.id,
-      dueDate: this.pending() ? this.cart.dueDate() || undefined : undefined,
+      dueDate: this.pending() && !this.plan().length ? this.cart.dueDate() || undefined : undefined,
+      installments: this.plan().length || undefined,
       received: this.changeDue() === null ? undefined : this.received(),
     };
     const action = async () => {
-      const { id } = await this.sales.record(saleInput);
+      const { id } = this.cart.later()
+        ? (await this.sellInPart(saleInput)).sale
+        : await this.sales.record(saleInput);
       this.cart.clear();
       this.router.navigate(['/sales', id], { replaceUrl: true });
     };
     await this.submission.run(action, 'registrar la venta');
+  }
+
+  /** The products handed over are a sale, and the rest an order of the customer. */
+  private sellInPart({ lines, total = 0, paymentMethod, paidNow, discountId, dueDate }: SaleInput) {
+    return this.orders.sellInPart({
+      customerId: this.cart.customer()?.id ?? '',
+      lines,
+      total,
+      discountId,
+      handed: this.cart.lines().map((l) => ({ productId: l.product.id, quantity: l.handed })),
+      paymentMethod,
+      paidNow,
+      dueDate,
+      deliveryDate: this.cart.deliveryDate() || undefined,
+    });
   }
 }

@@ -2,7 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { Store } from '../data/store.service';
 import { Product } from '../inventory/product';
 import { byDeliveryDate } from './delivery';
-import { isOpen, Order } from './order';
+import { isOpen, Order, OrderLine, pendingLines } from './order';
 
 /** How many of a product are put aside for an order. */
 export interface Reservation {
@@ -48,11 +48,11 @@ export class ReservationsService {
     return result;
   });
 
-  /** By product, how many all the orders still to deliver ask for. */
+  /** By product, how many all the orders still to deliver ask for, besides what they got. */
   readonly wanted = computed(() => {
     const result = new Map<string, number>();
     for (const order of this.open()) {
-      for (const { productId, quantity } of order.lines) {
+      for (const { productId, quantity } of pendingLines(order)) {
         result.set(productId, (result.get(productId) ?? 0) + quantity);
       }
     }
@@ -77,7 +77,7 @@ export class ReservationsService {
     if (!isOpen(order)) return [];
     const given = this.allocation().get(order.id);
     const products = new Map(this.products().map((p) => [p.id, p]));
-    return order.lines.flatMap(({ productId, name, quantity }) => {
+    return pendingLines(order).flatMap(({ productId, name, quantity }) => {
       const missing = quantity - (given?.get(productId) ?? 0);
       return missing > 0
         ? [{ productId, name, quantity: missing, removed: !products.has(productId) }]
@@ -93,17 +93,20 @@ export class ReservationsService {
     });
   }
 
-  /** The other orders that would be left short if this one were delivered now. */
-  leftShort(order: Order): Order[] {
+  /**
+   * The other orders that would be left short if those products of this one were handed over now;
+   * without them, all that is left of it.
+   */
+  leftShort(order: Order, lines: OrderLine[] = pendingLines(order)): Order[] {
     const stock = new Map(this.stock());
-    for (const { productId, quantity } of order.lines) {
+    for (const { productId, quantity } of lines) {
       stock.set(productId, Math.max(0, (stock.get(productId) ?? 0) - quantity));
     }
     const others = this.open().filter((o) => o.id !== order.id);
     const after = allocate(others, stock);
     const before = this.allocation();
     return others.filter((o) =>
-      o.lines.some(
+      pendingLines(o).some(
         ({ productId }) =>
           (after.get(o.id)?.get(productId) ?? 0) < (before.get(o.id)?.get(productId) ?? 0),
       ),
@@ -120,7 +123,7 @@ function allocate(
   return new Map(
     orders.map((order) => {
       const given = new Map<string, number>();
-      for (const { productId, quantity } of order.lines) {
+      for (const { productId, quantity } of pendingLines(order)) {
         const there = left.get(productId) ?? 0;
         const taken = Math.min(quantity, there);
         given.set(productId, (given.get(productId) ?? 0) + taken);

@@ -4,6 +4,8 @@
 
 - **Node.js 26** or newer. The project uses `npm@11`.
 - **MongoDB**, on this computer or on a server reachable over the network.
+- **Infisical**: an account on the Infisical server, with access to the `ilusa_sales_manager`
+  project, and its command-line tool (`brew install infisical/get-cli/infisical`).
 - A current browser: Chrome, Edge, Safari or Firefox.
 - Optional: a **USB barcode scanner** that works as a keyboard and ends with Enter.
 - Optional: letter-size adhesive label sheets of 30 per sheet, such as Avery 5160.
@@ -23,14 +25,39 @@
    npm install
    ```
 
-3. Create the `config.env` file in the project folder. **It is never committed**, because it holds
-   the password:
+3. Give the app its Infisical key, so it can read the settings on its own and without expiring:
+   1. In Infisical, under **Organization → Access Control → Identities**, create a machine
+      identity (such as `ilusia-app`) with **Universal Auth** and a **client secret** that never
+      expires (TTL 0).
+   2. In the `ilusa_sales_manager` project, under **Access Control → Machine Identities**, add it
+      with the **Viewer** role (read only).
+   3. Save the keys in the macOS Keychain. Each command asks for the value, which is not shown:
 
-   ```ini
-   MONGODB_URI=mongodb://user:password@server:27017/ilusia
-   # Optional: another folder for the backups, such as iCloud or an external drive.
-   BACKUP_FOLDER="/path/to/the/folder"
-   ```
+      ```bash
+      security add-generic-password -U -s ilusia-infisical -a client-id -w
+      security add-generic-password -U -s ilusia-infisical -a client-secret -w
+      security add-generic-password -U -s ilusia-infisical -a domain -w   # https://your-infisical-server
+      ```
+
+   The **client ID** is a 36-character code with dashes, not the identity's name. Without
+   `domain`, the app does not use the key, so it never sends it to Infisical's cloud.
+
+   **Instead of the key**, a personal session works too, but it expires every few days:
+   `infisical login --domain=https://your-infisical-server --interactive`.
+
+   The settings are secrets of the `ilusa_sales_manager` project, in the **dev** environment.
+   [.infisical.yaml](../.infisical.yaml) links the folder to that project and holds no secrets.
+
+   | Secret          | Required | What it is                                                             |
+   | --------------- | -------- | ---------------------------------------------------------------------- |
+   | `MONGODB_URI`   | Yes      | The connection, such as `mongodb://user:password@server:27017/ilusia`. |
+   | `BACKUP_FOLDER` | No       | Another folder for the backups, such as iCloud or an external drive.   |
+
+   To use another environment: `INFISICAL_ENV=prod npm start`.
+
+   **Without Infisical:** create a `config.env` file in the project folder with the same names
+   (`MONGODB_URI=...`). It is used only when Infisical cannot be reached, and **it is never
+   committed**, because it holds the password.
 
 4. Start the app:
 
@@ -40,6 +67,13 @@
 
 5. Open <http://localhost:4200/>.
 
+To use it from another device on the same network, such as a tablet in the store, start it with
+`npm start -- --host 0.0.0.0` and open the `Network` address it prints, such as
+`http://192.168.x.x:4200/`. To open it by the computer's Tailscale name, add
+`--allowed-hosts .ts.net`: `npm start -- --host 0.0.0.0 --allowed-hosts .ts.net`. Anyone on that
+network can then see and change the data, since the
+app has no password: do it only on a network you trust.
+
 > `npm start` starts the service and the screens. `ng serve` only starts the screens, and the app
 > shows «Sin conexión con la base de datos» (no connection to the database).
 
@@ -47,7 +81,12 @@
 
 ```mermaid
 flowchart TD
-  A(["npm start"]) --> B{"Does config.env have<br/>MONGODB_URI?"}
+  A(["npm start"]) --> K{"Does Infisical answer<br/>with the app's key?"}
+  K -- Yes --> B{"Is MONGODB_URI<br/>there?"}
+  K -- No --> P{"Does it answer with<br/>the personal session?"}
+  P -- Yes --> B
+  P -- No --> L["Warns why and<br/>reads config.env"]
+  L --> B
   B -- No --> X(["Stops:<br/>«Falta MONGODB_URI…»"])
   B -- Yes --> C["Service on 127.0.0.1:4300"]
   C --> D["Connects to MongoDB<br/>and cleans up unused images"]
@@ -82,24 +121,30 @@ flowchart TD
 
 ## Common problems
 
-| Symptom                                       | What to check                                                                                |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| «Sin conexión con la base de datos»           | That MongoDB is running and the app was started with `npm start`. Then «Reintentar» (retry). |
-| «Falta MONGODB_URI en el archivo config.env»  | Create `config.env` as in step 3.                                                            |
-| «No se pudo hacer el respaldo» in the console | The connection to MongoDB dropped. It is retried in the next cycle.                          |
-| The scanner does not add products             | That the scanner ends with Enter and no text field is focused (or use the search field).     |
-| Labels print misaligned                       | When printing the PDF, choose **actual size (100%)**, without fitting to the page.           |
-| "The data changed" when saving                | Another tab saved first. The app retries on its own; if it persists, reload the page.        |
+| Symptom                                                | What to check                                                                                |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| «Sin conexión con la base de datos»                    | That MongoDB is running and the app was started with `npm start`. Then «Reintentar» (retry). |
+| «No se pudo entrar a Infisical con la llave de la app» | The reason follows. «Invalid credentials»: save the client ID and secret again (step 3).     |
+| «No se pudo leer Infisical con la llave de la app»     | «Not a member of this project»: add the identity to the project as Viewer (step 3).          |
+| «No se pudo leer la configuración de Infisical»        | The reason follows. Usually the session expired: run `infisical login` again (step 3).       |
+| None of the above, but nothing loads                   | That the Infisical server is on and this computer is connected to its network.               |
+| «Falta MONGODB_URI…»                                   | Add `MONGODB_URI` to Infisical (env dev), or to `config.env`.                                |
+| «No se pudo hacer el respaldo» in the console          | The connection to MongoDB dropped. It is retried in the next cycle.                          |
+| The scanner does not add products                      | That the scanner ends with Enter and no text field is focused (or use the search field).     |
+| Labels print misaligned                                | When printing the PDF, choose **actual size (100%)**, without fitting to the page.           |
+| "The data changed" when saving                         | Another tab saved first. The app retries on its own; if it persists, reload the page.        |
 
 ## Releasing a version
 
 1. Raise `version` in `package.json` and write the changes in [CHANGELOG.md](../CHANGELOG.md).
 2. Check that `npm test -- --watch=false`, `npm run test:server` and `npm run build` pass.
 3. Bring `develop` into `main`, create the `vX.Y.Z` tag and publish the release on GitHub.
+4. Update the server, which follows `main` (see [Running it on the server](deployment.md)).
 
 ## Current scope
 
-- Built for the **computer**; the phone version will be a separate app.
-- For **a single computer**: the service only serves `localhost`. Using it from other devices will
-  need publishing it on a server with protected access.
+- Built for the **computer**, and it also fits phones: on narrow screens it uses tabs at the
+  bottom, cards instead of tables and dialogs from the bottom.
+- Used from the store's computer or from the server, in the Tailscale network. Outside it, the
+  service rejects requests addressed to other domains.
 - No users or passwords inside the app. Whoever opens the page can do everything.

@@ -1,5 +1,5 @@
 <form (submit)="$event.preventDefault(); save()" novalidate>
-  <div class="panel table">
+  <div class="panel table own-layout">
     <table>
       <thead>
         <tr>
@@ -50,7 +50,14 @@
               </div>
               <p class="error" role="alert">{{ l.error }}</p>
             </td>
-            <td class="number">{{ l.price | currency }}</td>
+            <td class="number">
+              {{ unitPrice(l) | currency }}
+              @if (l.discount) {
+                <div class="note">
+                  <s>{{ l.price | currency }}</s>
+                </div>
+              }
+            </td>
             <td class="number">{{ l.amount | currency }}</td>
             <td class="number">
               <button

@@ -1,5 +1,5 @@
 import { dayOf } from '../day';
-import { Order } from '../orders/order';
+import { depositsLeft, Order } from '../orders/order';
 import { balance, PaymentMethod, Sale, subtract, sum } from '../sales/sale';
 
 export interface ExpenseData {
@@ -114,10 +114,10 @@ function allMovements(sales: Sale[], orders: Order[]): Movement[] {
   return [...sales.flatMap(movementsOf), ...orders.flatMap(orderMovements)];
 }
 
-/** Once it is delivered, its deposits belong to its sale. */
-export function orderMovements({ deposits = [], delivery, cancellation }: Order): Movement[] {
-  if (delivery) return [];
-  const received = deposits.map((d): Movement => ({ ...d, type: 'payments' }));
+/** The deposits that went to the sale of a delivery belong to that sale. */
+export function orderMovements(order: Order): Movement[] {
+  const received = depositsLeft(order).map((d): Movement => ({ ...d, type: 'payments' }));
+  const { cancellation } = order;
   if (!cancellation?.refunded) return received;
   const { date } = cancellation;
   return [...received, ...received.map((m): Movement => ({ ...m, type: 'refunds', date }))];
@@ -127,7 +127,8 @@ export function movementsOf(sale: Sale): Movement[] {
   const { date, total, paymentMethod, payments = [], returns = [], canceledAt } = sale;
   const received: Movement[] =
     paymentMethod === 'pending'
-      ? payments.map((p) => ({ ...p, type: 'payments' }))
+      ? // What was charged when selling counts as sales; what was paid before or after, as payments.
+        payments.map(({ onSale, ...p }) => ({ ...p, type: onSale ? 'sales' : 'payments' }))
       : [{ date, type: 'sales', paymentMethod, amount: total }];
   if (!canceledAt) {
     const refunded = returns.filter((r) => r.amount > 0);

@@ -1,13 +1,14 @@
 # Architecture
 
 Ilusia is a web app that runs on one computer and stores everything in MongoDB. It has three
-parts:
+parts, and takes its settings from Infisical:
 
 | Part         | What it is                                                                                          | Where               |
 | ------------ | --------------------------------------------------------------------------------------------------- | ------------------- |
 | **App**      | The screens, built with Angular 22. Runs in the browser.                                            | `src/`              |
 | **Service**  | A Node.js program that reads and saves what the app asks for in MongoDB. It also makes the backups. | `server/`           |
 | **Database** | MongoDB, on this computer or on another server.                                                     | Outside the project |
+| **Settings** | Infisical, the store's secrets server: the MongoDB connection and the backup folder.                | Outside the project |
 
 ## Overview
 
@@ -21,10 +22,12 @@ flowchart LR
     B[("Backup folder<br/>backups/auto")]
   end
   M[("MongoDB")]
+  I["Infisical<br/>(settings, env dev)"]
 
   N -- "screens and code" --> NG
   N -- "/api/…" --> NG
   NG -- "forwards /api (proxy.conf.json)" --> S
+  I -- "on start: MONGODB_URI, BACKUP_FOLDER" --> S
   S -- "reads and saves" --> M
   S -- "every 10 min, if anything changed" --> B
   S -. "change notices (events)" .-> N
@@ -32,7 +35,15 @@ flowchart LR
 
 `npm start` runs `server/start.mjs`, which:
 
-1. Reads `config.env` and stops if `MONGODB_URI` is missing.
+1. Loads the settings with [config.mjs](../server/config.mjs), through the `infisical` command,
+   trying in order:
+   1. The app's key: an Infisical machine identity (`ilusia-app`, universal auth, read only)
+      whose keys are in the macOS Keychain. It does not expire.
+   2. The session of a personal `infisical login`, which does expire.
+   3. The `config.env` file.
+
+   Each step that fails says why in the terminal. It stops if `MONGODB_URI` is missing.
+
 2. Starts the service on `127.0.0.1:4300`, connected to MongoDB.
 3. Starts the backup timer (every 10 minutes).
 4. Starts `ng serve` on `localhost:4200`, without passing it the MongoDB password.
@@ -121,16 +132,27 @@ All routes are in [server.mjs](../server/server.mjs).
 | `POST /api/backups`  | Makes a backup now, if anything changed.                                                        |
 | `POST /api/restore`  | Restores a backup: `{ id }`.                                                                    |
 
+On the server, `npm run serve` (`server/serve.mjs`) runs the same service, which also serves the
+built app, without `ng serve`: see [Running it on the server](deployment.md).
+
 ### Service security
 
-- It only listens on `127.0.0.1`: other computers on the network cannot reach it.
-- It rejects requests not addressed to `localhost`, so another web page cannot use it through a
-  domain pointing to this computer.
+- It only listens on `127.0.0.1`: other computers on the network cannot reach it directly. With
+  `npm start -- --host 0.0.0.0`, they reach it through `ng serve`, which forwards `/api`.
+- It rejects requests addressed to any domain other than `localhost`, so another web page cannot
+  use it through a domain pointing to this computer. Requests to an address, such as
+  `192.168.1.20`, or to a Tailscale name under `ts.net` are served: they cannot come from such a
+  domain, since only Tailscale gives out those names.
 - It only accepts `application/json` or image types. Other pages cannot send those types without
   permission, and the service does not grant it.
 - It limits sizes: 15 MB per save and 10 MB per image.
 - It checks the shape of the changes before saving them.
-- The MongoDB password only lives in `config.env`, which is never committed.
+- The MongoDB password lives in Infisical (or in the local `config.env`), never in the repository.
+  `.infisical.yaml` only names the project. The app's key and the server address stay in the
+  computer's Keychain.
+- The app's key only signs in to the server saved next to it, never to Infisical's cloud, and is
+  passed to the `infisical` command in environment variables, not in its arguments, which other
+  programs can list. Infisical's telemetry is turned off.
 
 ## Backups
 
@@ -218,6 +240,12 @@ Every module follows the same pattern:
   and `.full-width`.
 - Each component's `.scss` only holds what makes it different. Those styles win over the global
   ones.
+
+- **Phone layout:** the rules under `@media (max-width: 48rem)` in `src/styles.scss` and
+  `src/app/app.scss` turn tables into cards, dialogs into bottom sheets and the top menu into
+  bottom tabs. `src/app/table-labels.ts` (`watchTables`) copies each column name into a
+  `data-label` on its cells, so each card shows what each value is. A table with the `own-layout`
+  class keeps its own phone layout.
 
 The colors come from the logo: `--brand`, `--brand-gradient` and `--brand-purple`, in `:root`.
 

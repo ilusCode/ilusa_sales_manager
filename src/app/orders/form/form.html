@@ -114,6 +114,7 @@
                   tooltip="Quitar"
                   [label]="'Quitar ' + l.name"
                   class="danger"
+                  [disabled]="l.delivered > 0"
                   (click)="draft.remove(l.productId)"
                 ></button>
               </div>
@@ -124,7 +125,7 @@
                     icon="minus"
                     tooltip="Quitar uno"
                     [label]="'Quitar uno de ' + l.name"
-                    [disabled]="!(l.quantity > 1)"
+                    [disabled]="!(l.quantity > 1 && l.quantity > l.delivered)"
                     (click)="draft.update(l.productId, l.quantity - 1)"
                   ></button>
                   <input
@@ -150,11 +151,16 @@
               </div>
               @if (l.error) {
                 <p class="error" role="alert">{{ l.error }}</p>
-              } @else if (l.quantity > l.stock) {
-                <p class="missing">
-                  {{ l.stock ? 'Solo hay ' + (l.stock | number) : 'Agotado' }}: hay que conseguir
-                  {{ l.quantity - l.stock | number }}.
-                </p>
+              } @else {
+                @if (l.delivered) {
+                  <p class="note">Ya se entregaron {{ l.delivered | number }}.</p>
+                }
+                @if (l.quantity - l.delivered > l.stock) {
+                  <p class="missing">
+                    {{ l.stock ? 'Solo hay ' + (l.stock | number) : 'Agotado' }}: hay que conseguir
+                    {{ l.quantity - l.delivered - l.stock | number }}.
+                  </p>
+                }
               }
             </li>
           }

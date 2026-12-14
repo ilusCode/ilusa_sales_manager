@@ -11,6 +11,11 @@ import { InventoryService } from '../inventory/inventory.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   amount,
+  balance,
+  checkLineDiscount,
+  unitPrice,
+  PaidNow,
+  paymentsNow,
   Payment,
   PAYMENT_METHODS,
   PaymentMethod,
@@ -22,11 +27,27 @@ import {
   toCents,
 } from '../sales/sale';
 import { SalesService } from '../sales/sales.service';
-import { isOpen, nextOrderFolio, Order, orderBalance, OrderLine } from './order';
+import { ReservationsService } from './reservations.service';
+import {
+  amountLeftDeposited,
+  deliveredQuantity,
+  deliveryAmount,
+  depositsLeft,
+  isOpen,
+  nextOrderFolio,
+  Order,
+  orderBalance,
+  OrderDelivery,
+  OrderLine,
+  pendingLines,
+  splitDeposits,
+} from './order';
 
 interface ProductQuantity {
   productId: string;
   quantity: number;
+  /** Pesos taken off each unit; only when it is ordered, and kept as agreed. */
+  discount?: number;
 }
 
 export interface OrderInput {
@@ -44,6 +65,42 @@ export interface OrderInput {
 export interface Deposit {
   amount: number;
   paymentMethod: PaymentMethod;
+}
+
+/** What is handed over in one delivery; without `lines`, all that is left. */
+export interface DeliveryInput {
+  paymentMethod: SalePaymentMethod;
+  lines?: ProductQuantity[];
+  /** When the rest is delivered; only if something is left. Without it, it has no date. */
+  deliveryDate?: string;
+  /** Only with a date. */
+  deliveryTime?: string;
+  /** With `pending`: what is paid on the spot, with one or more methods; the rest stays owed. */
+  paidNow?: PaidNow[];
+}
+
+/** A sale of which only a part is handed over now; what is left becomes an order. */
+export interface PartSaleInput extends OrderInput {
+  /** What is handed over now, out of `lines`. */
+  handed: ProductQuantity[];
+  paymentMethod: SalePaymentMethod;
+  /** With `pending`: what is paid on the spot, with one or more methods; the rest stays owed. */
+  paidNow?: PaidNow[];
+  /** The day what is owed of what is handed over must be paid by. */
+  dueDate?: string;
+}
+
+/** What a delivery would be worth, and how it would be paid. */
+export interface DeliveryQuote {
+  lines: OrderLine[];
+  /** With its share of the discount. */
+  total: number;
+  /** What of the deposits goes to it. */
+  deposits: Payment[];
+  /** What is left to pay of it. */
+  due: number;
+  /** Whether it is all that was left, so the order is delivered. */
+  rest: boolean;
 }
 
 /** A product there is not enough of to deliver an order. */
@@ -64,6 +121,7 @@ export class OrdersService {
   private readonly inventory = inject(InventoryService);
   private readonly notifications = inject(NotificationsService);
   private readonly sales = inject(SalesService);
+  private readonly reservations = inject(ReservationsService);
   private readonly locale = inject(LOCALE_ID);
   /** From oldest to newest. */
   readonly orders = this.store.list('orders');
@@ -81,13 +139,16 @@ export class OrdersService {
     discountId?: string,
     previous?: Order,
   ): Pick<Order, 'lines' | 'total' | 'discount'> {
-    const lines = quantities.map(({ productId, quantity }): OrderLine => {
+    const lines = quantities.map(({ productId, quantity, discount }): OrderLine => {
       const agreed = previous?.lines.find((l) => l.productId === productId);
       if (agreed) return { ...agreed, quantity };
       const product = this.inventory.get(productId);
       if (!product) throw new Error('A product no longer exists.');
       const { sku, name, price } = product;
-      return { productId, sku, name, price, quantity };
+      if (discount !== undefined && checkLineDiscount(discount, price)) {
+        throw new Error('The discount of a product is not valid.');
+      }
+      return { productId, sku, name, price, quantity, ...(discount && { discount }) };
     });
     const given = previous?.discount;
     const discount = !discountId
@@ -103,13 +164,44 @@ export class OrdersService {
     return { lines, total, ...(discount && { discount }) };
   }
 
-  /** What cannot be delivered with what there is in the inventory. */
+  /** What of what is left cannot be delivered with what there is in the inventory. */
   missing(order: Order): MissingProduct[] {
-    return order.lines.flatMap(({ productId, name, quantity }) => {
+    return pendingLines(order).flatMap(({ productId, name, quantity }) => {
       const product = this.inventory.get(productId);
       const missing = quantity - (product?.stock ?? 0);
       return missing > 0 ? [{ productId, name, quantity: missing, removed: !product }] : [];
     });
+  }
+
+  /**
+   * What handing over those products would be worth and how it would be paid; without `lines`, all
+   * that is left. Fails if they are not left to deliver or there are not enough in the inventory.
+   */
+  deliveryQuote(order: Order, quantities?: ProductQuantity[]): DeliveryQuote {
+    const pending = pendingLines(order);
+    const chosen = new Map(
+      (quantities ?? pending).map(({ productId, quantity }) => [productId, quantity]),
+    );
+    for (const [productId, quantity] of chosen) {
+      const left = pending.find((l) => l.productId === productId)?.quantity ?? 0;
+      if (!Number.isInteger(quantity) || quantity < 0 || quantity > left) {
+        throw new Error('The quantity is not valid.');
+      }
+      if (quantity > (this.inventory.get(productId)?.stock ?? 0)) {
+        throw new Error('There is not enough in the inventory.');
+      }
+    }
+    const lines = pending.flatMap((line) => {
+      const quantity = chosen.get(line.productId) ?? 0;
+      return quantity > 0 ? [{ ...line, quantity }] : [];
+    });
+    if (!lines.length) throw new Error('Nothing is handed over.');
+    const rest = pending.every((l) => chosen.get(l.productId) === l.quantity);
+    const total = deliveryAmount(order, lines, rest);
+    const credit = amountLeftDeposited(order);
+    const deposits = splitDeposits(depositsLeft(order), Math.min(credit, total)).taken;
+    const due = subtract(total, sum(deposits.map((d) => d.amount)));
+    return { lines, total, deposits, due, rest };
   }
 
   async record(input: OrderInput, deposit?: Deposit): Promise<Order> {
@@ -133,7 +225,7 @@ export class OrdersService {
   async update(id: string, input: OrderInput): Promise<void> {
     const order = await this.store.save(() => {
       const previous = this.open(id);
-      const { date, folio, deposits, readyAt, contactedFor } = previous;
+      const { date, folio, deposits, deliveries, readyAt, contactedFor } = previous;
       const found = this.customers.get(input.customerId);
       // Its customer may have been removed since then.
       const customer =
@@ -147,10 +239,18 @@ export class OrdersService {
         date,
         ...this.content(input, customer, previous),
         ...(deposits && { deposits }),
+        ...(deliveries && { deliveries }),
         ...(readyAt && { readyAt }),
         ...(contactedFor && { contactedFor }),
       };
       if (orderBalance(order) < 0) throw new Error('The total does not cover the deposits.');
+      for (const line of previous.lines) {
+        const quantity = order.lines.find((l) => l.productId === line.productId)?.quantity ?? 0;
+        if (quantity < deliveredQuantity(previous, line.productId)) {
+          throw new Error('It cannot be less than what was handed over.');
+        }
+      }
+      if (!pendingLines(order).length) throw new Error('Nothing would be left to deliver.');
       if (isSame(previous, order)) return order;
       this.put(order);
       const total =
@@ -218,6 +318,10 @@ export class OrdersService {
       const order = this.open(id);
       const payment = order.deposits?.find((d) => d.id === depositId);
       if (!payment) return undefined;
+      const left = depositsLeft(order).find((d) => d.id === depositId);
+      if (left?.amount !== payment.amount) {
+        throw new Error('That deposit already went to the sale of a delivery.');
+      }
       const deposits = order.deposits?.filter((d) => d !== payment);
       const changed = { ...order, deposits };
       this.put(changed);
@@ -231,32 +335,151 @@ export class OrdersService {
     );
   }
 
-  /** Turns it into a sale, and takes its products out of the inventory. */
-  async deliver(id: string, paymentMethod: SalePaymentMethod): Promise<Sale> {
-    const { order, sale } = await this.store.save(() => {
+  /**
+   * Hands over what is left of it, or part of it: that part becomes a sale and its products leave
+   * the inventory. If something is left, it gets the date it will be delivered on and goes back to
+   * be prepared.
+   */
+  async deliver(id: string, input: DeliveryInput): Promise<Sale> {
+    const { order, sale, rest } = await this.store.save(() => {
       const order = this.open(id);
-      const sale = this.sales.recordOrder(order, paymentMethod);
-      const reference = { id: sale.id, folio: sale.folio };
-      this.put({ ...order, delivery: { date: sale.date, sale: reference } });
-      this.log('orderDelivered', order, '', reference);
-      return { order, sale };
+      const quote = this.deliveryQuote(order, input.lines);
+      const { sale } = this.handOver(order, quote, input);
+      return { order, sale, rest: quote.rest };
     });
     this.notifications.show(
-      `Se entregó el pedido ${order.folio} y se registró la venta ${sale.folio}.`,
+      rest
+        ? `Se entregó el pedido ${order.folio} y se registró la venta ${sale.folio}.`
+        : `Se entregó una parte del pedido ${order.folio} y se registró la venta ${sale.folio}.`,
     );
     return sale;
+  }
+
+  /**
+   * Sells some products but hands over only a part of them now: that part becomes a sale, and what
+   * is left becomes an order of the customer, to be delivered later. What is paid now goes first to
+   * the products handed over, and the rest is a deposit of the order.
+   */
+  async sellInPart(input: PartSaleInput): Promise<{ sale: Sale; order: Order }> {
+    const { sale, order } = await this.store.save(() => {
+      const { handed, paymentMethod, paidNow, dueDate, ...data } = input;
+      // What is handed over now cannot be what is put aside for other orders.
+      for (const { productId, quantity } of handed) {
+        const product = this.inventory.get(productId);
+        if (quantity > 0 && (!product || quantity > this.reservations.available(product))) {
+          throw new Error('That much is not left besides what is put aside.');
+        }
+      }
+      if (dueDate && !isDay(dueDate)) throw new Error('The due date is not valid.');
+      if (paymentMethod !== 'pending' && paidNow?.length) {
+        throw new Error('Only a pending sale is paid in parts.');
+      }
+      const customer = this.customers.get(data.customerId);
+      if (!customer) throw new Error('The customer no longer exists.');
+      const date = new Date().toISOString();
+      const created: Order = {
+        id: crypto.randomUUID(),
+        folio: nextOrderFolio(this.orders()),
+        date,
+        ...this.content(data, { id: customer.id, name: customer.name }),
+      };
+      const quote = this.deliveryQuote(created, handed);
+      if (quote.rest) throw new Error('Nothing would be left to deliver.');
+      const paid: PaidNow[] =
+        paymentMethod === 'pending' ? (paidNow ?? []) : [{ amount: created.total, paymentMethod }];
+      const payments = paid.length ? paymentsNow(paid, created.total, date) : [];
+      const { taken, left } = splitDeposits(payments, quote.total);
+      this.store.put('orders', [...this.orders(), created]);
+      this.log('order', created, `Total: ${this.money(created.total)}`);
+      // Paid with one method, it is a sale like any other; if not, it is paid in parts.
+      const { sale, order: rest } = this.handOver(created, quote, {
+        ...data,
+        paymentMethod,
+        ...(paymentMethod === 'pending' && {
+          paidNow: taken.map(({ amount, paymentMethod }) => ({ amount, paymentMethod })),
+        }),
+        dueDate,
+      });
+      const order = left.reduce(
+        (order, { amount, paymentMethod }) =>
+          this.addDeposit(order, { amount, paymentMethod }).order,
+        rest,
+      );
+      return { sale, order };
+    });
+    const owed = sum([balance(sale), orderBalance(order)]);
+    this.notifications.show(
+      `Se registró la venta ${sale.folio} por ${this.money(sale.total)} y el pedido ` +
+        `${order.folio} con lo que falta por entregar.` +
+        (owed > 0 ? ` Falta pagar ${this.money(owed)}.` : ''),
+    );
+    return { sale, order };
+  }
+
+  /**
+   * Records the sale of what is handed over and leaves the order with what is left; if nothing is,
+   * it is delivered. Used inside `Store.save`.
+   */
+  private handOver(
+    order: Order,
+    quote: DeliveryQuote,
+    input: DeliveryInput & { dueDate?: string },
+  ): { sale: Sale; order: Order } {
+    const { deliveryDate, deliveryTime } = input;
+    if (!quote.rest) {
+      if (deliveryTime && !isTime(deliveryTime)) throw new Error('The time is not valid.');
+      if (deliveryDate && !isDay(deliveryDate)) throw new Error('The date is not valid.');
+    }
+    const sale = this.sales.recordOrder(
+      order,
+      quote,
+      input.paymentMethod,
+      input.paidNow,
+      input.dueDate,
+    );
+    const reference = { id: sale.id, folio: sale.folio };
+    const done: OrderDelivery = {
+      date: sale.date,
+      sale: reference,
+      lines: quote.lines.map(({ productId, quantity }) => ({ productId, quantity })),
+      amount: quote.total,
+      deposit: subtract(quote.total, quote.due),
+    };
+    const deliveries = [...(order.deliveries ?? []), done];
+    if (quote.rest) {
+      const delivered = { ...order, deliveries, delivery: { date: sale.date, sale: reference } };
+      this.put(delivered);
+      this.log('orderDelivered', order, '', reference);
+      return { sale, order: delivered };
+    }
+    // What is left has its own date, and has to be put together again.
+    const changed: Order = { ...order, deliveries };
+    delete changed.readyAt;
+    delete changed.deliveryDate;
+    delete changed.deliveryTime;
+    if (deliveryDate) changed.deliveryDate = deliveryDate;
+    if (deliveryDate && deliveryTime) changed.deliveryTime = deliveryTime;
+    this.put(changed);
+    const items = (lines: OrderLine[]) => lines.map((l) => `${l.name} (${l.quantity})`).join(', ');
+    this.log(
+      'orderPartlyDelivered',
+      changed,
+      `Entregado: ${items(quote.lines)}. Falta: ${items(pendingLines(changed))}`,
+      reference,
+    );
+    return { sale, order: changed };
   }
 
   /** `refund` is whether its deposits are given back. */
   async cancel(id: string, refund: boolean): Promise<void> {
     const order = await this.store.save(() => {
       const order = this.open(id);
-      const refunded = refund && !!order.deposits?.length;
+      const refunded = refund && amountLeftDeposited(order) > 0;
       this.put({ ...order, cancellation: { date: new Date().toISOString(), refunded } });
       this.log(
         'orderCanceled',
         order,
-        order.deposits?.length
+        amountLeftDeposited(order) > 0
           ? refunded
             ? 'Se devolvió el anticipo'
             : 'No se devolvió el anticipo'
@@ -318,7 +541,12 @@ export class OrdersService {
   private discountable(lines: OrderLine[]): DiscountableLine[] {
     return lines.map((l) => {
       const product = this.inventory.get(l.productId);
-      return { ...l, category: product?.category ?? '', cost: product?.cost ?? 0 };
+      return {
+        ...l,
+        price: unitPrice(l),
+        category: product?.category ?? '',
+        cost: product?.cost ?? 0,
+      };
     });
   }
 

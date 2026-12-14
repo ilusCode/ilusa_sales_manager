@@ -37,11 +37,7 @@
       <ul class="panel products">
         @for (p of paginator.visible(); track p.id) {
           <li>
-            <button
-              type="button"
-              [disabled]="cart.quantity(p.id) >= reservations.available(p)"
-              (click)="cart.add(p)"
-            >
+            <button type="button" [disabled]="!cart.canAdd(p)" (click)="cart.add(p)">
               <app-product-image [url]="images.url(p.id)" [icon]="categories.icon(p.category)" />
               <span class="info-block">
                 <app-product-name [name]="p.name" />
@@ -108,6 +104,18 @@
               <span class="name">{{ l.product.name }}</span>
               <button
                 appIconButton
+                icon="discount"
+                [tooltip]="
+                  cart.hasDiscount(l.product.id) ? 'Quitar descuento' : 'Descuento a este producto'
+                "
+                [label]="
+                  (cart.hasDiscount(l.product.id) ? 'Quitar descuento de ' : 'Descuento a ') +
+                  l.product.name
+                "
+                (click)="toggleDiscount(l.product.id)"
+              ></button>
+              <button
+                appIconButton
                 icon="delete"
                 tooltip="Quitar"
                 [label]="'Quitar ' + l.product.name"
@@ -140,17 +148,111 @@
                   icon="plus"
                   tooltip="Agregar uno"
                   [label]="'Agregar uno de ' + l.product.name"
-                  [disabled]="l.quantity >= reservations.available(l.product)"
+                  [disabled]="!cart.canAdd(l.product)"
                   (click)="cart.add(l.product)"
                 ></button>
               </div>
-              <span class="note">× {{ l.product.price | currency }}</span>
+              <span class="note">
+                × {{ l.product.price - l.discount | currency }}
+                @if (l.discount) {
+                  <s>{{ l.product.price | currency }}</s>
+                }
+              </span>
               <span class="number">{{ l.subtotal | currency }}</span>
             </div>
-            <p class="error" role="alert">{{ l.error }}</p>
+            @if (cart.hasDiscount(l.product.id)) {
+              <div class="row">
+                <label [for]="'discount-' + l.product.id">Descuento por pieza ($)</label>
+                <input
+                  #lineDiscount
+                  class="handed"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  [id]="'discount-' + l.product.id"
+                  [attr.aria-invalid]="!!l.discountError"
+                  (input)="cart.setDiscount(l.product.id, lineDiscount.valueAsNumber)"
+                />
+              </div>
+              @if (l.discountError) {
+                <p class="error" role="alert">{{ l.discountError }}</p>
+              } @else if (l.discount) {
+                <p class="note discount">
+                  Ahorra {{ l.discount * l.quantity | currency }} en este producto.
+                </p>
+              }
+            }
+            @if (cart.later() && !l.error) {
+              <div class="row">
+                <label [for]="'handed-' + l.product.id">Se entregan ahora</label>
+                <input
+                  #handed
+                  class="handed"
+                  type="number"
+                  min="0"
+                  step="1"
+                  [id]="'handed-' + l.product.id"
+                  [attr.aria-invalid]="!!l.handedError"
+                  [value]="isNumber(l.handed) ? l.handed : ''"
+                  (input)="cart.setHanded(l.product.id, handed.valueAsNumber)"
+                />
+              </div>
+              @if (!l.handedError && l.quantity > l.handed) {
+                <p class="note">
+                  {{
+                    l.quantity - l.handed === 1 ? 'Queda 1' : 'Quedan ' + (l.quantity - l.handed)
+                  }}
+                  para después.
+                </p>
+              }
+            }
+            <p class="error" role="alert">{{ l.error || l.handedError }}</p>
           </li>
         }
       </ul>
+
+      <label class="check">
+        <input
+          #later
+          type="checkbox"
+          [checked]="cart.later()"
+          (change)="cart.setLater(later.checked)"
+        />
+        Entregar una parte después
+      </label>
+      @if (cart.later()) {
+        <div>
+          <label class="title" for="delivery-date"
+            >Fecha de entrega de lo que falta (opcional)</label
+          >
+          <input
+            #deliveryDate
+            id="delivery-date"
+            type="date"
+            [min]="today()"
+            [attr.aria-invalid]="!!deliveryDateError()"
+            aria-describedby="delivery-date-error"
+            [value]="cart.deliveryDate()"
+            (change)="cart.deliveryDate.set(deliveryDate.value)"
+          />
+          <p class="error" id="delivery-date-error" role="alert">{{ deliveryDateError() }}</p>
+        </div>
+        <p class="note" role="status">
+          @if (cart.laterProblem(); as problem) {
+            <span class="error">{{ problem }}</span>
+          } @else if (!cart.customer()) {
+            <span class="error">Elige un cliente para entregarle después lo que falta.</span>
+          } @else if (cart.owedItems(); as n) {
+            {{
+              n === 1
+                ? 'El artículo que falta quedará'
+                : 'Los ' + n + ' artículos que faltan quedarán'
+            }}
+            en un pedido a nombre de <strong>{{ cart.customer()?.name }}</strong>. Lo que pague de
+            más ahora quedará como anticipo de ese pedido.
+          }
+        </p>
+      }
 
       @if (discounts().length) {
         <div>
@@ -192,7 +294,7 @@
                 type="radio"
                 name="payment-method"
                 [checked]="f[0] === paymentMethod()"
-                (change)="paymentMethod.set(f[0])"
+                (change)="choose(f[0])"
               />
               {{ f[1] }}
             </label>
@@ -228,25 +330,59 @@
         </div>
       }
 
+      @if (paymentMethod() === 'combined') {
+        <app-split-payment mode="combined" [owed]="cart.total()" [(rows)]="cart.split" />
+      }
+
       @if (pending()) {
-        <div>
-          <label class="title" for="due-date">Fecha límite de pago (opcional)</label>
-          <input
-            #dueDate
-            id="due-date"
-            type="date"
-            [min]="today()"
-            [attr.aria-invalid]="!!dueDateError()"
-            aria-describedby="due-date-error"
-            [value]="cart.dueDate()"
-            (change)="cart.dueDate.set(dueDate.value)"
-          />
-          <p class="error" id="due-date-error" role="alert">{{ dueDateError() }}</p>
-        </div>
+        <app-split-payment mode="partial" [owed]="cart.total()" [(rows)]="cart.split" />
+        @if (!cart.later()) {
+          <div>
+            <label class="title" for="installments">Plazos</label>
+            <select #months id="installments" (change)="cart.installments.set(+months.value)">
+              @for (n of installmentOptions; track n) {
+                <option [value]="n" [selected]="n === cart.installments()">
+                  {{ n === 1 ? 'Un solo pago' : n + ' pagos mensuales, sin intereses' }}
+                </option>
+              }
+            </select>
+          </div>
+        }
+        @if (plan().length) {
+          <ul class="plan" aria-label="Pagos mensuales">
+            @for (p of plan(); track p.date; let i = $index) {
+              <li class="row">
+                <span>Pago {{ i + 1 }} · {{ p.date | date: 'd MMM y' }}</span>
+                <span>{{ p.amount | currency }}</span>
+              </li>
+            }
+          </ul>
+          <p class="note">Si abona de más, se adelantan los siguientes pagos.</p>
+        } @else {
+          <div>
+            <label class="title" for="due-date">Fecha límite de pago (opcional)</label>
+            <input
+              #dueDate
+              id="due-date"
+              type="date"
+              [min]="today()"
+              [attr.aria-invalid]="!!dueDateError()"
+              aria-describedby="due-date-error"
+              [value]="cart.dueDate()"
+              (change)="cart.dueDate.set(dueDate.value)"
+            />
+            <p class="error" id="due-date-error" role="alert">{{ dueDateError() }}</p>
+          </div>
+        }
         <p class="note" role="status">
           @if (cart.customer(); as c) {
-            Quedará a nombre de <strong>{{ c.name }}</strong>. Podrás registrar sus pagos en
-            «Pendientes de pago».
+            Quedará a nombre de <strong>{{ c.name }}</strong>.
+            @if (cart.later()) {
+              Lo que deba de lo que se lleva quedará en «Pendientes de pago», y lo demás se cobra en
+              el pedido.
+            } @else {
+              Podrás registrar sus pagos en «Pendientes de pago».
+            }
           } @else {
             <span class="error">Elige un cliente para dejar la venta pendiente de pago.</span>
           }
@@ -265,13 +401,36 @@
           </div>
         </div>
       }
+      @if (cart.later() && cart.valid()) {
+        <div class="breakdown">
+          <div class="row">
+            <span>Se lleva ahora</span>
+            <span>{{ breakdown().taken | currency }}</span>
+          </div>
+          <div class="row">
+            <span>Paga ahora</span>
+            <span>{{ breakdown().paid | currency }}</span>
+          </div>
+          @if (breakdown().owedNow > 0) {
+            <div class="row">
+              <span>Queda debiendo de lo que se lleva</span>
+              <span>{{ breakdown().owedNow | currency }}</span>
+            </div>
+          }
+          <div class="row">
+            <span>Se cobra contra entrega</span>
+            <strong>{{ breakdown().onDelivery | currency }}</strong>
+          </div>
+        </div>
+      }
       <div class="row total">
         <span>Total ({{ items() | number }} {{ items() === 1 ? 'artículo' : 'artículos' }})</span>
         <strong>{{ cart.total() | currency }}</strong>
       </div>
       <p class="error" role="alert">{{ error() }}</p>
       <button class="button" type="button" [disabled]="!canCheckout()" (click)="checkout()">
-        {{ pending() ? 'Dejar pendiente' : 'Cobrar' }} {{ cart.total() | currency }}
+        {{ pending() ? 'Dejar pendiente' : 'Cobrar' }}
+        {{ (pending() ? owedLater() : cart.total()) | currency }}
       </button>
       <button class="button secondary" type="button" (click)="clear()">Vaciar venta</button>
     }

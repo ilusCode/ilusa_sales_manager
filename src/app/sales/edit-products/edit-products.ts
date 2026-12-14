@@ -18,6 +18,7 @@ import {
   countItems,
   Sale,
   subtract,
+  unitPrice,
 } from '../sale';
 import { SalesService } from '../sales.service';
 
@@ -29,6 +30,7 @@ import { SalesService } from '../sales.service';
   styleUrl: './edit-products.scss',
 })
 export class EditProducts implements OnInit {
+  protected readonly unitPrice = unitPrice;
   protected readonly discountText = discountText;
   private readonly sales = inject(SalesService);
   private readonly categories = inject(CategoriesService);

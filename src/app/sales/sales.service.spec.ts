@@ -4,8 +4,12 @@ import { CustomersService } from '../customers/customers.service';
 import { DiscountsService } from '../discounts/discounts.service';
 import { HistoryService } from '../history/history.service';
 import { InventoryService } from '../inventory/inventory.service';
+import { movementsOf } from '../cash/cash-cut';
 import { CartService } from './cart.service';
+import { saleTicket } from './sale-ticket';
 import {
+  amount,
+  unitPrice,
   amountPaid,
   balance,
   canReturn,
@@ -180,6 +184,86 @@ describe('SalesService', () => {
     return { ...prepared, otherId: other.id, sellPending: sell };
   }
 
+  it('charges with several methods at once, without a customer', async () => {
+    const { sales, id } = await prepare();
+    // 2 cups: 39.80.
+    const sale = await sales.record({
+      lines: [{ productId: id, quantity: 2 }],
+      paymentMethod: 'pending',
+      paidNow: [
+        { amount: 20, paymentMethod: 'cash' },
+        { amount: 19.8, paymentMethod: 'card' },
+      ],
+    });
+    expect([balance(sale), amountPaid(sale), paymentText(sale)]).toEqual([
+      0,
+      39.8,
+      'Efectivo, Tarjeta',
+    ]);
+    // Both count as sales in the cash cut, each with its method.
+    expect(movementsOf(sale).map((m) => [m.type, m.paymentMethod, m.amount])).toEqual([
+      ['sales', 'cash', 20],
+      ['sales', 'card', 19.8],
+    ]);
+    // Paid in full, it leaves nothing in the history besides the sale itself.
+    expect(
+      TestBed.inject(HistoryService)
+        .entries()
+        .map((e) => e.type),
+    ).not.toContain('payment');
+    // Without a customer, none of its payments can be taken off, or it would owe without a name.
+    await expect(sales.removePayment(sale.id, sale.payments![0].id)).rejects.toThrow();
+    expect(balance(sales.get(sale.id)!)).toBe(0);
+  });
+
+  it('pays a part on the spot and leaves the rest pending', async () => {
+    const { sales, id } = await prepare();
+    const customer = await TestBed.inject(CustomersService).add({
+      name: 'Ana',
+      phone: '',
+      email: '',
+      address: '',
+    });
+    const input = {
+      lines: [{ productId: id, quantity: 2 }],
+      paymentMethod: 'pending' as const,
+      paidNow: [{ amount: 15, paymentMethod: 'transfer' as const }],
+      dueDate: '2026-12-31',
+    };
+    // Something stays owed, so it needs a customer.
+    await expect(sales.record(input)).rejects.toThrow();
+    const sale = await sales.record({ ...input, customerId: customer.id });
+    expect([balance(sale), amountPaid(sale), sale.dueDate]).toEqual([24.8, 15, '2026-12-31']);
+    expect(TestBed.inject(HistoryService).entries().at(-1)).toMatchObject({
+      type: 'payment',
+      detail: '$15.00 (Transferencia). Saldo: $24.80',
+    });
+  });
+
+  it('does not take payments on the spot that are wrong or more than the total', async () => {
+    const { sales, id } = await prepare();
+    const lines = [{ productId: id, quantity: 2 }];
+    for (const paidNow of [
+      [{ amount: 0, paymentMethod: 'cash' as const }],
+      [{ amount: -5, paymentMethod: 'cash' as const }],
+      [{ amount: NaN, paymentMethod: 'cash' as const }],
+      [
+        { amount: 30, paymentMethod: 'cash' as const },
+        { amount: 10, paymentMethod: 'card' as const },
+      ],
+    ]) {
+      await expect(sales.record({ lines, paymentMethod: 'pending', paidNow })).rejects.toThrow();
+    }
+    await expect(
+      sales.record({
+        lines,
+        paymentMethod: 'cash',
+        paidNow: [{ amount: 1, paymentMethod: 'card' }],
+      }),
+    ).rejects.toThrow();
+    expect(sales.sales()).toEqual([]);
+  });
+
   it('changes the products of a pending sale, at the prices it was sold', async () => {
     const { inventory, sales, id, otherId, sellPending } = await preparePending();
     const sale = await sellPending();
@@ -339,6 +423,77 @@ describe('SalesService', () => {
 
     const paid = await sell(1);
     await expect(sales.setDueDate(paid.id, '2026-12-20')).rejects.toThrow();
+  });
+
+  it('the cart can sell more than there is if the rest is handed over later', async () => {
+    const { inventory, id } = await prepare();
+    const cart = TestBed.inject(CartService);
+    const product = inventory.get(id)!;
+    cart.update(id, 7);
+    expect(cart.valid()).toBe(false);
+    cart.setLater(true);
+    expect(cart.canAdd(product)).toBe(true);
+    expect(cart.lines().map((l) => [l.handed, l.handedError])).toEqual([[5, '']]);
+    expect([cart.owedItems(), cart.valid()]).toEqual([2, true]);
+    cart.setHanded(id, 6);
+    expect(cart.lines()[0].handedError).toBe('Solo hay 5 para entregar ahora.');
+    cart.setHanded(id, 0);
+    expect(cart.laterProblem()).toContain('al menos un artículo');
+    cart.update(id, 2);
+    cart.setHanded(id, 2);
+    expect(cart.laterProblem()).toContain('Deja algo');
+    expect(cart.valid()).toBe(false);
+    cart.clear();
+    expect(cart.later()).toBe(false);
+  });
+
+  it('takes pesos off each unit of a product, before the discount of the whole sale', async () => {
+    const { inventory, sales, id } = await prepare();
+    const { id: discountId } = await TestBed.inject(DiscountsService).add({
+      name: 'Navidad',
+      type: 'percentage',
+      value: 10,
+      scope: 'sale',
+      category: '',
+      products: [],
+      minPurchase: 0,
+      from: '',
+      to: '',
+      active: true,
+    });
+    // 2 × (19.90 − 4.90) = 30, and 10% off: 27.
+    const sale = await sales.record({
+      lines: [{ productId: id, quantity: 2, discount: 4.9 }],
+      paymentMethod: 'cash',
+      discountId,
+      total: 27,
+    });
+    expect(sale.lines[0]).toMatchObject({ price: 19.9, discount: 4.9 });
+    expect([unitPrice(sale.lines[0]), amount(sale.lines[0]), sale.discount?.amount]).toEqual([
+      15, 30, 3,
+    ]);
+    expect(saleTicket(sale, 'en-US').rows.map((r) => r.text)).toContain('  Descuento: -$4.90 c/u');
+    for (const discount of [-1, 20, 1.234]) {
+      await expect(
+        sales.record({ lines: [{ productId: id, quantity: 1, discount }], paymentMethod: 'cash' }),
+      ).rejects.toThrow();
+    }
+    expect(inventory.get(id)?.stock).toBe(3);
+
+    // The cart shows it as it is typed; an empty field takes nothing off.
+    const cart = TestBed.inject(CartService);
+    cart.update(id, 2);
+    cart.setDiscount(id, NaN);
+    expect([cart.hasDiscount(id), cart.total(), cart.valid()]).toEqual([true, 39.8, true]);
+    cart.setDiscount(id, 25);
+    expect([cart.lines()[0].discountError, cart.valid()]).toEqual([
+      'No puede ser más que el precio.',
+      false,
+    ]);
+    cart.setDiscount(id, 9.9);
+    expect(cart.total()).toBe(20);
+    cart.setDiscount(id, undefined);
+    expect(cart.total()).toBe(39.8);
   });
 
   it('products already paid can be returned little by little', async () => {

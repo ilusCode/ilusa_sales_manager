@@ -1,7 +1,7 @@
 import { formatCurrency, formatDate } from '@angular/common';
 import { amount } from '../sales/sale';
 import { atTime, timeText } from './delivery';
-import { amountDeposited, Order, orderBalance } from './order';
+import { amountLeftDeposited, Order, orderBalance, pendingLines } from './order';
 
 /** The message to remind a customer of a delivery that is today or tomorrow. */
 export function deliveryReminder(order: Order, locale: string, now: string): string {
@@ -13,7 +13,9 @@ export function deliveryReminder(order: Order, locale: string, now: string): str
     `Hola, ${customer.name}. Te escribimos de Ilusia para recordarte que ${when}, ` +
     `${formatDate(deliveryDate, "d 'de' MMMM", locale)}, ` +
     (deliveryTime ? `${atTime(deliveryTime, locale)}, ` : '') +
-    `se entrega tu pedido ${folio}. ` +
+    (order.deliveries?.length
+      ? `se entrega lo que falta de tu pedido ${folio}. `
+      : `se entrega tu pedido ${folio}. `) +
     (left > 0 ? `Falta por pagar ${formatCurrency(left, locale, '$', 'MXN')}. ` : '') +
     '¿Nos confirmas que podrás recibirlo? ¡Gracias!'
   );
@@ -27,12 +29,26 @@ export function orderMessage(order: Order, locale: string): string {
   const greeting = `Hola, ${customer.name}. Te escribimos de Ilusia`;
   if (readyAt) {
     return (
-      `${greeting}: tu pedido ${folio} ya está listo. ` +
+      `${greeting}: ${order.deliveries?.length ? 'lo que falta de ' : ''}tu pedido ${folio} ` +
+      'ya está listo. ' +
       (left > 0 ? `Falta por pagar ${money(left)}. ` : '') +
       '¡Gracias!'
     );
   }
-  const deposited = amountDeposited(order);
+  if (order.deliveries?.length) {
+    return [
+      `${greeting} para confirmar lo que falta de tu pedido ${folio}:`,
+      ...pendingLines(order).map((l) => `• ${l.quantity} × ${l.name}`),
+      left > 0 && `Falta por pagar: ${money(left)}`,
+      deliveryDate &&
+        `Entrega: ${formatDate(deliveryDate, "d 'de' MMMM 'de' y", locale)}` +
+          (deliveryTime ? `, ${timeText(deliveryTime, locale)}` : ''),
+      '¡Gracias!',
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+  const deposited = amountLeftDeposited(order);
   return [
     `${greeting} para confirmar tu pedido ${folio}:`,
     ...lines.map((l) => `• ${l.quantity} × ${l.name}: ${money(amount(l))}`),

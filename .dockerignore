@@ -1,0 +1,11 @@
+# Never in the image: secrets, data and what the build makes again.
+.git
+.kiri
+.angular
+node_modules
+dist
+coverage
+backups
+config.env
+*.env
+docs

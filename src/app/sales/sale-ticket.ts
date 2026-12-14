@@ -19,9 +19,15 @@ import {
   netSale,
   subtract,
   balance,
+  paidWith,
   paymentText,
   Sale,
+  SALE_PAYMENT_METHODS,
+  sum,
+  toCents,
+  unitPrice,
 } from './sale';
+import { installments } from './installments';
 
 /** A sale's receipt. */
 export function saleTicket(sale: Sale, locale: string): Ticket {
@@ -39,7 +45,8 @@ export function saleTicket(sale: Sale, locale: string): Ticket {
     SEPARATOR,
     ...sale.lines.flatMap((l) => [
       ...wrap(l.name).map((text) => ({ text })),
-      ...spread(`  ${numberText(l.quantity)} x ${money(l.price)}`, money(amount(l))),
+      ...spread(`  ${numberText(l.quantity)} x ${money(unitPrice(l))}`, money(amount(l))),
+      ...(l.discount ? [{ text: `  Descuento: -${money(l.discount)} c/u` }] : []),
     ]),
     SEPARATOR,
     ...spread('Artículos', numberText(countItems(sale.lines))),
@@ -63,13 +70,38 @@ export function saleTicket(sale: Sale, locale: string): Ticket {
           ...spread('Pago recibido', money(sale.received)),
           ...spread('Cambio', money(subtract(sale.received, sale.total))),
         ]),
-    ...(sale.paymentMethod === 'pending' && !sale.canceledAt
+    // Paid with several methods: how much with each one.
+    ...(sale.paymentMethod === 'pending' &&
+    !sale.canceledAt &&
+    balance(sale) === 0 &&
+    !!sale.payments?.length
+      ? paidWith(sale).flatMap((method) =>
+          spread(
+            SALE_PAYMENT_METHODS[method],
+            money(
+              sum(
+                (sale.payments ?? [])
+                  .filter((p) => p.paymentMethod === method)
+                  .map((p) => p.amount),
+              ),
+            ),
+          ),
+        )
+      : []),
+    ...(sale.paymentMethod === 'pending' && !sale.canceledAt && balance(sale) > 0
       ? [
           ...spread('Pagado', money(amountPaid(sale))),
           ...spread('Saldo pendiente', money(balance(sale)), true),
           ...(sale.dueDate && balance(sale) > 0
             ? spread('Pagar antes del', formatDate(sale.dueDate, 'd MMM y', locale))
             : []),
+          // Each monthly payment, with what is left of it.
+          ...installments(sale).flatMap((i) =>
+            spread(
+              `Pago ${i.number} · ${formatDate(i.date, 'd MMM y', locale)}`,
+              toCents(i.paid) >= toCents(i.amount) ? 'Pagado' : money(subtract(i.amount, i.paid)),
+            ),
+          ),
         ]
       : []),
     SEPARATOR,

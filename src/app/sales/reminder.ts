@@ -1,17 +1,23 @@
 import { formatCurrency, formatDate } from '@angular/common';
-import { balance, Sale, sum } from './sale';
+import { dueDay, nextInstallment } from './installments';
+import { balance, Sale, subtract, sum } from './sale';
 
 /** The message to ask a customer to pay what is left of those sales. */
 export function reminderText(sales: Sale[], locale: string, today: string): string {
   const money = (amount: number) => formatCurrency(amount, locale, '$', 'MXN');
-  const due = ({ dueDate }: Sale) =>
-    dueDate
-      ? `${dueDate < today ? 'venció' : 'vence'} el ${formatDate(dueDate, "d 'de' MMMM 'de' y", locale)}`
+  const due = (sale: Sale) => {
+    const day = dueDay(sale);
+    if (!day) return '';
+    const next = nextInstallment(sale);
+    const what = next
+      ? `el pago ${next.number} de ${sale.installments}, de ${money(subtract(next.amount, next.paid))}, `
       : '';
+    return `${what}${day < today ? 'venció' : 'vence'} el ${formatDate(day, "d 'de' MMMM 'de' y", locale)}`;
+  };
   const greeting = `Hola, ${sales[0].customer?.name ?? ''}. Te escribimos de Ilusia`;
   if (sales.length === 1) {
     const [sale] = sales;
-    const detail = due(sale) && `, que ${due(sale)}`;
+    const detail = due(sale) && (sale.installments ? `; ${due(sale)}` : `, que ${due(sale)}`);
     return (
       `${greeting} para recordarte que falta por pagar ${money(balance(sale))} ` +
       `de tu compra ${sale.folio}${detail}. ¡Gracias!`

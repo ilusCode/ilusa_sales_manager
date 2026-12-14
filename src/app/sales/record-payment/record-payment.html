@@ -6,6 +6,12 @@
     }
     · Falta <strong>{{ balance() | currency }}</strong>
   </p>
+  @if (next(); as n) {
+    <p class="note">
+      Pago {{ n.number }} de {{ installments() }}: falta {{ n.amount - n.paid | currency }} el
+      {{ n.date | date: 'd MMM y' }}. Puede abonar más; lo que sobre adelanta los siguientes pagos.
+    </p>
+  }
   <form (submit)="$event.preventDefault(); save()" novalidate>
     <label class="title" for="payment-amount">Cuánto paga</label>
     <input
