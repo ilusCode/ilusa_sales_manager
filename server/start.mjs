@@ -19,6 +19,11 @@ if (process.env.FILES_API_URL) {
 if (process.env.BACKUPS_API_URL) {
   console.log(`Los respaldos los hace la API de respaldos en ${process.env.BACKUPS_API_URL}.`);
 }
+if (process.env.AUTH_API_URL) {
+  console.log(
+    `El inicio de sesión lo hace la API de inicio de sesión en ${process.env.AUTH_API_URL}.`,
+  );
+}
 
 await startServer({
   uri: process.env.MONGODB_URI,
@@ -26,6 +31,7 @@ await startServer({
   backupFolder: resolve(process.env.BACKUP_FOLDER || 'backups/auto'),
   filesApi: process.env.FILES_API_URL || undefined,
   backupsApi: process.env.BACKUPS_API_URL || undefined,
+  authApi: process.env.AUTH_API_URL || undefined,
   // Here the app is served over plain HTTP; the session cookie must still travel.
   secureCookies: false,
 });

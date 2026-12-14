@@ -127,6 +127,30 @@ service here can restore the ones it makes.
 
 Without that line, the service makes the backups itself, as before.
 
+### Signing in through the sign-in API
+
+Signing in and the users can be handled by another separate service, **ilusia-auth-api**
+(Python, FastAPI), in a Kiri container on this computer at `127.0.0.1:4330`. It keeps the same
+`users` and `sessions` collections in the same format, so the users and sessions made before keep
+working.
+
+1. In its folder, set `INFISICAL_PROJECT_ID` in `.env` and start it with `./scripts/up.sh`, which
+   takes its Infisical keys from the Keychain.
+2. Add to `local.env`:
+
+   ```bash
+   AUTH_API_URL=http://127.0.0.1:4330
+   ```
+
+3. `npm start` says «El inicio de sesión lo hace la API de inicio de sesión en …». The service
+   then forwards `/api/login`, `/api/logout`, `/api/session`, `/api/password` and `/api/users`
+   to that API, with each device's address, for the limits on wrong passwords, and whether the
+   page uses HTTPS, for the cookie. The screens do not change. It still checks the session of
+   every other request itself, by reading `sessions`.
+
+Without that line, the service signs people in itself, as before. `npm run users` works either
+way.
+
 ## What happens on start
 
 ```mermaid
@@ -199,6 +223,7 @@ the container: see [Running it on the server](deployment.md).
 | «Falta MONGODB_URI…»                                   | Add `MONGODB_URI` to Infisical (env dev), or to `config.env`.                                |
 | «No se pudo usar la API de fotos» in the console       | That the files API is running: `docker ps`, or start it with `./scripts/up.sh`.              |
 | «No se pudo usar la API de respaldos» in the console   | That the backups API is running: `docker ps`, or start it with `./scripts/up.sh`.            |
+| «No se pudo usar la API de inicio de sesión»           | That the sign-in API is running: `docker ps`, or start it with `./scripts/up.sh`.            |
 | «No se pudo hacer el respaldo» in the console          | The connection to MongoDB dropped. It is retried in the next cycle.                          |
 | The scanner does not add products                      | That the scanner ends with Enter and no text field is focused (or use the search field).     |
 | Labels print misaligned                                | When printing the PDF, choose **actual size (100%)**, without fitting to the page.           |
