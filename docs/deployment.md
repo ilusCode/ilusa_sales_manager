@@ -28,6 +28,7 @@ flowchart LR
 ```text
 ~/ilusia/
 ├── app/            the repository (git clone), with Dockerfile and compose.yaml
+├── files-api/      the files API (ilusia-files-api), which keeps the photos
 ├── infisical.env   the server's Infisical key, readable only by its owner
 └── backups/        the automatic backups
 ```
@@ -74,6 +75,20 @@ The commands use `kiri`, the server's container engine; `docker` works the same.
 
    It opens at `https://<server name>.<tailnet>.ts.net/`.
 
+5. **The files API,** which keeps the photos. The app's `compose.yaml` sets
+   `FILES_API_URL=http://127.0.0.1:4310`, so it must be running:
+
+   ```bash
+   git clone --branch develop https://github.com/ilusCode/ilusia-files-api.git ~/ilusia/files-api
+   cd ~/ilusia/files-api
+   sed -n 's/^ *project-id: */INFISICAL_PROJECT_ID=/p' ../app/.infisical.yaml > .env
+   echo INFISICAL_ENV=dev >> .env
+   ./scripts/up-server.sh
+   ```
+
+   It uses the same `infisical.env` key and the server's network, and listens only on
+   `127.0.0.1:4310`. It keeps the photos in the same MongoDB collection, so nothing moves.
+
 ## Updating it
 
 The server runs the published version: the `main` branch, where each release lands. Work in
@@ -87,8 +102,9 @@ kiri compose up -d --build
 
 ## Common problems
 
-| Message in the log                                     | What to do                                                                 |
-| ------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `No se pudo leer Infisical con la llave del servidor…` | Check `infisical.env`, and that the identity can read the project's `dev`. |
-| `Falta MONGODB_URI…`                                   | The identity reads the project, but `dev` has no `MONGODB_URI`.            |
-| `No se pudo conectar a MongoDB…`                       | Check that MongoDB is running on the server.                               |
+| Message in the log                                     | What to do                                                                  |
+| ------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `No se pudo leer Infisical con la llave del servidor…` | Check `infisical.env`, and that the identity can read the project's `dev`.  |
+| `Falta MONGODB_URI…`                                   | The identity reads the project, but `dev` has no `MONGODB_URI`.             |
+| `No se pudo usar la API de fotos…`                     | Check the files API: `kiri ps`, or `./scripts/up-server.sh` in `files-api`. |
+| `No se pudo conectar a MongoDB…`                       | Check that MongoDB is running on the server.                                |

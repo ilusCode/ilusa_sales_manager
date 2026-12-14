@@ -12,6 +12,9 @@ services:
       PORT: '4300'
       INFISICAL_ENV: dev
       BACKUP_FOLDER: /data/backups
+      # The photos go to the files API, in its own container next to this one
+      # (see docs/deployment.md).
+      FILES_API_URL: http://127.0.0.1:4310
     # INFISICAL_CLIENT_ID, INFISICAL_CLIENT_SECRET and INFISICAL_DOMAIN.
     env_file: ../infisical.env
     volumes:

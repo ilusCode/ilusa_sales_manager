@@ -33,6 +33,16 @@ describe('downloads', () => {
     expect(content).toContain('<autoFilter ref="A1:B4"/>');
   });
 
+  it('Excel: one sheet per table, each with a name Excel accepts', () => {
+    const long = { ...table, name: 'Ventas: [enero/febrero] del año pasado' };
+    const content = new TextDecoder().decode(createXlsx([table, table, long]));
+    expect(content).toContain('<sheet name="Inventario" sheetId="1" r:id="rId1"/>');
+    expect(content).toContain('<sheet name="Inventario 2" sheetId="2" r:id="rId2"/>');
+    expect(content).toContain('<sheet name="Ventas enerofebrero del año pas" sheetId="3"');
+    expect(content).toContain('Target="worksheets/sheet3.xml"');
+    expect(content).toContain('<Relationship Id="rId4" Type=');
+  });
+
   it('computes the standard CRC-32', () => {
     expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926);
   });

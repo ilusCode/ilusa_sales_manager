@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { isIP } from 'node:net';
 import { createBackups } from './backups.mjs';
 import { createDatabase, InvalidData } from './database.mjs';
+import { createFilesApi, FilesApiUnavailable } from './files-api.mjs';
 import { serveFile } from './static.mjs';
 
 const MEGABYTE = 1024 * 1024;
@@ -29,10 +30,20 @@ export function allowedHost(hostname) {
 
 /**
  * Service that connects the app to MongoDB. It listens on `host`, this computer by default; with
- * `staticFolder`, it also serves the built app, as on the server.
+ * `staticFolder`, it also serves the built app, as on the server. With `filesApi`, the address of
+ * the files API, the photos go to it instead of straight to MongoDB.
  */
-export function startServer({ uri, port, prefix, backupFolder, host = '127.0.0.1', staticFolder }) {
+export function startServer({
+  uri,
+  port,
+  prefix,
+  backupFolder,
+  host = '127.0.0.1',
+  staticFolder,
+  filesApi,
+}) {
   const database = createDatabase(uri, prefix);
+  const files = filesApi ? createFilesApi(filesApi) : null;
   const backups = createBackups(database, backupFolder);
   /** The open tabs, to notify them when the data changes. */
   const tabs = new Set();
@@ -66,13 +77,19 @@ export function startServer({ uri, port, prefix, backupFolder, host = '127.0.0.1
 
     'POST /api/files': async (request, response) => {
       const type = requireType(request, IMAGE_TYPES);
-      const id = await database.saveFile(type, await readBody(request, 10 * MEGABYTE));
-      send(response, 201, { id });
+      const data = await readBody(request, 10 * MEGABYTE);
+      if (files) {
+        const { status, body } = await files.upload(type, data);
+        return send(response, status, body);
+      }
+      send(response, 201, { id: await database.saveFile(type, data) });
     },
 
     'GET /api/files': async (_, response, id) => {
-      const file = await database.readFile(id);
+      if (!id) return send(response, 404, { error: 'Not found.' });
+      const file = files ? await files.read(id) : await database.readFile(id);
       if (!file) return send(response, 404, { error: 'Not found.' });
+      if (file.status && file.status !== 200) return send(response, file.status, file.body);
       response.writeHead(200, {
         'Content-Type': file.type,
         'Cache-Control': 'private, max-age=31536000, immutable',
@@ -110,6 +127,10 @@ export function startServer({ uri, port, prefix, backupFolder, host = '127.0.0.1
     } catch (error) {
       if (response.headersSent) return response.destroy();
       if (error instanceof InvalidData) return send(response, 400, { error: error.message });
+      if (error instanceof FilesApiUnavailable) {
+        console.error('No se pudo usar la API de fotos:', error.message);
+        return send(response, 503, { error: 'The files API could not be used.' });
+      }
       console.error('Error en la base de datos:', error.message);
       send(response, 503, { error: 'The database could not be used.' });
     }

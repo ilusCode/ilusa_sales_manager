@@ -1,9 +1,9 @@
 {
   "name": "ilusia-sales-manager",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "scripts": {
     "ng": "ng",
-    "start": "node server/start.mjs",
+    "start": "node --env-file-if-exists=local.env server/start.mjs",
     "build": "ng build",
     "serve": "node server/serve.mjs",
     "watch": "ng build --watch --configuration development",

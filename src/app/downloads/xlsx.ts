@@ -10,17 +10,25 @@ const CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetm
 /** Position of each style inside `cellXfs`. */
 const STYLES = { text: 0, title: 1, currency: 2, integer: 3 };
 
-/** Excel workbook with one sheet: bold, frozen headers and a filter on every column. */
-export function createXlsx(table: Table): Uint8Array<ArrayBuffer> {
-  const name = escapeXml(table.name);
-  const range = `A1:${columnLetter(table.columns.length - 1)}${table.rows.length + 1}`;
-  return createZip({
+/**
+ * Excel workbook with a sheet for each table: bold, frozen headers and a filter on every column.
+ */
+export function createXlsx(tables: Table | Table[]): Uint8Array<ArrayBuffer> {
+  const sheets = Array.isArray(tables) ? tables : [tables];
+  const names = sheetNames(sheets);
+  const files: Record<string, string> = {
     '[Content_Types].xml':
       `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
       '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
       '<Default Extension="xml" ContentType="application/xml"/>' +
       `<Override PartName="/xl/workbook.xml" ContentType="${CONTENT_TYPE}.sheet.main+xml"/>` +
-      `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="${CONTENT_TYPE}.worksheet+xml"/>` +
+      sheets
+        .map(
+          (_, i) =>
+            `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ` +
+            `ContentType="${CONTENT_TYPE}.worksheet+xml"/>`,
+        )
+        .join('') +
       `<Override PartName="/xl/styles.xml" ContentType="${CONTENT_TYPE}.styles+xml"/>` +
       '</Types>',
     '_rels/.rels':
@@ -28,12 +36,23 @@ export function createXlsx(table: Table): Uint8Array<ArrayBuffer> {
       `<Relationship Id="rId1" Type="${DOCUMENT_NS}/officeDocument" Target="xl/workbook.xml"/>` +
       '</Relationships>',
     'xl/workbook.xml':
-      `${XML}<workbook xmlns="${SHEET_NS}" xmlns:r="${DOCUMENT_NS}">` +
-      `<sheets><sheet name="${name}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      `${XML}<workbook xmlns="${SHEET_NS}" xmlns:r="${DOCUMENT_NS}"><sheets>` +
+      names
+        .map(
+          (name, i) => `<sheet name="${escapeXml(name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`,
+        )
+        .join('') +
+      '</sheets></workbook>',
     'xl/_rels/workbook.xml.rels':
       `${XML}<Relationships xmlns="${RELATIONSHIPS_NS}">` +
-      `<Relationship Id="rId1" Type="${DOCUMENT_NS}/worksheet" Target="worksheets/sheet1.xml"/>` +
-      `<Relationship Id="rId2" Type="${DOCUMENT_NS}/styles" Target="styles.xml"/>` +
+      sheets
+        .map(
+          (_, i) =>
+            `<Relationship Id="rId${i + 1}" Type="${DOCUMENT_NS}/worksheet" ` +
+            `Target="worksheets/sheet${i + 1}.xml"/>`,
+        )
+        .join('') +
+      `<Relationship Id="rId${sheets.length + 1}" Type="${DOCUMENT_NS}/styles" Target="styles.xml"/>` +
       '</Relationships>',
     'xl/styles.xml':
       `${XML}<styleSheet xmlns="${SHEET_NS}">` +
@@ -52,16 +71,43 @@ export function createXlsx(table: Table): Uint8Array<ArrayBuffer> {
       '</cellXfs>' +
       '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
       '</styleSheet>',
-    'xl/worksheets/sheet1.xml':
-      `${XML}<worksheet xmlns="${SHEET_NS}">` +
-      '<sheetViews><sheetView workbookViewId="0">' +
-      '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' +
-      '</sheetView></sheetViews>' +
-      `<cols>${table.columns
-        .map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c.width}" customWidth="1"/>`)
-        .join('')}</cols>` +
-      `<sheetData>${rowsXml(table)}</sheetData>` +
-      `<autoFilter ref="${range}"/></worksheet>`,
+  };
+  sheets.forEach((table, i) => (files[`xl/worksheets/sheet${i + 1}.xml`] = sheetXml(table)));
+  return createZip(files);
+}
+
+function sheetXml(table: Table): string {
+  const range = `A1:${columnLetter(table.columns.length - 1)}${table.rows.length + 1}`;
+  return (
+    `${XML}<worksheet xmlns="${SHEET_NS}">` +
+    '<sheetViews><sheetView workbookViewId="0">' +
+    '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' +
+    '</sheetView></sheetViews>' +
+    `<cols>${table.columns
+      .map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c.width}" customWidth="1"/>`)
+      .join('')}</cols>` +
+    `<sheetData>${rowsXml(table)}</sheetData>` +
+    `<autoFilter ref="${range}"/></worksheet>`
+  );
+}
+
+/**
+ * Excel allows up to 31 characters, without : \ / ? * [ ], and no two sheets with the same name.
+ */
+function sheetNames(tables: Table[]): string[] {
+  const used = new Set<string>();
+  return tables.map(({ name }, i) => {
+    const base =
+      name
+        .replace(/[:\\/?*[\]]/g, '')
+        .trim()
+        .slice(0, 31) || `Hoja ${i + 1}`;
+    let sheet = base;
+    for (let n = 2; used.has(sheet.toLowerCase()); n++) {
+      sheet = `${base.slice(0, 31 - String(n).length - 1)} ${n}`;
+    }
+    used.add(sheet.toLowerCase());
+    return sheet;
   });
 }
 

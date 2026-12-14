@@ -4,8 +4,8 @@ How each module is used and what happens inside. The screens are in Spanish; the
 quoted as they appear, «like this», with the English meaning next to them.
 
 The top menu has: Ventas (sales), Pedidos (orders), Inventario (inventory), Clientes (customers),
-Descuentos (discounts), Caja (cash), Historial (history) and Respaldos (backups). The bell on the
-right gathers the alerts.
+Descuentos (discounts), Caja (cash), Reportes (reports), Historial (history) and Respaldos (backups). The bell on the
+right gathers the alerts. A small line at the bottom of every screen shows the version of the app.
 
 On a phone (screens up to 48rem wide) the menu moves to tabs at the bottom: Inicio (home), Ventas,
 Pedidos, Inventario and «Más» (more), which opens a sheet with the other sections. Tables become
@@ -285,6 +285,47 @@ flowchart TD
 - **Count cash** compares what is in the drawer with what is expected.
 - If an expense of a day already closed is corrected, its cut is corrected too.
 - Each cut has its PDF receipt.
+
+## Reports
+
+«Reportes» (reports) shows how the business did in a period. The period is chosen at the top:
+«Hoy» (today), «Esta semana» (this week, from Monday), «Este mes» (this month), «Mes pasado» (last
+month), «Últimos 30 días» (last 30 days), «Este año» (this year), or any dates with «Desde» and
+«Hasta» (from and to). Everything below follows the period.
+
+```mermaid
+flowchart LR
+  A["Sales at list price"] --> B["− discounts<br/>− returns"]
+  B --> C["Sales"]
+  C --> D["− cost of what was sold"]
+  D --> E["Gross profit"]
+  E --> F["− expenses"]
+  F --> G["Profit"]
+```
+
+- **Figures:** sales, profit and its margin, expenses, merchandise bought, money left, what
+  customers owe, the inventory's value and pieces sold. Sales and profit are compared with as many
+  days right before, such as 17 to 30 November for 1 to 14 December.
+- **Profit** («Ganancia») counts the sales of the period even if they are not paid yet. The cost of
+  each product is the one it had when sold; pieces returned to the inventory do not count, and
+  those not returned to it do. Merchandise bought is not taken off: its cost counts when it is
+  sold. If a product sold has a cost of $0, the report warns that the profit may look bigger.
+- **Money** («Dinero») is what really came in and went out: sales charged, payments and order
+  deposits, by payment method, minus refunds, expenses and purchases. A purchase paid with cash
+  from the drawer counts once, as a purchase. Below it, what customers owe and the deposits of
+  orders not delivered yet, as they are today.
+- **Sold by day** («Vendido por día»): a chart and a table with sales, cost, expenses and profit.
+  Periods longer than a month go by month, and longer than two years by year.
+- **Best-selling products** (top 10) and **best customers** (top 5). What each sale came to is
+  shared among its products, so the discount of the whole sale is spread among them.
+- **Merchandise bought** by supplier, and the **largest expenses** (top 10).
+- **Inventory:** products, pieces, value at cost and at price, running out and out of stock, by
+  category. The stock and its value are today's; the pieces that came in and went out are the
+  period's.
+- **Orders:** new, delivered and canceled in the period, and how many are still to be delivered.
+- **Download** gives an Excel workbook with a sheet for each part: summary, by day, products,
+  customers, purchases, expenses and inventory, with every row. **Print** leaves out the menu and
+  the controls, and can save it as PDF.
 
 ## History
 

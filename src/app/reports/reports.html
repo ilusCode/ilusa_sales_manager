@@ -1,0 +1,483 @@
+<div class="page-header">
+  <h1>Reportes</h1>
+  <div class="buttons">
+    <button
+      appIconButton
+      icon="print"
+      tooltip="Imprimir o guardar en PDF"
+      class="bordered"
+      (click)="print()"
+    ></button>
+    <button
+      appIconButton
+      icon="download"
+      tooltip="Descargar en Excel"
+      class="bordered primary"
+      (click)="download()"
+    ></button>
+  </div>
+</div>
+
+<div class="filters">
+  <select #choice aria-label="Periodo" (change)="choose(choice.value)">
+    @for (p of presets; track p[0]) {
+      <option [value]="p[0]" [selected]="p[0] === preset()">{{ p[1] }}</option>
+    }
+    <option value="custom" [selected]="preset() === 'custom'">Otras fechas</option>
+  </select>
+  <label>
+    Desde
+    <input
+      #d
+      type="date"
+      required
+      [value]="period().from"
+      [max]="period().to"
+      (change)="setFrom(d.value)"
+    />
+  </label>
+  <label>
+    Hasta
+    <input
+      #h
+      type="date"
+      required
+      [value]="period().to"
+      [min]="period().from"
+      (change)="setTo(h.value)"
+    />
+  </label>
+</div>
+
+@let r = report();
+@let p = position();
+
+<p class="note period">
+  Reporte {{ periodText() }}. Las comparaciones son con los días anteriores de igual duración,
+  {{ previousText() }}.
+</p>
+
+<dl class="summary">
+  <div appSummaryItem label="Ventas" [value]="r.sales.net | currency">
+    {{ r.sales.count | number }} {{ r.sales.count === 1 ? 'venta' : 'ventas' }}
+    @if (salesChange()) {
+      <span class="change">{{ salesChange() }}</span>
+    }
+  </div>
+  <div appSummaryItem label="Ganancia" [value]="r.profit | currency" [warning]="r.profit < 0">
+    @if (margin() !== undefined) {
+      Margen de {{ margin() | percent: '1.0-1' }}
+    }
+    @if (profitChange()) {
+      <span class="change">{{ profitChange() }}</span>
+    }
+  </div>
+  <div appSummaryItem label="Gastos" [value]="r.expenses.total | currency">
+    {{ r.expenses.count | number }} {{ r.expenses.count === 1 ? 'gasto' : 'gastos' }}
+  </div>
+  <div appSummaryItem label="Compras de mercancía" [value]="r.purchases.total | currency">
+    {{ r.purchases.items | number }} {{ r.purchases.items === 1 ? 'pieza' : 'piezas' }}
+  </div>
+  <div
+    appSummaryItem
+    label="Dinero que queda"
+    [value]="r.money.left | currency"
+    [warning]="r.money.left < 0"
+  >
+    Se cobraron {{ r.money.receivedTotal | currency }}
+  </div>
+  <div appSummaryItem label="Por cobrar a la fecha" [value]="p.owed | currency">
+    {{ p.owing | number }} {{ p.owing === 1 ? 'venta' : 'ventas' }}
+  </div>
+  <div appSummaryItem label="Inventario a la fecha" [value]="r.inventory.atCost | currency">
+    Al costo, {{ r.inventory.units | number }} {{ r.inventory.units === 1 ? 'pieza' : 'piezas' }}
+  </div>
+  <div appSummaryItem label="Piezas vendidas" [value]="r.sales.items | number">
+    {{ r.products.length | number }}
+    {{ r.products.length === 1 ? 'producto' : 'productos distintos' }}
+  </div>
+</dl>
+
+<div class="columns">
+  <section>
+    <h2 class="subtitle">Ganancia</h2>
+    <dl class="panel statement">
+      <div>
+        <dt>Vendido a precio de lista</dt>
+        <dd>{{ r.sales.listed | currency }}</dd>
+      </div>
+      <div>
+        <dt>Descuentos</dt>
+        <dd>{{ minus(r.sales.discounts) }}</dd>
+      </div>
+      <div>
+        <dt>Devoluciones</dt>
+        <dd>{{ minus(r.sales.returns) }}</dd>
+      </div>
+      <div class="total">
+        <dt>Ventas</dt>
+        <dd>{{ r.sales.net | currency }}</dd>
+      </div>
+      <div>
+        <dt>Costo de lo vendido</dt>
+        <dd>{{ minus(r.sales.cost) }}</dd>
+      </div>
+      <div class="total">
+        <dt>Ganancia bruta</dt>
+        <dd>{{ r.sales.grossProfit | currency }}</dd>
+      </div>
+      <div>
+        <dt>Gastos</dt>
+        <dd>{{ minus(r.expenses.total) }}</dd>
+      </div>
+      <div class="total result">
+        <dt>Ganancia</dt>
+        <dd>{{ r.profit | currency }}</dd>
+      </div>
+    </dl>
+    <p class="note">
+      Cuenta las ventas del periodo aunque aún no estén pagadas. La mercancía comprada no se resta
+      aquí: su costo se cuenta cuando se vende.
+    </p>
+    @if (r.sales.withoutCost) {
+      <p class="note warning">
+        {{
+          r.sales.withoutCost === 1
+            ? 'Un producto vendido no tiene'
+            : r.sales.withoutCost + ' productos vendidos no tienen'
+        }}
+        costo, así que la ganancia puede verse más alta de lo que es.
+      </p>
+    }
+  </section>
+
+  <section>
+    <h2 class="subtitle">Dinero</h2>
+    <dl class="panel statement">
+      @for (m of received; track m[0]) {
+        <div>
+          <dt>{{ m[1] }}</dt>
+          <dd>{{ r.money.received[m[0]] | currency }}</dd>
+        </div>
+      }
+      <div class="total">
+        <dt>Total cobrado</dt>
+        <dd>{{ r.money.receivedTotal | currency }}</dd>
+      </div>
+      <div>
+        <dt>Devuelto a clientes</dt>
+        <dd>{{ minus(r.money.refunded) }}</dd>
+      </div>
+      <div>
+        <dt>Gastos</dt>
+        <dd>{{ minus(r.money.expenses) }}</dd>
+      </div>
+      <div>
+        <dt>Compras de mercancía</dt>
+        <dd>{{ minus(r.money.purchases) }}</dd>
+      </div>
+      <div class="total result">
+        <dt>Dinero que queda</dt>
+        <dd>{{ r.money.left | currency }}</dd>
+      </div>
+    </dl>
+    <p class="note">
+      Lo que de verdad entró y salió: ventas, abonos y anticipos de pedidos, menos devoluciones,
+      gastos y compras.
+    </p>
+    <dl class="panel statement">
+      <div>
+        <dt>
+          <a routerLink="/sales/pending">Por cobrar a clientes</a>
+          <span class="detail"
+            >{{ p.owing | number }} {{ p.owing === 1 ? 'venta' : 'ventas' }}</span
+          >
+        </dt>
+        <dd>{{ p.owed | currency }}</dd>
+      </div>
+      <div>
+        <dt>
+          Anticipos de pedidos por entregar
+          <span class="detail"
+            >{{ p.openOrders | number }} {{ p.openOrders === 1 ? 'pedido' : 'pedidos' }}</span
+          >
+        </dt>
+        <dd>{{ p.deposits | currency }}</dd>
+      </div>
+    </dl>
+    <p class="note">A la fecha, sin importar el periodo.</p>
+  </section>
+</div>
+
+<section>
+  <h2 class="subtitle">Vendido por {{ bucketNames[r.bucketSize].toLowerCase() }}</h2>
+  <div class="panel chart">
+    <app-sales-chart
+      [buckets]="r.buckets"
+      [size]="r.bucketSize"
+      [title]="'Vendido por ' + bucketNames[r.bucketSize].toLowerCase()"
+    />
+  </div>
+  @if (activeBuckets().length) {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ bucketNames[r.bucketSize] }}</th>
+            <th scope="col" class="number">Ventas</th>
+            <th scope="col" class="number">Vendido</th>
+            <th scope="col" class="number">Costo</th>
+            <th scope="col" class="number">Gastos</th>
+            <th scope="col" class="number">Ganancia</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of activeBuckets(); track b.key) {
+            <tr>
+              <td class="nowrap">{{ bucketLabel(b.key) }}</td>
+              <td class="number">{{ b.count | number }}</td>
+              <td class="number">{{ b.sales | currency }}</td>
+              <td class="number">{{ b.cost | currency }}</td>
+              <td class="number">{{ b.expenses | currency }}</td>
+              <td class="number" [class.negative]="b.profit < 0">
+                <strong>{{ b.profit | currency }}</strong>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<div class="columns">
+  <section>
+    <h2 class="subtitle">Productos más vendidos</h2>
+    @if (topProducts().length) {
+      <div class="panel table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col" class="number">Piezas</th>
+              <th scope="col" class="number">Vendido</th>
+              <th scope="col" class="number">Ganancia</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of topProducts(); track s.productId) {
+              <tr>
+                <td><app-product-name [name]="s.name" /></td>
+                <td class="number">{{ s.quantity | number }}</td>
+                <td class="number">{{ s.amount | currency }}</td>
+                <td class="number" [class.negative]="s.profit < 0">{{ s.profit | currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (r.products.length > topProducts().length) {
+        <p class="note">Los {{ r.products.length | number }} productos vienen en el Excel.</p>
+      }
+    } @else {
+      <p class="panel empty-note">No se vendieron productos en este periodo.</p>
+    }
+  </section>
+
+  <section>
+    <h2 class="subtitle">Mejores clientes</h2>
+    @if (topCustomers().length) {
+      <div class="panel table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Cliente</th>
+              <th scope="col" class="number">Ventas</th>
+              <th scope="col" class="number">Compró</th>
+              <th scope="col" class="number">Debe</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of topCustomers(); track c.id) {
+              <tr>
+                <td>
+                  <a class="name-link" [routerLink]="['/customers', c.id]">{{
+                    truncate(c.name, maxNameLength)
+                  }}</a>
+                </td>
+                <td class="number">{{ c.count | number }}</td>
+                <td class="number">{{ c.amount | currency }}</td>
+                <td class="number">{{ c.owed | currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (r.customers.length > topCustomers().length) {
+        <p class="note">Los {{ r.customers.length | number }} clientes vienen en el Excel.</p>
+      }
+    } @else {
+      <p class="panel empty-note">Ninguna venta del periodo tiene cliente registrado.</p>
+    }
+  </section>
+</div>
+
+<div class="columns">
+  <section>
+    <h2 class="subtitle">Compras de mercancía</h2>
+    @if (r.purchases.suppliers.length) {
+      <div class="panel table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Proveedor</th>
+              <th scope="col" class="number">Entradas</th>
+              <th scope="col" class="number">Piezas</th>
+              <th scope="col" class="number">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of r.purchases.suppliers; track s.name) {
+              <tr>
+                <td>{{ s.name }}</td>
+                <td class="number">{{ s.count | number }}</td>
+                <td class="number">{{ s.items | number }}</td>
+                <td class="number">{{ s.total | currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        <a routerLink="/inventory/purchases">Ver las entradas de mercancía</a>
+      </p>
+    } @else {
+      <p class="panel empty-note">No se compró mercancía en este periodo.</p>
+    }
+  </section>
+
+  <section>
+    <h2 class="subtitle">Gastos más grandes</h2>
+    @if (r.expenses.largest.length) {
+      <div class="panel table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Descripción</th>
+              <th scope="col">Fecha</th>
+              <th scope="col" class="number">Monto</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of r.expenses.largest; track e.id) {
+              <tr>
+                <td class="description">{{ e.description }}</td>
+                <td class="nowrap">{{ e.date | date: 'd MMM y' }}</td>
+                <td class="number">{{ e.amount | currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (r.expenses.count > r.expenses.largest.length) {
+        <p class="note">Los {{ r.expenses.count | number }} gastos vienen en el Excel.</p>
+      }
+    } @else {
+      <p class="panel empty-note">No hubo gastos en este periodo.</p>
+    }
+  </section>
+</div>
+
+<section>
+  <h2 class="subtitle">Inventario</h2>
+  <dl class="panel figures">
+    <div>
+      <dt>Productos</dt>
+      <dd>{{ r.inventory.products | number }}</dd>
+    </div>
+    <div>
+      <dt>Piezas en existencia</dt>
+      <dd>{{ r.inventory.units | number }}</dd>
+    </div>
+    <div>
+      <dt>Vale al costo</dt>
+      <dd>{{ r.inventory.atCost | currency }}</dd>
+    </div>
+    <div>
+      <dt>Vale a precio de venta</dt>
+      <dd>{{ r.inventory.atPrice | currency }}</dd>
+    </div>
+    <div>
+      <dt>Por agotarse</dt>
+      <dd>
+        <a routerLink="/inventory" [queryParams]="{ low: 1 }">{{ r.inventory.low | number }}</a>
+      </dd>
+    </div>
+    <div>
+      <dt>Agotados</dt>
+      <dd>{{ r.inventory.out | number }}</dd>
+    </div>
+    <div>
+      <dt>Piezas que entraron en el periodo</dt>
+      <dd>{{ r.inventory.bought | number }}</dd>
+    </div>
+    <div>
+      <dt>Piezas que salieron en el periodo</dt>
+      <dd>{{ r.inventory.sold | number }}</dd>
+    </div>
+  </dl>
+  @if (r.inventory.categories.length) {
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Categoría</th>
+            <th scope="col" class="number">Productos</th>
+            <th scope="col" class="number">Piezas</th>
+            <th scope="col" class="number">Vale al costo</th>
+            <th scope="col" class="number">Vale a precio de venta</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of r.inventory.categories; track c.name) {
+            <tr>
+              <td>{{ c.name }}</td>
+              <td class="number">{{ c.products | number }}</td>
+              <td class="number">{{ c.units | number }}</td>
+              <td class="number">{{ c.atCost | currency }}</td>
+              <td class="number">{{ c.atPrice | currency }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <p class="note">
+    La existencia y lo que vale son los de hoy; las piezas que entraron y salieron son las del
+    periodo.
+  </p>
+</section>
+
+<section>
+  <h2 class="subtitle">Pedidos</h2>
+  <dl class="panel figures">
+    <div>
+      <dt>Nuevos</dt>
+      <dd>{{ r.orders.created | number }}</dd>
+    </div>
+    <div>
+      <dt>Entregados</dt>
+      <dd>{{ r.orders.delivered | number }}</dd>
+    </div>
+    <div>
+      <dt>Cancelados</dt>
+      <dd>{{ r.orders.canceled | number }}</dd>
+    </div>
+    <div>
+      <dt>Por entregar a la fecha</dt>
+      <dd>
+        <a routerLink="/orders">{{ p.openOrders | number }}</a>
+      </dd>
+    </div>
+  </dl>
+</section>

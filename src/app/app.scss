@@ -87,6 +87,21 @@ main {
   padding: 2rem 1.5rem;
 }
 
+// A thin line at the bottom with the version.
+footer {
+  padding: 0.25rem 1.5rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+// On the home page it goes on the dark background.
+:host:has(main > .home) footer {
+  padding-top: 0.75rem;
+  background: var(--brand);
+  color: #c3c9e6;
+}
+
 :host {
   --tabs-height: 3.75rem;
 }
@@ -123,7 +138,12 @@ main {
   }
 
   main {
-    padding: 1rem 0.85rem calc(var(--tabs-height) + env(safe-area-inset-bottom) + 1.25rem);
+    padding: 1rem 0.85rem 1.25rem;
+  }
+
+  // Above the tabs.
+  footer {
+    padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom) + 0.75rem);
   }
 
   .tabs {
@@ -218,5 +238,20 @@ main {
 
       padding: 0.6rem;
     }
+  }
+}
+
+// On paper, only the page.
+@media print {
+  header,
+  .tabs,
+  .sheet,
+  .sheet-backdrop {
+    display: none;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
   }
 }

@@ -14,7 +14,12 @@ export function minuteOf(date: Date): string {
 
 /** The day that comes before another. */
 export function dayBefore(day: string): string {
-  return new Date(Date.parse(day) - ONE_DAY).toISOString().slice(0, 10);
+  return addDays(day, -1);
+}
+
+/** The day that many days after another; before it if `days` is negative. */
+export function addDays(day: string, days: number): string {
+  return new Date(Date.parse(day) + days * ONE_DAY).toISOString().slice(0, 10);
 }
 
 /** Whether it is a time of day, as `HH:mm`. */

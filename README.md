@@ -3,7 +3,7 @@
 Sales, orders, inventory and cash system for the store. It runs in the browser, on the computer or the phone, and
 stores everything in MongoDB. The screens are in Spanish.
 
-**Version 1.1.0**: see [CHANGELOG.md](CHANGELOG.md).
+**Version 1.2.0**: see [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
 
@@ -12,6 +12,8 @@ stores everything in MongoDB. The screens are in Spanish.
   over later, as an order.
 - **Orders** with deposits, delivery dates, partial deliveries and reserved stock.
 - **Inventory** with merchandise purchases, a shopping list and barcode labels.
+- **Reports** for any period: sales, profit, expenses, merchandise bought, money, inventory, best
+  sellers and best customers, in Excel or printed.
 - **Customers**, **discounts**, daily **cash cut**, change **history** and automatic **backups**.
 
 ## Getting started

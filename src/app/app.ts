@@ -25,6 +25,7 @@ import { Bell } from './notifications/bell/bell';
 import { Tooltip } from './tooltip';
 import { Notifications } from './notifications/notifications';
 import { watchTables } from './table-labels';
+import { VERSION } from './version';
 
 interface Section {
   path: string;
@@ -64,6 +65,7 @@ export class App {
     { path: '/customers', name: 'Clientes', icon: 'customers', color: '#f07818' },
     { path: '/discounts', name: 'Descuentos', icon: 'discount', color: '#f03030' },
     { path: '/cash', name: 'Caja', icon: 'cash', color: '#24a32b' },
+    { path: '/reports', name: 'Reportes', icon: 'report', color: '#d18f00' },
     { path: '/history', name: 'Historial', icon: 'history', color: '#f5348c' },
     { path: '/backups', name: 'Respaldos', icon: 'backup', color: '#1f8fe0' },
   ];
@@ -73,6 +75,7 @@ export class App {
     ...this.sections.slice(0, 3),
   ];
   protected readonly more = this.sections.slice(3);
+  protected readonly version = VERSION;
   protected readonly status = signal<'loading' | 'ready' | 'offline'>('loading');
   protected readonly moreOpen = signal(false);
   private readonly url = toSignal(
