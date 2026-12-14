@@ -19,7 +19,7 @@ import { ContactList } from '../contact-list/contact-list';
 import { DeliverOrder } from '../deliver-order/deliver-order';
 import { byDeliveryDate, deliveryStatus } from '../delivery';
 import { DeliveryBadge } from '../delivery-badge';
-import { isOpen, Order, ORDER_STATUSES, orderBalance, orderStatus } from '../order';
+import { isOpen, Order, ORDER_STATUSES, orderBalance, orderStatus, pendingTotal } from '../order';
 import { OrderMessageLink } from '../order-message-link';
 import { OrdersService } from '../orders.service';
 import { OrderStatusBadge } from '../status-badge';
@@ -82,8 +82,8 @@ export class OrderList {
     const open = this.open();
     const late = open.filter((o) => deliveryStatus(o, this.now()) === 'overdue');
     return [
-      { name: 'Por entregar', ...sumOrders(open, (o) => o.total) },
-      { name: 'Atrasados', ...sumOrders(late, (o) => o.total) },
+      { name: 'Por entregar', ...sumOrders(open, pendingTotal) },
+      { name: 'Atrasados', ...sumOrders(late, pendingTotal) },
       { name: 'Falta por cobrar', ...sumOrders(open, orderBalance) },
     ];
   });

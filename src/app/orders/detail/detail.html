@@ -10,6 +10,8 @@
         <span class="badge success">Entregado</span>
       } @else if (o.readyAt) {
         <span class="badge success">Listo para entregar</span>
+      } @else if (o.deliveries?.length) {
+        <span class="badge info">Entregado en parte</span>
       } @else {
         <span class="badge info">Por preparar</span>
       }
@@ -89,7 +91,7 @@
       </dd>
     </div>
     <div>
-      <dt>Entrega</dt>
+      <dt>{{ isOpen(o) && o.deliveries?.length ? 'Entrega de lo que falta' : 'Entrega' }}</dt>
       <dd class="due">
         @if (o.deliveryDate && o.deliveryTime) {
           {{ o.deliveryDate + 'T' + o.deliveryTime | date: 'd MMM y, h:mm a' }}
@@ -131,9 +133,19 @@
       }
     }
     @if (isOpen(o)) {
+      @if (o.deliveries?.length) {
+        <div>
+          <dt>Ya entregado</dt>
+          <dd>{{ deliveredAmount(o) | currency }}</dd>
+        </div>
+        <div>
+          <dt>Falta por entregar</dt>
+          <dd>{{ pendingTotal(o) | currency }}</dd>
+        </div>
+      }
       <div>
-        <dt>Anticipo</dt>
-        <dd>{{ amountDeposited(o) | currency }}</dd>
+        <dt>{{ o.deliveries?.length ? 'Anticipo sin usar' : 'Anticipo' }}</dt>
+        <dd>{{ amountLeftDeposited(o) | currency }}</dd>
       </div>
       <div>
         <dt>Falta por pagar</dt>
@@ -147,23 +159,25 @@
         <dt>Entregado el</dt>
         <dd>{{ d.date | date: 'd MMM y, h:mm a' }}</dd>
       </div>
-      <div>
-        <dt>Venta</dt>
-        <dd>
-          <a [routerLink]="['/sales', d.sale.id]">{{ d.sale.folio }}</a>
-        </dd>
-      </div>
+      @if (!(o.deliveries && o.deliveries.length > 1)) {
+        <div>
+          <dt>Venta</dt>
+          <dd>
+            <a [routerLink]="['/sales', d.sale.id]">{{ d.sale.folio }}</a>
+          </dd>
+        </div>
+      }
     }
     @if (o.cancellation; as c) {
       <div>
         <dt>Cancelado el</dt>
         <dd>{{ c.date | date: 'd MMM y, h:mm a' }}</dd>
       </div>
-      @if (amountDeposited(o) > 0) {
+      @if (amountLeftDeposited(o) > 0) {
         <div>
-          <dt>Anticipo</dt>
+          <dt>{{ o.deliveries?.length ? 'Anticipo sin usar' : 'Anticipo' }}</dt>
           <dd>
-            {{ amountDeposited(o) | currency }}
+            {{ amountLeftDeposited(o) | currency }}
             {{ c.refunded ? '(se devolvió)' : '(no se devolvió)' }}
           </dd>
         </div>
@@ -184,6 +198,9 @@
           <th scope="col">Producto</th>
           <th scope="col">SKU</th>
           <th scope="col" class="number">Cantidad</th>
+          @if (o.deliveries?.length) {
+            <th scope="col" class="number">Entregado</th>
+          }
           <th scope="col" class="number">Precio</th>
           <th scope="col" class="number">Importe</th>
         </tr>
@@ -216,6 +233,9 @@
                 </div>
               }
             </td>
+            @if (o.deliveries?.length) {
+              <td class="number">{{ deliveredQuantity(o, l.productId) | number }}</td>
+            }
             <td class="number">{{ l.price | currency }}</td>
             <td class="number">{{ amount(l) | currency }}</td>
           </tr>
@@ -224,17 +244,20 @@
       <tfoot>
         @if (o.discount; as d) {
           <tr>
-            <th scope="row" colspan="3">Subtotal</th>
+            <th scope="row" [attr.colspan]="o.deliveries?.length ? 4 : 3">Subtotal</th>
             <td class="number" colspan="2">{{ subtract(o.total, -d.amount) | currency }}</td>
           </tr>
           <tr class="discount">
-            <th scope="row" colspan="3">{{ discountText(d) }}</th>
+            <th scope="row" [attr.colspan]="o.deliveries?.length ? 4 : 3">{{ discountText(d) }}</th>
             <td class="number" colspan="2">−{{ d.amount | currency }}</td>
           </tr>
         }
         <tr>
           <th scope="row" colspan="2">Total</th>
           <td class="number">{{ countItems(o.lines) | number }}</td>
+          @if (o.deliveries?.length) {
+            <td class="number">{{ countDelivered(o) | number }}</td>
+          }
           <td class="number" colspan="2">
             <strong>{{ o.total | currency }}</strong>
           </td>
@@ -242,6 +265,34 @@
       </tfoot>
     </table>
   </div>
+
+  @if (o.deliveries?.length) {
+    <h2 class="subtitle">Entregas</h2>
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Productos</th>
+            <th scope="col">Venta</th>
+            <th scope="col" class="number">Importe</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of o.deliveries; track d.sale.id) {
+            <tr>
+              <td class="nowrap">{{ d.date | date: 'd MMM y, h:mm a' }}</td>
+              <td>{{ deliveredText(o, d) }}</td>
+              <td class="nowrap">
+                <a class="folio" [routerLink]="['/sales', d.sale.id]">{{ d.sale.folio }}</a>
+              </td>
+              <td class="number">{{ d.amount | currency }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 
   @if (o.deposits?.length) {
     <h2 class="subtitle">Anticipos</h2>
@@ -265,14 +316,18 @@
               <td class="number">{{ d.amount | currency }}</td>
               @if (isOpen(o)) {
                 <td class="number">
-                  <button
-                    appIconButton
-                    icon="delete"
-                    tooltip="Quitar anticipo"
-                    [label]="'Quitar el anticipo de ' + (d.amount | currency)"
-                    class="danger remove"
-                    (click)="confirmRemove(d)"
-                  ></button>
+                  @if (canRemove(o, d)) {
+                    <button
+                      appIconButton
+                      icon="delete"
+                      tooltip="Quitar anticipo"
+                      [label]="'Quitar el anticipo de ' + (d.amount | currency)"
+                      class="danger remove"
+                      (click)="confirmRemove(d)"
+                    ></button>
+                  } @else {
+                    <span class="note">Usado en una entrega</span>
+                  }
                 </td>
               }
             </tr>
@@ -311,11 +366,16 @@
 
 <app-dialog #dialog heading="¿Cancelar este pedido?" describedBy="cancel-text">
   <p id="cancel-text">
-    El pedido <strong>{{ order()?.folio }}</strong> ya no se entregará. Esta acción no se puede
-    deshacer.
+    @if (order()?.deliveries?.length) {
+      Lo que falta del pedido <strong>{{ order()?.folio }}</strong> ya no se entregará; lo entregado
+      queda vendido. Esta acción no se puede deshacer.
+    } @else {
+      El pedido <strong>{{ order()?.folio }}</strong> ya no se entregará. Esta acción no se puede
+      deshacer.
+    }
   </p>
   @if (order(); as o) {
-    @if (amountDeposited(o) > 0) {
+    @if (amountLeftDeposited(o) > 0) {
       <label class="check">
         <input
           #refundField
@@ -323,7 +383,7 @@
           [checked]="refund()"
           (change)="refund.set(refundField.checked)"
         />
-        Se le devuelve su anticipo de {{ amountDeposited(o) | currency }}
+        Se le devuelve su anticipo de {{ amountLeftDeposited(o) | currency }}
       </label>
     }
   }

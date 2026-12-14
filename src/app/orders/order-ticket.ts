@@ -12,7 +12,14 @@ import {
 } from '../downloads/ticket';
 import { amount, countItems, discountText, subtract } from '../sales/sale';
 import { timeText } from './delivery';
-import { amountDeposited, isOpen, Order, orderBalance } from './order';
+import {
+  amountDeposited,
+  amountLeftDeposited,
+  deliveredQuantity,
+  isOpen,
+  Order,
+  orderBalance,
+} from './order';
 
 /** An order's receipt. */
 export function orderTicket(order: Order, locale: string): Ticket {
@@ -31,11 +38,18 @@ export function orderTicket(order: Order, locale: string): Ticket {
     ...(deliveryDate ? spread('Fecha de entrega', dayText(deliveryDate)) : []),
     ...(deliveryTime ? spread('Hora de entrega', timeText(deliveryTime, locale)) : []),
     ...(order.delivery ? spread('Entregado', dayText(order.delivery.date)) : []),
+    ...(isOpen(order) && order.deliveries?.length
+      ? [BLANK, ...centered('*** ENTREGADO EN PARTE ***', true)]
+      : []),
     SEPARATOR,
-    ...lines.flatMap((l) => [
-      ...wrap(l.name).map((text) => ({ text })),
-      ...spread(`  ${numberText(l.quantity)} x ${money(l.price)}`, money(amount(l))),
-    ]),
+    ...lines.flatMap((l) => {
+      const handed = order.deliveries?.length ? deliveredQuantity(order, l.productId) : 0;
+      return [
+        ...wrap(l.name).map((text) => ({ text })),
+        ...spread(`  ${numberText(l.quantity)} x ${money(l.price)}`, money(amount(l))),
+        ...(handed ? [{ text: `  Entregado: ${numberText(handed)}` }] : []),
+      ];
+    }),
     SEPARATOR,
     ...spread('Artículos', numberText(countItems(lines))),
     ...(discount
@@ -46,7 +60,21 @@ export function orderTicket(order: Order, locale: string): Ticket {
         ]
       : []),
     ...spread('TOTAL', money(total), true),
-    ...(order.deposits?.length ? spread('Anticipo', money(amountDeposited(order))) : []),
+    ...(order.deposits?.length && !order.deliveries?.length
+      ? spread('Anticipo', money(amountDeposited(order)))
+      : []),
+    ...(isOpen(order) && order.deliveries?.length && amountLeftDeposited(order)
+      ? spread('Anticipo sin usar', money(amountLeftDeposited(order)))
+      : []),
+    ...(order.deliveries?.length
+      ? [
+          SEPARATOR,
+          ...centered('Entregas'),
+          ...order.deliveries.flatMap((d) =>
+            spread(`${dayText(d.date)} · ${d.sale.folio}`, money(d.amount)),
+          ),
+        ]
+      : []),
     ...(isOpen(order) ? spread('Falta por pagar', money(orderBalance(order)), true) : []),
     ...(notes ? [SEPARATOR, ...wrap(`Notas: ${notes}`).map((text) => ({ text }))] : []),
     SEPARATOR,
