@@ -34,6 +34,10 @@ follow [Semantic Versioning](https://semver.org/).
   one container on the store's server, published in the Tailscale network with `tailscale serve`.
   It reads its settings from Infisical's API with the server's own machine identity. `npm run
 serve` serves the built app together with the service. See `docs/deployment.md`.
+- **Phone layout.** On narrow screens (up to 48rem) the page fills the screen: the top menu
+  becomes a bar of tabs at the bottom (Inicio, Ventas, Pedidos, Inventario and «Más» for the rest),
+  tables turn into cards with a label on each value, dialogs open as sheets from the bottom, and
+  summaries and filters stack. The computer view does not change.
 
 ### Changed
 

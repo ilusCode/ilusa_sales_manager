@@ -142,7 +142,8 @@ flowchart TD
 
 ## Current scope
 
-- Built for the **computer**; the phone version will be a separate app.
+- Built for the **computer**, and it also fits phones: on narrow screens it uses tabs at the
+  bottom, cards instead of tables and dialogs from the bottom.
 - For **a single computer**: the service only serves `localhost`. Using it from other devices will
   need publishing it on a server with protected access.
 - No users or passwords inside the app. Whoever opens the page can do everything.

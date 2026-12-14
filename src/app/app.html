@@ -1,6 +1,6 @@
 <header>
-  <a class="brand" routerLink="/">Ilusia</a>
-  <nav aria-label="Principal">
+  <a class="brand" routerLink="/" (click)="moreOpen.set(false)">Ilusia</a>
+  <nav class="sections" aria-label="Principal">
     @for (s of sections; track s.path) {
       <a [routerLink]="s.path" routerLinkActive="active">
         <span class="tile" [style.--tile]="s.color">
@@ -40,5 +40,44 @@
     }
   }
 </main>
+@if (moreOpen()) {
+  <div class="sheet-backdrop" (click)="moreOpen.set(false)"></div>
+  <nav class="sheet" aria-label="Más secciones">
+    @for (s of more; track s.path) {
+      <a [routerLink]="s.path" routerLinkActive="active" (click)="moreOpen.set(false)">
+        <span class="tile" [style.--tile]="s.color"><app-icon [name]="s.icon" /></span>
+        {{ s.name }}
+      </a>
+    }
+  </nav>
+}
+<!-- Only on the phone: the main sections at the bottom of the screen. -->
+<nav class="tabs" aria-label="Secciones">
+  @for (s of tabs; track s.path) {
+    <a
+      [routerLink]="s.path"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: s.path === '/' }"
+      (click)="moreOpen.set(false)"
+    >
+      <span class="tile" [style.--tile]="s.color">
+        <app-icon [name]="s.icon" />
+        @if (s.alerts?.count(); as count) {
+          <span class="count" role="img" [attr.aria-label]="s.alerts?.text()">{{ count }}</span>
+        }
+      </span>
+      {{ s.name }}
+    </a>
+  }
+  <button
+    type="button"
+    [class.active]="moreOpen() || inMore()"
+    [attr.aria-expanded]="moreOpen()"
+    (click)="moreOpen.set(!moreOpen())"
+  >
+    <span class="tile" style="--tile: #5a6575"><app-icon name="menu" /></span>
+    Más
+  </button>
+</nav>
 <app-notifications />
 <app-tooltip />

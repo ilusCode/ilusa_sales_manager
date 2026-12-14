@@ -241,6 +241,12 @@ Every module follows the same pattern:
 - Each component's `.scss` only holds what makes it different. Those styles win over the global
   ones.
 
+- **Phone layout:** the rules under `@media (max-width: 48rem)` in `src/styles.scss` and
+  `src/app/app.scss` turn tables into cards, dialogs into bottom sheets and the top menu into
+  bottom tabs. `src/app/table-labels.ts` (`watchTables`) copies each column name into a
+  `data-label` on its cells, so each card shows what each value is. A table with the `own-layout`
+  class keeps its own phone layout.
+
 The colors come from the logo: `--brand`, `--brand-gradient` and `--brand-purple`, in `:root`.
 
 ## Technologies

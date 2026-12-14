@@ -7,6 +7,10 @@ The top menu has: Ventas (sales), Pedidos (orders), Inventario (inventory), Clie
 Descuentos (discounts), Caja (cash), Historial (history) and Respaldos (backups). The bell on the
 right gathers the alerts.
 
+On a phone (screens up to 48rem wide) the menu moves to tabs at the bottom: Inicio (home), Ventas,
+Pedidos, Inventario and «Más» (more), which opens a sheet with the other sections. Tables become
+cards, with each value under its column name, and dialogs open from the bottom of the screen.
+
 ## Home
 
 Shows the logo and the **day summary**:
