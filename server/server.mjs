@@ -1,11 +1,24 @@
 import { createServer } from 'node:http';
+import { isIP } from 'node:net';
 import { createBackups } from './backups.mjs';
 import { createDatabase, InvalidData } from './database.mjs';
 
 const MEGABYTE = 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 
-/** Service that connects the app to MongoDB. It only serves this computer. */
+/**
+ * Whether a request for that host can be served: this computer by its name, or any address. Keeps
+ * other web pages from using the service through a domain pointing to this computer; a request to
+ * an address, such as the one of the app on the store's network, cannot come from one.
+ */
+export function allowedHost(hostname) {
+  return (
+    ['localhost', '127.0.0.1', '[::1]'].includes(hostname) ||
+    isIP(hostname.replace(/^\[|\]$/g, '')) > 0
+  );
+}
+
+/** Service that connects the app to MongoDB. It only listens on this computer. */
 export function startServer({ uri, port, prefix, backupFolder }) {
   const database = createDatabase(uri, prefix);
   const backups = createBackups(database, backupFolder);
@@ -71,8 +84,7 @@ export function startServer({ uri, port, prefix, backupFolder }) {
   const server = createServer(async (request, response) => {
     try {
       const { hostname, pathname } = new URL(request.url, `http://${request.headers.host}`);
-      // Keeps other web pages from using the service through a domain pointing to this computer.
-      if (!['localhost', '127.0.0.1', '[::1]'].includes(hostname)) {
+      if (!allowedHost(hostname)) {
         return send(response, 403, { error: 'Not allowed.' });
       }
       const [, api, resource, id] = pathname.split('/');
