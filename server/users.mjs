@@ -79,6 +79,8 @@ export function createUsers(collection, now = () => new Date()) {
   const users = () => collection('users');
   const sessions = () => collection('sessions');
 
+  const activeAdmins = () => users().countDocuments({ role: 'admin', active: true });
+
   async function endSessions(userId, exceptToken) {
     const filter = { userId };
     if (exceptToken) filter._id = { $ne: tokenHash(exceptToken) };
@@ -165,6 +167,15 @@ export function createUsers(collection, now = () => new Date()) {
       if (!Object.keys(update).length) return publicUser(current);
       update.updatedAt = now();
       await users().updateOne({ _id: id }, { $set: update });
+      // Checked again after saving: two administrators turning each other off at the same time
+      // both pass the check above. Then both changes are undone.
+      if (('role' in update || 'active' in update) && !(await activeAdmins())) {
+        await users().updateOne(
+          { _id: id },
+          { $set: { role: current.role, active: current.active } },
+        );
+        throw new UserError('last-admin', 'There must be at least one active administrator.');
+      }
       if ('role' in update || 'active' in update || 'passwordHash' in update) {
         await endSessions(id);
       }
@@ -222,17 +233,28 @@ export function createUsers(collection, now = () => new Date()) {
 }
 
 /**
- * Records who made each new history entry: the name of the user saving it. Entries that already
- * existed keep the name they had.
+ * Prepares the history entries of a save: the history only grows. New entries get who saved them,
+ * by name and user name, whatever the screen sent; entries that already exist are left as they
+ * are, and none is removed. So nobody can change or erase what was recorded.
  */
-export function stampHistory(changes, name, previous) {
-  const saved = changes?.history?.save;
-  if (!Array.isArray(saved)) return changes;
-  const stamped = saved.map((entry) => {
-    if (typeof entry !== 'object' || entry === null || typeof entry.id !== 'string') return entry;
-    const { user, ...rest } = entry;
-    const who = previous.has(entry.id) ? previous.get(entry.id) : name;
-    return who === undefined ? rest : { ...rest, user: who };
+export function stampHistory(changes, user, existing) {
+  const history = changes?.history;
+  if (!history || !Array.isArray(history.save)) return changes;
+  const save = [];
+  const orders = [];
+  history.save.forEach((entry, i) => {
+    if (typeof entry !== 'object' || entry === null || typeof entry.id !== 'string') {
+      save.push(entry);
+      orders.push(history.orders?.[i]);
+      return;
+    }
+    if (existing.has(entry.id)) return;
+    const { user: _user, username: _username, ...rest } = entry;
+    save.push({ ...rest, user: user.name, username: user.username });
+    orders.push(history.orders?.[i]);
   });
-  return { ...changes, history: { ...changes.history, save: stamped } };
+  const stamped = { ...history, save, remove: [] };
+  if (history.orders) stamped.orders = orders;
+  else delete stamped.orders;
+  return { ...changes, history: stamped };
 }

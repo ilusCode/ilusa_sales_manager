@@ -199,29 +199,41 @@ test('knows when a change would leave no active administrator', () => {
   assert.equal(leavesNoAdmin(list, 'c', { active: true }), false);
 });
 
-test('new history entries carry who saved them; earlier ones keep theirs', () => {
+test('two administrators turning each other off at once leave one active', async () => {
+  const { users } = setup();
+  const ana = await users.create(ADMIN);
+  const luis = await users.create({ ...EMPLOYEE, role: 'admin' });
+  const results = await Promise.allSettled([
+    users.update(luis.id, { active: false }, ana),
+    users.update(ana.id, { active: false }, luis),
+  ]);
+  assert.ok(results.some((r) => r.status === 'rejected' && r.reason.code === 'last-admin'));
+  const admins = (await users.list()).filter((u) => u.role === 'admin' && u.active);
+  assert.ok(admins.length >= 1);
+});
+
+test('the history only grows: new entries carry who saved them, nothing else changes', () => {
   const changes = {
     products: { save: [{ id: 'p' }], remove: [] },
     history: {
       save: [
-        { id: 'new', type: 'sale', user: 'Alguien más' },
+        { id: 'new', type: 'sale', user: 'Alguien más', username: 'otro' },
         { id: 'old', type: 'add', user: 'Cambiado' },
-        { id: 'older', type: 'add' },
+        { id: 'other', type: 'add' },
       ],
-      remove: [],
+      remove: ['older'],
+      orders: [1, 2, 3],
     },
   };
-  const previous = new Map([
-    ['old', 'Luis'],
-    ['older', undefined],
-  ]);
-  const stamped = stampHistory(changes, 'Ana', previous);
+  const ana = { id: 'a', name: 'Ana', username: 'ana' };
+  const stamped = stampHistory(changes, ana, new Set(['old']));
   assert.deepEqual(stamped.history.save, [
-    { id: 'new', type: 'sale', user: 'Ana' },
-    { id: 'old', type: 'add', user: 'Luis' },
-    { id: 'older', type: 'add' },
+    { id: 'new', type: 'sale', user: 'Ana', username: 'ana' },
+    { id: 'other', type: 'add', user: 'Ana', username: 'ana' },
   ]);
+  assert.deepEqual(stamped.history.orders, [1, 3]);
+  assert.deepEqual(stamped.history.remove, []);
   assert.equal(stamped.products, changes.products);
-  assert.equal(stampHistory({ products: changes.products }, 'Ana', new Map()).history, undefined);
-  assert.equal(stampHistory(undefined, 'Ana', new Map()), undefined);
+  assert.equal(stampHistory({ products: changes.products }, ana, new Set()).history, undefined);
+  assert.equal(stampHistory(undefined, ana, new Set()), undefined);
 });

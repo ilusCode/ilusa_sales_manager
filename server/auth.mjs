@@ -99,22 +99,101 @@ export function readCookie(header) {
 
 /**
  * Counts the failed attempts of each key, such as a user name: after `max` within `windowMs`, it
- * must wait until the oldest one is that old.
+ * must wait until the oldest one is that old. Keys with no recent attempts are forgotten, so made-up
+ * names do not fill the memory.
  */
 export function createLimiter({ max = 5, windowMs = 15 * 60 * 1000, now = () => Date.now() } = {}) {
   const failures = new Map();
   const recent = (key) => (failures.get(key) ?? []).filter((time) => time > now() - windowMs);
+  function sweep() {
+    for (const key of failures.keys()) if (!recent(key).length) failures.delete(key);
+  }
   return {
     /** Milliseconds to wait before trying again, or 0. */
     wait(key) {
       const times = recent(key);
+      if (!times.length) failures.delete(key);
       return times.length < max ? 0 : times[0] + windowMs - now();
     },
     failed(key) {
-      failures.set(key, [...recent(key), now()]);
+      if (failures.size >= 10_000) sweep();
+      failures.set(key, [...recent(key), now()].slice(-max));
     },
     succeeded(key) {
       failures.delete(key);
     },
+    /** Takes back the last attempt counted, which turned out right. */
+    undo(key) {
+      const times = recent(key).slice(0, -1);
+      if (times.length) failures.set(key, times);
+      else failures.delete(key);
+    },
+    /** How many keys it remembers, for the tests. */
+    get size() {
+      return failures.size;
+    },
   };
+}
+
+/**
+ * The limits on signing in. Each attempt counts as failed before the password is checked, so many
+ * attempts sent at once cannot slip in before the first one fails. The limits:
+ *
+ * - 5 per user name from one device: guessing someone's password.
+ * - 20 from one device, whatever the user names: trying one password on every user.
+ * - 50 per user name from all devices together: guessing from several devices.
+ *
+ * Someone else's wrong attempts only lock a user out from their own device, until the third limit.
+ */
+export function createSignInLimits(now) {
+  const byDeviceAndUser = createLimiter({ max: 5, now });
+  const byDevice = createLimiter({ max: 20, now });
+  const byUser = createLimiter({ max: 50, now });
+  const keys = (device, username) => {
+    const user = String(username ?? '')
+      .trim()
+      .toLowerCase()
+      .slice(0, 64);
+    return [
+      [byDeviceAndUser, `${device} ${user}`],
+      [byDevice, device],
+      [byUser, user],
+    ];
+  };
+  return {
+    /** Milliseconds to wait, or 0 after counting this attempt as failed until it succeeds. */
+    attempt(device, username) {
+      const all = keys(device, username);
+      const wait = Math.max(...all.map(([limiter, key]) => limiter.wait(key)));
+      if (wait > 0) return wait;
+      for (const [limiter, key] of all) limiter.failed(key);
+      return 0;
+    },
+    /**
+     * The right password: forgets this user's failures, and takes back this attempt from the
+     * device's, whose earlier failures stay, so a valid account cannot be used to start over.
+     */
+    succeeded(device, username) {
+      const [[deviceAndUser, first], [byDevice, second], [user, third]] = keys(device, username);
+      deviceAndUser.succeeded(first);
+      byDevice.undo(second);
+      user.succeeded(third);
+    },
+  };
+}
+
+/**
+ * Which device a request comes from. The service only listens on this computer, so a request
+ * from it either is the device itself or comes through `tailscale serve` or `ng serve`, which add
+ * the device's address last in `X-Forwarded-For`. That header is only believed from this computer.
+ */
+export function deviceOf(request) {
+  const address = request.socket?.remoteAddress ?? '';
+  const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(address);
+  const forwarded = String(request.headers?.['x-forwarded-for'] ?? '')
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .at(-1);
+  return local && forwarded ? forwarded : address;
 }
