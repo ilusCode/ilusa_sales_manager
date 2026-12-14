@@ -26,6 +26,8 @@ await startServer({
   backupFolder: resolve(process.env.BACKUP_FOLDER || 'backups/auto'),
   filesApi: process.env.FILES_API_URL || undefined,
   backupsApi: process.env.BACKUPS_API_URL || undefined,
+  // Here the app is served over plain HTTP; the session cookie must still travel.
+  secureCookies: false,
 });
 
 const { MONGODB_URI: _, ...env } = process.env;

@@ -93,6 +93,21 @@ export function createDatabase(uri, prefix = '') {
   return {
     close: () => client.close(),
 
+    /** A collection outside the app's data, such as the users. */
+    collection,
+
+    /** Who made each of those history entries that already exist, by id. */
+    historyUsers: async (entries) => {
+      const ids = Array.isArray(entries)
+        ? entries.map((e) => e?.id).filter((id) => typeof id === 'string')
+        : [];
+      if (!ids.length) return new Map();
+      const found = await collection('history')
+        .find({ _id: { $in: ids } }, { projection: { user: 1 } })
+        .toArray();
+      return new Map(found.map((e) => [e._id, e.user]));
+    },
+
     revision: () => enqueue(prepare),
 
     /** Everything stored, in the order it was added. */
