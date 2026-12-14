@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
+import { BackupsApiUnavailable, createBackupsApi } from './backups-api.mjs';
 import { createBackups } from './backups.mjs';
 import { createDatabase, InvalidData } from './database.mjs';
 import { createFilesApi, FilesApiUnavailable } from './files-api.mjs';
@@ -41,10 +42,13 @@ export function startServer({
   host = '127.0.0.1',
   staticFolder,
   filesApi,
+  backupsApi,
 }) {
   const database = createDatabase(uri, prefix);
   const files = filesApi ? createFilesApi(filesApi) : null;
-  const backups = createBackups(database, backupFolder);
+  // With the backups API, it makes the backups; this service only passes the requests on.
+  const remoteBackups = backupsApi ? createBackupsApi(backupsApi) : null;
+  const backups = remoteBackups ? null : createBackups(database, backupFolder);
   /** The open tabs, to notify them when the data changes. */
   const tabs = new Set();
 
@@ -60,17 +64,35 @@ export function startServer({
       for (const tab of tabs) notify(tab, newRevision);
     },
 
-    'GET /api/backups': async (_, response) => send(response, 200, await backups.list()),
+    'GET /api/backups': async (_, response) => {
+      if (remoteBackups) {
+        const { status, body } = await remoteBackups.list();
+        return send(response, status, body);
+      }
+      send(response, 200, await backups.list());
+    },
 
     'POST /api/backups': async (request, response) => {
       requireType(request, ['application/json']);
+      if (remoteBackups) {
+        const { status, body } = await remoteBackups.create();
+        return send(response, status, body);
+      }
       send(response, 200, { created: await backups.create() });
     },
 
     'POST /api/restore': async (request, response) => {
       requireType(request, ['application/json']);
       const { id } = parseBody(await readBody(request, MEGABYTE));
-      const revision = await backups.restore(id);
+      if (typeof id !== 'string') throw new InvalidData('The backup does not exist.');
+      let revision;
+      if (remoteBackups) {
+        const { status, body } = await remoteBackups.restore(id);
+        if (status !== 200) return send(response, status, body);
+        revision = body.revision;
+      } else {
+        revision = await backups.restore(id);
+      }
       send(response, 200, { revision });
       for (const tab of tabs) notify(tab, revision);
     },
@@ -131,6 +153,10 @@ export function startServer({
         console.error('No se pudo usar la API de fotos:', error.message);
         return send(response, 503, { error: 'The files API could not be used.' });
       }
+      if (error instanceof BackupsApiUnavailable) {
+        console.error('No se pudo usar la API de respaldos:', error.message);
+        return send(response, 503, { error: 'The backups API could not be used.' });
+      }
       console.error('Error en la base de datos:', error.message);
       send(response, 503, { error: 'The database could not be used.' });
     }
@@ -146,13 +172,13 @@ export function startServer({
         .cleanUpFiles()
         .then(() => console.log('Conectado a MongoDB.'))
         .catch((e) => console.error('No se pudo conectar a MongoDB:', e.message));
-      backups.start();
+      backups?.start();
       resolve({
         async close() {
           clearInterval(heartbeat);
           tabs.forEach((tab) => tab.end());
           server.close();
-          await backups.stop();
+          await backups?.stop();
           await database.close();
         },
       });

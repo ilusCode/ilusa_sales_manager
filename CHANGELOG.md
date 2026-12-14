@@ -5,6 +5,26 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-14
+
+### Added
+
+- **Backups through the backups API.** With `BACKUPS_API_URL` set, the service forwards the
+  «Respaldos» (backups) screen to a separate service, ilusia-backups-api (Python, FastAPI), which
+  makes the backups every 10 minutes and restores them, and makes none of its own. It writes the
+  same files in the same folder, so the backups made before keep working. Without it, nothing
+  changes.
+
+- **Repository.** A CI workflow runs the tests, the format check and the build on every push and
+  pull request. Contributing guide, security policy, code of conduct, issue and pull request
+  templates, and monthly dependency updates (Dependabot) for `develop`.
+
+### Changed
+
+- **On the server, the backups go through the backups API.** `compose.yaml` sets
+  `BACKUPS_API_URL`, so the backups API must run next to the app, as
+  [Running it on the server](docs/deployment.md) explains. It uses the same backups folder.
+
 ## [1.2.0] - 2026-12-14
 
 ### Added
@@ -137,6 +157,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.3.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.3.0
 [1.2.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.2.0
 [1.1.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.1.0
 [1.0.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.0.1

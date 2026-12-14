@@ -16,12 +16,16 @@ console.log(`Configuración tomada de ${source}.`);
 if (process.env.FILES_API_URL) {
   console.log(`Las fotos se guardan con la API de fotos en ${process.env.FILES_API_URL}.`);
 }
+if (process.env.BACKUPS_API_URL) {
+  console.log(`Los respaldos los hace la API de respaldos en ${process.env.BACKUPS_API_URL}.`);
+}
 
 await startServer({
   uri: process.env.MONGODB_URI,
   port: PORT,
   backupFolder: resolve(process.env.BACKUP_FOLDER || 'backups/auto'),
   filesApi: process.env.FILES_API_URL || undefined,
+  backupsApi: process.env.BACKUPS_API_URL || undefined,
 });
 
 const { MONGODB_URI: _, ...env } = process.env;

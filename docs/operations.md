@@ -96,6 +96,29 @@ photos saved before, the backups and restoring them work the same either way.
 
 Without `local.env`, or without that line, the service keeps the photos itself, as before.
 
+### Backups through the backups API
+
+The backups can be made by another separate service, **ilusia-backups-api** (Python, FastAPI),
+in a Kiri container on this computer at `127.0.0.1:4320`. It writes the same files in the same
+folder, with the same rules, so the backups made before can be listed and restored, and the
+service here can restore the ones it makes.
+
+1. In its folder, set `BACKUP_FOLDER` in `.env` to this computer's backup folder (the
+   `BACKUP_FOLDER` of Infisical, or `backups/auto` here). Start it with `./scripts/up.sh`, which
+   takes its Infisical keys from the Keychain and counts the days in this Mac's time zone.
+2. Add to `local.env`:
+
+   ```bash
+   BACKUPS_API_URL=http://127.0.0.1:4320
+   ```
+
+3. `npm start` says «Los respaldos los hace la API de respaldos en …». The service then makes no
+   backups of its own and forwards `/api/backups` and `/api/restore` to that API; the «Respaldos»
+   screen does not change. The API backs up every 10 minutes while its container runs, even with
+   the app closed.
+
+Without that line, the service makes the backups itself, as before.
+
 ## What happens on start
 
 ```mermaid
@@ -149,6 +172,7 @@ flowchart TD
 | None of the above, but nothing loads                   | That the Infisical server is on and this computer is connected to its network.               |
 | «Falta MONGODB_URI…»                                   | Add `MONGODB_URI` to Infisical (env dev), or to `config.env`.                                |
 | «No se pudo usar la API de fotos» in the console       | That the files API is running: `docker ps`, or start it with `./scripts/up.sh`.              |
+| «No se pudo usar la API de respaldos» in the console   | That the backups API is running: `docker ps`, or start it with `./scripts/up.sh`.            |
 | «No se pudo hacer el respaldo» in the console          | The connection to MongoDB dropped. It is retried in the next cycle.                          |
 | The scanner does not add products                      | That the scanner ends with Enter and no text field is focused (or use the search field).     |
 | Labels print misaligned                                | When printing the PDF, choose **actual size (100%)**, without fitting to the page.           |

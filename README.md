@@ -3,7 +3,7 @@
 Sales, orders, inventory and cash system for the store. It runs in the browser, on the computer or the phone, and
 stores everything in MongoDB. The screens are in Spanish.
 
-**Version 1.2.0**: see [CHANGELOG.md](CHANGELOG.md).
+**Version 1.3.0**: see [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
 
@@ -59,6 +59,11 @@ such as iCloud or an external drive, set `BACKUP_FOLDER` in Infisical (or in
 | `npx prettier --write src`  | Formats the code.                        |
 
 Code, comments, tests and docs are in English; on-screen text is in Spanish.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as
+[SECURITY.md](SECURITY.md) explains. Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

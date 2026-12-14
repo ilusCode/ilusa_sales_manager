@@ -29,6 +29,7 @@ flowchart LR
 ~/ilusia/
 ├── app/            the repository (git clone), with Dockerfile and compose.yaml
 ├── files-api/      the files API (ilusia-files-api), which keeps the photos
+├── backups-api/    the backups API (ilusia-backups-api), which makes the backups
 ├── infisical.env   the server's Infisical key, readable only by its owner
 └── backups/        the automatic backups
 ```
@@ -89,6 +90,22 @@ The commands use `kiri`, the server's container engine; `docker` works the same.
    It uses the same `infisical.env` key and the server's network, and listens only on
    `127.0.0.1:4310`. It keeps the photos in the same MongoDB collection, so nothing moves.
 
+6. **The backups API,** which makes the backups. The app's `compose.yaml` sets
+   `BACKUPS_API_URL=http://127.0.0.1:4320`, so it must be running, and the app makes no backups
+   of its own:
+
+   ```bash
+   git clone --branch main https://github.com/ilusCode/ilusia-backups-api.git ~/ilusia/backups-api
+   cd ~/ilusia/backups-api
+   sed -n 's/^ *project-id: */INFISICAL_PROJECT_ID=/p' ../app/.infisical.yaml > .env
+   echo INFISICAL_ENV=dev >> .env
+   ./scripts/up-server.sh
+   ```
+
+   It uses the same `infisical.env` key, the server's network and the same `backups` folder, and
+   listens only on `127.0.0.1:4320`. It runs as user 1000, like the app's container, so the
+   backups made before can still be listed and restored.
+
 ## Updating it
 
 The server runs the published version: the `main` branch, where each release lands. Work in
@@ -102,9 +119,10 @@ kiri compose up -d --build
 
 ## Common problems
 
-| Message in the log                                     | What to do                                                                  |
-| ------------------------------------------------------ | --------------------------------------------------------------------------- |
-| `No se pudo leer Infisical con la llave del servidor…` | Check `infisical.env`, and that the identity can read the project's `dev`.  |
-| `Falta MONGODB_URI…`                                   | The identity reads the project, but `dev` has no `MONGODB_URI`.             |
-| `No se pudo usar la API de fotos…`                     | Check the files API: `kiri ps`, or `./scripts/up-server.sh` in `files-api`. |
-| `No se pudo conectar a MongoDB…`                       | Check that MongoDB is running on the server.                                |
+| Message in the log                                     | What to do                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `No se pudo leer Infisical con la llave del servidor…` | Check `infisical.env`, and that the identity can read the project's `dev`.      |
+| `Falta MONGODB_URI…`                                   | The identity reads the project, but `dev` has no `MONGODB_URI`.                 |
+| `No se pudo usar la API de fotos…`                     | Check the files API: `kiri ps`, or `./scripts/up-server.sh` in `files-api`.     |
+| `No se pudo usar la API de respaldos…`                 | Check the backups API: `kiri ps`, or `./scripts/up-server.sh` in `backups-api`. |
+| `No se pudo conectar a MongoDB…`                       | Check that MongoDB is running on the server.                                    |
