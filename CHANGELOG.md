@@ -7,6 +7,12 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Backups through the backups API.** With `BACKUPS_API_URL` set, the service forwards the
+  «Respaldos» (backups) screen to a separate service, ilusia-backups-api (Python, FastAPI), which
+  makes the backups every 10 minutes and restores them, and makes none of its own. It writes the
+  same files in the same folder, so the backups made before keep working. Without it, nothing
+  changes.
+
 - **Repository.** A CI workflow runs the tests, the format check and the build on every push and
   pull request. Contributing guide, security policy, code of conduct, issue and pull request
   templates, and monthly dependency updates (Dependabot) for `develop`.

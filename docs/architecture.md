@@ -139,6 +139,15 @@ first. That API keeps the photos in the same `files` collection and with the sam
 and the cleanup of unused photos read them as before. If it cannot be reached, the routes answer
 `503`. Without `FILES_API_URL`, this service keeps them itself.
 
+**Backups:** with `BACKUPS_API_URL`, `GET /api/backups`, `POST /api/backups` and `POST /api/restore`
+are forwarded to the backups API (ilusia-backups-api, in Python) by
+[backups-api.mjs](../server/backups-api.mjs), and this service makes no backups of its own. The
+content type is still checked here first, and after a restore this service still notifies the
+open tabs. The API follows the same rules as [backups.mjs](../server/backups.mjs) and
+[database.mjs](../server/database.mjs): the same files, the same choice of which to keep, and
+restoring as a single save through the `state` revision, so both services can work on the
+database at the same time. If it cannot be reached, the routes answer `503`.
+
 On the server, `npm run serve` (`server/serve.mjs`) runs the same service, which also serves the
 built app, without `ng serve`: see [Running it on the server](deployment.md).
 
@@ -164,7 +173,8 @@ built app, without `ng serve`: see [Running it on the server](deployment.md).
 ## Backups
 
 [backups.mjs](../server/backups.mjs) copies the whole database every 10 minutes, but only if
-anything changed.
+anything changed. With `BACKUPS_API_URL`, the backups API does it instead, in the same way (see
+[Service API](#service-api)).
 
 ```mermaid
 flowchart TD
