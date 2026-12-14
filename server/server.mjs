@@ -7,14 +7,16 @@ const MEGABYTE = 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 
 /**
- * Whether a request for that host can be served: this computer by its name, or any address. Keeps
- * other web pages from using the service through a domain pointing to this computer; a request to
- * an address, such as the one of the app on the store's network, cannot come from one.
+ * Whether a request for that host can be served: this computer by its name, any address, or a
+ * name of the store's Tailscale network. Keeps other web pages from using the service through a
+ * domain pointing to this computer: a request to an address cannot come from one, and only
+ * Tailscale gives out names under `ts.net`.
  */
 export function allowedHost(hostname) {
   return (
     ['localhost', '127.0.0.1', '[::1]'].includes(hostname) ||
-    isIP(hostname.replace(/^\[|\]$/g, '')) > 0
+    isIP(hostname.replace(/^\[|\]$/g, '')) > 0 ||
+    hostname.endsWith('.ts.net')
   );
 }
 
