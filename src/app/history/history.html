@@ -24,7 +24,11 @@
   >
 } @else {
   <div class="filters">
-    <input appSearch [(query)]="search" placeholder="Buscar por nombre, SKU, código o folio" />
+    <input
+      appSearch
+      [(query)]="search"
+      placeholder="Buscar por nombre, SKU, código, folio o usuario"
+    />
     <select #filter aria-label="Movimiento" (change)="type.set(filter.value)">
       <option value="" [selected]="!type()">Todos los movimientos</option>
       @for (t of types; track t[0]) {
@@ -51,6 +55,7 @@
         <thead>
           <tr>
             <th scope="col">Fecha</th>
+            <th scope="col">Usuario</th>
             <th scope="col">Movimiento</th>
             <th scope="col">Nombre</th>
             <th scope="col">Detalle</th>
@@ -63,6 +68,7 @@
                 {{ m.date | date: 'd MMM y' }}
                 <div class="time">{{ m.date | date: 'h:mm a' }}</div>
               </td>
+              <td class="user">{{ m.user ?? '—' }}</td>
               <td>
                 <span class="type" [attr.data-type]="m.type">{{ typeNames[m.type] }}</span>
               </td>

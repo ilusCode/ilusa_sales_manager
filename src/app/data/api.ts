@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import type { Changes, AppData } from './data';
+import { NewUser, User, UserChanges, userError } from '../users/user';
 
 const TIMEOUT_MS = 15_000;
 const LONG_TIMEOUT_MS = 120_000;
@@ -9,6 +10,45 @@ export class ConnectionError extends Error {}
 
 /** Someone else saved changes since the data was last read. */
 export class Conflict extends Error {}
+
+/** The session ended, or there was none: the sign-in screen is shown. */
+export class SignedOut extends ConnectionError {}
+
+/** Only an administrator can do it. */
+export class NotAllowed extends Error {}
+
+/** The service refused what was asked; the message says why, in Spanish. */
+export class RequestError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** The user name or the password is not right, or there were too many attempts. */
+export class WrongPassword extends Error {
+  constructor(readonly tooMany = false) {
+    super();
+  }
+}
+
+/** Who is signed in: `undefined` until it is known, `null` when no one is. */
+const currentUser = signal<User | null | undefined>(undefined);
+/** No one can sign in yet: the first administrator must be created. */
+const needsSetup = signal(false);
+let notices: EventSource | undefined;
+let onNotice: ((revision: number) => void) | undefined;
+
+/** Listens for changes, again after signing in. */
+function connect(): void {
+  notices?.close();
+  if (!onNotice) return;
+  const notify = onNotice;
+  notices = new EventSource('/api/events');
+  notices.onmessage = (event) => notify(Number(event.data));
+}
 
 /** A copy of everything stored, made by the service. */
 export interface Backup {
@@ -30,6 +70,75 @@ export interface BackupList {
 /** Communication with the service in the `server` folder, which saves to MongoDB. */
 @Injectable({ providedIn: 'root' })
 export class Api {
+  readonly user = currentUser.asReadonly();
+  readonly needsSetup = needsSetup.asReadonly();
+
+  /** Who is signed in on this device, if anyone. */
+  async session(): Promise<User | null> {
+    const response = await fetch('/api/session', { signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(
+      () => {
+        throw new ConnectionError();
+      },
+    );
+    if (response.status === 401) {
+      needsSetup.set(Boolean((await response.json().catch(() => ({}))).setup));
+      currentUser.set(null);
+      return null;
+    }
+    if (!response.ok) throw new ConnectionError();
+    const { user } = await response.json();
+    currentUser.set(user);
+    return user;
+  }
+
+  /** Fails with `WrongPassword` if the user name or the password is not right. */
+  async login(username: string, password: string): Promise<User> {
+    const response = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    }).catch(() => {
+      throw new ConnectionError();
+    });
+    if (response.status === 401 || response.status === 429) {
+      throw new WrongPassword(response.status === 429);
+    }
+    if (!response.ok) throw new ConnectionError();
+    const { user } = await response.json();
+    currentUser.set(user);
+    connect();
+    return user;
+  }
+
+  async logout(): Promise<void> {
+    await post('/api/logout', {});
+    notices?.close();
+    currentUser.set(null);
+  }
+
+  /** Changes one's own password; the other devices of this user are signed out. */
+  async changePassword(current: string, password: string): Promise<void> {
+    await post('/api/password', { current, password });
+  }
+
+  async users(): Promise<User[]> {
+    return (await send('/api/users')).json().then((body) => body.users);
+  }
+
+  async createUser(user: NewUser): Promise<User> {
+    return (await post('/api/users', user)).user;
+  }
+
+  async updateUser(id: string, changes: UserChanges): Promise<User> {
+    const options = {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(changes),
+    };
+    return (await (await send(`/api/users/${encodeURIComponent(id)}`, options)).json()).user;
+  }
+
   async read(): Promise<{ revision: number; data: AppData }> {
     return (await send('/api/data')).json();
   }
@@ -65,8 +174,8 @@ export class Api {
 
   /** Reports the current revision on connect and every time the data changes. */
   listen(onChange: (revision: number) => void): void {
-    const notices = new EventSource('/api/events');
-    notices.onmessage = (event) => onChange(Number(event.data));
+    onNotice = onChange;
+    connect();
   }
 }
 
@@ -91,6 +200,16 @@ async function send(url: string, options?: RequestInit, timeout = TIMEOUT_MS): P
     throw new ConnectionError();
   });
   if (response.status === 409) throw new Conflict();
+  if (response.status === 401) {
+    currentUser.set(null);
+    notices?.close();
+    throw new SignedOut();
+  }
+  if (response.status === 403) throw new NotAllowed();
+  if (response.status === 400) {
+    const { code } = await response.json().catch(() => ({}));
+    if (code) throw new RequestError(code, userError(code));
+  }
   if (!response.ok) throw new ConnectionError();
   return response;
 }

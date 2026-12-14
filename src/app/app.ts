@@ -9,6 +9,7 @@ import {
   Signal,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -23,9 +24,14 @@ import { DiscountsService } from './discounts/discounts.service';
 import { Icon, IconName } from './icon';
 import { Bell } from './notifications/bell/bell';
 import { Tooltip } from './tooltip';
+import { IconButton } from './ui/icon-button';
 import { Notifications } from './notifications/notifications';
 import { watchTables } from './table-labels';
 import { VERSION } from './version';
+import { Api } from './data/api';
+import { Login } from './login/login';
+import { PasswordDialog } from './users/password-dialog';
+import { ROLES } from './users/user';
 
 interface Section {
   path: string;
@@ -37,7 +43,18 @@ interface Section {
 }
 
 @Component({
-  imports: [Bell, Icon, Notifications, RouterLink, RouterLinkActive, RouterOutlet, Tooltip],
+  imports: [
+    Bell,
+    Icon,
+    IconButton,
+    Login,
+    Notifications,
+    PasswordDialog,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    Tooltip,
+  ],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -51,8 +68,16 @@ export class App {
   private readonly discounts = inject(DiscountsService);
   private readonly dueAlerts = inject(DueAlerts);
   private readonly orderAlerts = inject(OrderAlerts);
+  private readonly api = inject(Api);
+  private readonly passwordDialog = viewChild.required(PasswordDialog);
 
-  protected readonly sections: Section[] = [
+  /** Who is signed in: `undefined` while it is checked, `null` when no one is. */
+  protected readonly user = this.api.user;
+  protected readonly roleName = computed(() => {
+    const role = this.user()?.role;
+    return role ? ROLES[role] : '';
+  });
+  private readonly allSections: Section[] = [
     { path: '/sales', name: 'Ventas', icon: 'cart', color: '#0a6cf5', alerts: this.dueAlerts },
     {
       path: '/orders',
@@ -69,12 +94,22 @@ export class App {
     { path: '/history', name: 'Historial', icon: 'history', color: '#f5348c' },
     { path: '/backups', name: 'Respaldos', icon: 'backup', color: '#1f8fe0' },
   ];
+  private readonly usersSection: Section = {
+    path: '/users',
+    name: 'Usuarios',
+    icon: 'user',
+    color: '#4b5ad8',
+  };
+  /** «Usuarios» only for administrators. */
+  protected readonly sections = computed(() =>
+    this.user()?.role === 'admin' ? [...this.allSections, this.usersSection] : this.allSections,
+  );
   /** On the phone, at the bottom of the screen; the rest go behind «Más». */
   protected readonly tabs: Section[] = [
     { path: '/', name: 'Inicio', icon: 'home', color: '#00022c' },
-    ...this.sections.slice(0, 3),
+    ...this.allSections.slice(0, 3),
   ];
-  protected readonly more = this.sections.slice(3);
+  protected readonly more = computed(() => this.sections().slice(3));
   protected readonly version = VERSION;
   protected readonly status = signal<'loading' | 'ready' | 'offline'>('loading');
   protected readonly moreOpen = signal(false);
@@ -86,7 +121,9 @@ export class App {
     { initialValue: this.router.url },
   );
   /** Whether the current screen is one of those behind «Más». */
-  protected readonly inMore = computed(() => this.more.some((s) => this.url().startsWith(s.path)));
+  protected readonly inMore = computed(() =>
+    this.more().some((s) => this.url().startsWith(s.path)),
+  );
 
   constructor() {
     this.open();
@@ -111,12 +148,26 @@ export class App {
   protected async open(): Promise<void> {
     this.status.set('loading');
     try {
+      // Without a session, the sign-in screen is shown instead; it calls this again.
+      if (!(await this.api.session())) return;
       await this.store.load();
       await this.migration.run();
       this.cash.start();
       this.status.set('ready');
     } catch {
-      this.status.set('offline');
+      if (this.user() !== null) this.status.set('offline');
     }
+  }
+
+  protected changePassword(): void {
+    this.moreOpen.set(false);
+    this.passwordDialog().open();
+  }
+
+  protected async logout(): Promise<void> {
+    this.moreOpen.set(false);
+    // If it fails, the session stays; nothing is lost.
+    await this.api.logout().catch(() => {});
+    await this.router.navigateByUrl('/');
   }
 }

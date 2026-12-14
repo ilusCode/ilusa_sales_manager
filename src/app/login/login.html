@@ -1,0 +1,44 @@
+<form class="panel" (submit)="$event.preventDefault(); submit()" novalidate>
+  <h1>Ilusia</h1>
+  @if (needsSetup()) {
+    <p class="note" id="setup-note">
+      Aún no hay usuarios. Quien instaló Ilusia debe crear el primer administrador; los pasos están
+      en la guía de instalación.
+    </p>
+  } @else {
+    <p class="note">Escribe tu usuario y tu contraseña para entrar.</p>
+  }
+
+  <label class="title" for="username">Usuario</label>
+  <input
+    #usernameField
+    id="username"
+    type="text"
+    autocomplete="username"
+    autocapitalize="none"
+    spellcheck="false"
+    enterkeyhint="next"
+    [attr.aria-invalid]="!!error()"
+    aria-describedby="login-error"
+    [value]="username()"
+    (input)="username.set(usernameField.value); error.set('')"
+  />
+
+  <label class="title" for="password">Contraseña</label>
+  <input
+    #passwordField
+    id="password"
+    type="password"
+    autocomplete="current-password"
+    enterkeyhint="go"
+    [attr.aria-invalid]="!!error()"
+    aria-describedby="login-error"
+    [value]="password()"
+    (input)="password.set(passwordField.value); error.set('')"
+  />
+
+  <p class="error" id="login-error" role="alert">{{ error() }}</p>
+  <button class="button" type="submit" [disabled]="busy()">
+    {{ busy() ? 'Entrando…' : 'Entrar' }}
+  </button>
+</form>
