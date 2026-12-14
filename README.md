@@ -15,6 +15,8 @@ stores everything in MongoDB. The screens are in Spanish.
 - **Reports** for any period: sales, profit, expenses, merchandise bought, money, inventory, best
   sellers and best customers, in Excel or printed.
 - **Customers**, **discounts**, daily **cash cut**, change **history** and automatic **backups**.
+- **Users and passwords,** with administrator and employee roles. The history shows who made each
+  change.
 
 ## Getting started
 
@@ -23,8 +25,9 @@ stores everything in MongoDB. The screens are in Spanish.
    a machine identity whose keys are saved in the macOS Keychain. Without it, a personal
    `infisical login` or a `config.env` file with `MONGODB_URI=mongodb://...` work too (the file is
    never committed).
-3. Run `npm install` the first time, then `npm start`.
-4. Open <http://localhost:4200/>.
+3. Run `npm install` the first time, and create the first administrator with
+   `npm run users -- add`.
+4. Run `npm start` and open <http://localhost:4200/>.
 
 See [Installation and operation](docs/operations.md) for the details. To run it on the store's
 server, in a container reached through Tailscale, see [Running it on the server](docs/deployment.md).

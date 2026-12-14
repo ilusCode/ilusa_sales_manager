@@ -4,12 +4,43 @@ How each module is used and what happens inside. The screens are in Spanish; the
 quoted as they appear, «like this», with the English meaning next to them.
 
 The top menu has: Ventas (sales), Pedidos (orders), Inventario (inventory), Clientes (customers),
-Descuentos (discounts), Caja (cash), Reportes (reports), Historial (history) and Respaldos (backups). The bell on the
-right gathers the alerts. A small line at the bottom of every screen shows the version of the app.
+Descuentos (discounts), Caja (cash), Reportes (reports), Historial (history) and Respaldos (backups), and
+for administrators Usuarios (users). The bell on the right gathers the alerts. Next to it are the
+name and role of who is signed in, a key to change one's own password and a button to sign out. A
+small line at the bottom of every screen shows the version of the app.
 
 On a phone (screens up to 48rem wide) the menu moves to tabs at the bottom: Inicio (home), Ventas,
-Pedidos, Inventario and «Más» (more), which opens a sheet with the other sections. Tables become
+Pedidos, Inventario and «Más» (more), which opens a sheet with the other sections and, under them,
+who is signed in with «Contraseña» (password) and «Salir» (sign out). Tables become
 cards, with each value under its column name, and dialogs open from the bottom of the screen.
+
+## Signing in
+
+Each person enters with their own **user** and **password**. The session lasts 30 days on that
+device, or until «Salir» (sign out). After 5 wrong passwords for a user, it waits 15 minutes before
+trying again.
+
+- **Administrator** («Administrador»): does everything.
+- **Employee** («Empleado»): does everything except the «Usuarios» screen and restoring backups.
+
+If there are no users yet, the sign-in screen says so: the first administrator is created with
+`npm run users -- add` (see [Installation and operation](operations.md#users)).
+
+**Changing one's password:** the key next to the name, or «Contraseña» in the «Más» sheet. It asks
+for the current password and the new one twice, and signs out the other devices.
+
+## Users
+
+Only for administrators. The table has each user's name, user name, role and whether they are
+active, with «(tú)» (you) next to oneself.
+
+- **+** adds a user: name, user name (3 to 32 lower-case letters, numbers, dots, dashes or
+  underscores; it does not change later), role and a password of at least 8 characters.
+- **Modify** changes the name, the role or, if written, the password.
+- **Turn off / on:** a user turned off cannot sign in, and is signed out at once. Their changes
+  stay in the history.
+- Nobody can turn themselves off or change their own role, and the last active administrator
+  cannot be turned off or made an employee. Changing a role or a password signs that user out.
 
 ## Home
 
@@ -329,16 +360,19 @@ flowchart LR
 
 ## History
 
-Records every change with its date: products (with each field's value before and after), stock,
-purchases, sales, payments, returns, orders, expenses, cash cuts, discounts, customers and
-categories. It can be filtered by type and searched by name, SKU, code or folio.
+Records every change with its date and **who made it**: products (with each field's value before
+and after), stock, purchases, sales, payments, returns, orders, expenses, cash cuts, discounts,
+customers and categories. It can be filtered by type and searched by name, SKU, code, folio or
+user. Changes made before users existed show «—» as the user.
 
 ## Backups
 
 - Made on their own every 10 minutes if anything changed. There is also the «Respaldar ahora»
   (back up now) button.
 - The list shows the date and how many products, sales and customers each one has.
-- **Restore** leaves everything as it was at that moment.
+- **Restore** leaves everything as it was at that moment. Only administrators see this button.
+- Users and their sessions are not part of the backups: restoring one does not change who can
+  sign in.
 
 Technical details are in [Architecture › Backups](architecture.md#backups).
 

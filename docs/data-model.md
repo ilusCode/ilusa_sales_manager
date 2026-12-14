@@ -1,6 +1,6 @@
 # Data model
 
-MongoDB holds 11 collections with the app's data, plus two internal to the service. The types are
+MongoDB holds 11 collections with the app's data, plus four internal to the service. The types are
 in [data.ts](../src/app/data/data.ts) and in each module's model file.
 
 ## Relationships
@@ -111,10 +111,20 @@ erDiagram
 
 **Internal to the service:**
 
-| Collection | What it holds                                                                           |
-| ---------- | --------------------------------------------------------------------------------------- |
-| `state`    | A single document with the current **revision** and, while saving, the pending changes. |
-| `files`    | The images: type, binary content and date.                                              |
+| Collection | What it holds                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| `state`    | A single document with the current **revision** and, while saving, the pending changes.  |
+| `files`    | The images: type, binary content and date.                                               |
+| `users`    | The people who sign in: user name (unique), name, role, active, password hash and dates. |
+| `sessions` | One per signed-in device: the SHA-256 of its token, the user and when it expires.        |
+
+`users` and `sessions` never reach the app through `/api/data` and are not part of the backups.
+Passwords are stored only as scrypt hashes (`scrypt$N$r$p$salt$hash`), and the session token only
+as its hash, so a copy of the database signs nobody in. MongoDB deletes expired sessions on its own
+(a TTL index on `expiresAt`).
+
+Each `history` entry also has `user`: the name of who saved it, written by the service. Entries
+from before users existed have none.
 
 ## Key decisions
 

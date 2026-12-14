@@ -106,6 +106,17 @@ The commands use `kiri`, the server's container engine; `docker` works the same.
    listens only on `127.0.0.1:4320`. It runs as user 1000, like the app's container, so the
    backups made before can still be listed and restored.
 
+7. **The first administrator.** Nobody can sign in until it exists. It asks for the name, the user
+   and the password twice, which is not shown:
+
+   ```bash
+   cd ~/ilusia/app
+   kiri compose exec ilusia node server/users-cli.mjs add
+   ```
+
+   That person then adds everyone else from the «Usuarios» (users) screen. The same command with
+   `password <user>` sets a new password for someone who forgot theirs, and `list` lists the users.
+
 ## Updating it
 
 The server runs the published version: the `main` branch, where each release lands. Work in
@@ -117,6 +128,9 @@ git pull
 kiri compose up -d --build
 ```
 
+The first time it is updated to a version with users (after 1.3.0), create the first
+administrator as step 7 explains.
+
 ## Common problems
 
 | Message in the log                                     | What to do                                                                      |
@@ -126,3 +140,4 @@ kiri compose up -d --build
 | `No se pudo usar la API de fotos…`                     | Check the files API: `kiri ps`, or `./scripts/up-server.sh` in `files-api`.     |
 | `No se pudo usar la API de respaldos…`                 | Check the backups API: `kiri ps`, or `./scripts/up-server.sh` in `backups-api`. |
 | `No se pudo conectar a MongoDB…`                       | Check that MongoDB is running on the server.                                    |
+| «Aún no hay usuarios» on the sign-in screen            | Create the first administrator (step 7).                                        |
