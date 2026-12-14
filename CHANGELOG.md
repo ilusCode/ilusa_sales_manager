@@ -20,7 +20,12 @@ follow [Semantic Versioning](https://semver.org/).
 - **Selling with a part handed over later.** In a new sale, «Entregar una parte después» lets you
   choose how many of each product leave now; more than there is can be sold. What leaves becomes
   the sale, and the rest an order of the customer, partly delivered. What is paid goes first to the
-  sale, and anything beyond it is a deposit of the order.
+  sale, and anything beyond it is a deposit of the order. A breakdown shows what is charged on
+  delivery.
+- **Monthly payments.** What a pending sale leaves owed can be split into 2 to 6 monthly payments,
+  without interest. Paying more than one moves the next ones ahead. The next unpaid one is the due
+  date for alerts, reminders and the pending list; the sale page shows the plan and the receipt
+  lists it.
 
 ### Changed
 

@@ -33,7 +33,7 @@ flowchart TD
   G -- "Cash" --> H["Enter what was received:<br/>the change is calculated"]
   G -- "Card / Transfer" --> I
   G -- "Combined" --> M["How much with each method:<br/>they must add up to the total"]
-  G -- "Pending payment" --> J["Optional part paid now,<br/>and due date (optional)"]
+  G -- "Pending payment" --> J["Optional part paid now,<br/>and a due date or<br/>2 to 6 monthly payments"]
   H --> I["Charge"]
   M --> I
   J --> I
@@ -51,6 +51,14 @@ flowchart TD
 - **«Abono ahora» (paid now):** with «Pendiente de pago», a part can be paid on the spot, with its
   method; the rest is left owed, and the button says how much. It must be less than the total;
   if everything is paid, choose a method instead.
+- **«Plazos» (monthly payments):** with «Pendiente de pago», what is left owed can be split into 2
+  to 6 monthly payments, without interest. Each one falls on the same day of the following months
+  (the last day, if the month is shorter), and the cents that do not split evenly go to the first
+  ones. The list shows them before charging. Payments cover them in order, so paying more than one
+  moves the next ones ahead; the plan does not change. The next unpaid one works as the due date:
+  alerts, the «Pendientes de pago» list, WhatsApp reminders and the receipt use it. The sale page
+  shows the «Plan de pagos» with what was paid of each and its status. They are not available
+  with «Entregar una parte después».
 - **«Entregar una parte después» (hand over a part later):** for when only part of what is sold
   leaves now, such as 3 sold and 2 handed over. Each product gets «Se entregan ahora» (handed over
   now); by default, all there is. More than there is can be sold, since only what is handed over
@@ -59,22 +67,23 @@ flowchart TD
   customer, already «Entregado en parte» (partly delivered), with its share of the discount. What
   is paid now goes first to the sale; anything beyond it is a deposit of the order. So 3 sold at
   $50, 2 handed over and $130 paid leave the sale paid ($100) and the order owing $20 ($30
-  deposited).
+  deposited). Before charging, a breakdown shows what is taken now, what is paid now, what is
+  left owed of what is taken, and what is charged on delivery («Se cobra contra entrega»).
 - **Available:** only what is not reserved for orders can be sold (see [Orders](#orders)).
 - **Prices:** the sale keeps them as they were charged, even if the product's price changes later.
 
 ### After the sale
 
-| Action                 | What it does                                                                                 |
-| ---------------------- | -------------------------------------------------------------------------------------------- |
-| **Record payment**     | On pending sales: full or partial payments, by any method.                                   |
-| **Remove payment**     | If it was recorded by mistake. Not on sales without a customer, which cannot be left owed.   |
-| **Due date**           | Sets or removes the day it must be paid by.                                                  |
-| **Charge by WhatsApp** | Opens WhatsApp with a message of what the customer owes.                                     |
-| **Edit products**      | On pending sales: changes quantities or removes products and adjusts the stock.              |
-| **Return products**    | On paid sales: records the money given back and, if chosen, puts the products back in stock. |
-| **Cancel**             | Puts all the products back in stock.                                                         |
-| **Receipt**            | Ticket with the logo, to view or download as PDF.                                            |
+| Action                 | What it does                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Record payment**     | On pending sales: full or partial payments, by any method; with monthly payments, it suggests the next one. |
+| **Remove payment**     | If it was recorded by mistake. Not on sales without a customer, which cannot be left owed.                  |
+| **Due date**           | Sets or removes the day it must be paid by. Not on sales with monthly payments.                             |
+| **Charge by WhatsApp** | Opens WhatsApp with a message of what the customer owes.                                                    |
+| **Edit products**      | On pending sales: changes quantities or removes products and adjusts the stock.                             |
+| **Return products**    | On paid sales: records the money given back and, if chosen, puts the products back in stock.                |
+| **Cancel**             | Puts all the products back in stock.                                                                        |
+| **Receipt**            | Ticket with the logo, to view or download as PDF.                                                           |
 
 The **«Pendientes de pago»** (pending payment) tab gathers what customers owe, including what is
 overdue. The bell warns about sales overdue or due today.

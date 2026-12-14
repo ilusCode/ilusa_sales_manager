@@ -45,6 +45,7 @@ erDiagram
     number total
     string paymentMethod "cash, card, transfer or pending"
     string dueDate "optional"
+    number installments "optional, 2 to 6 monthly payments"
     string canceledAt "optional"
   }
   ORDER {
@@ -134,6 +135,10 @@ erDiagram
   `paymentMethod: "pending"` and its `payments`; what it owes is the total minus those payments, so
   a combined sale owes nothing. Payments charged together with the sale carry `onSale: true`, and
   the cash cut counts them as sales; deposits and later payments do not.
+- **Monthly payments are worked out, not stored.** A sale only keeps how many there are
+  (`installments`). Their days and amounts come from the sale's day and what was left owed after
+  the payments marked `onSale`; the other payments cover them in order. If the products of the
+  sale change, the plan follows the new total.
 - **Dates** in ISO 8601 (UTC), and days as `YYYY-MM-DD`.
 - **Money** in Mexican pesos, as a number.
 - **Data from before the database.** The first version stored everything in the browser. On
