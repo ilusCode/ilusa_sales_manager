@@ -8,6 +8,12 @@ export const NO_CUSTOMER = 'Público en general';
 
 export type PaymentMethod = keyof typeof PAYMENT_METHODS;
 
+/** A part of what is charged on the spot, when a sale is paid in parts. */
+export interface PaidNow {
+  amount: number;
+  paymentMethod: PaymentMethod;
+}
+
 /** How a sale is charged: right away, or later. */
 export const SALE_PAYMENT_METHODS = { ...PAYMENT_METHODS, pending: 'Pendiente de pago' } as const;
 
@@ -19,6 +25,8 @@ export interface Payment {
   date: string;
   amount: number;
   paymentMethod: PaymentMethod;
+  /** Charged together with the sale, so the cash cut counts it as a sale. */
+  onSale?: true;
 }
 
 /** Products the customer gave back after paying for them. */
@@ -204,4 +212,23 @@ export function nextFolio(sales: Sale[]): string {
 /** Works in cents so decimals do not accumulate errors. */
 export function toCents(amount: number): number {
   return Math.round(amount * 100);
+}
+
+/**
+ * What is paid on the spot of a sale charged in parts: with several methods at once, or a part and
+ * the rest left pending. Each one is more than zero, and together they are not more than what is
+ * owed. Throws if they are not.
+ */
+export function paymentsNow(paid: readonly PaidNow[], owed: number, date: string): Payment[] {
+  const payments = paid.map(({ amount, paymentMethod }): Payment => {
+    const cents = toCents(amount);
+    if (!(cents > 0) || !(paymentMethod in PAYMENT_METHODS)) {
+      throw new Error('The payment is not valid.');
+    }
+    return { id: crypto.randomUUID(), date, amount: cents / 100, paymentMethod, onSale: true };
+  });
+  if (!payments.length || toCents(sum(payments.map((p) => p.amount))) > toCents(owed)) {
+    throw new Error('The payments are more than what is owed.');
+  }
+  return payments;
 }

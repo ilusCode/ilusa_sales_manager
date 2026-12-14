@@ -323,13 +323,49 @@ describe('OrdersService', () => {
       { amount: 25, paymentMethod: 'transfer' },
     ]);
     expect(cash.get('2026-12-10')?.totals.payments.cash).toBe(15);
-    expect(cash.get('2026-12-11')?.totals.payments).toEqual({ cash: 0, card: 0, transfer: 25 });
+    // What was paid on delivery is part of the sale.
+    expect(cash.get('2026-12-11')?.totals.sales).toEqual({ cash: 0, card: 0, transfer: 25 });
+    expect(cash.get('2026-12-11')?.totals.payments).toEqual({ cash: 0, card: 0, transfer: 0 });
 
     await setStock(cup.id, 2);
     await orders.recordDeposit(other.id, { amount: 10, paymentMethod: 'card' });
     const pending = await orders.deliver(other.id, { paymentMethod: 'pending' });
     expect([pending.paymentMethod, balance(pending)]).toEqual(['pending', 30]);
     vi.useRealTimers();
+  });
+
+  it('on delivery, what is due can be paid with several methods, or a part of it', async () => {
+    const { orders, cup, input } = await prepare();
+    const lines = [{ productId: cup.id, quantity: 1 }];
+    const data = { ...input, lines, total: 20 };
+    const first = await orders.record(data, { amount: 5, paymentMethod: 'cash' });
+    const combined = await orders.deliver(first.id, {
+      paymentMethod: 'pending',
+      paidNow: [
+        { amount: 10, paymentMethod: 'cash' },
+        { amount: 5, paymentMethod: 'card' },
+      ],
+    });
+    expect(balance(combined)).toBe(0);
+    expect(combined.payments?.map((p) => [p.amount, p.paymentMethod, !!p.onSale])).toEqual([
+      [5, 'cash', false],
+      [10, 'cash', true],
+      [5, 'card', true],
+    ]);
+
+    const second = await orders.record(data);
+    // More than what is due.
+    await expect(
+      orders.deliver(second.id, {
+        paymentMethod: 'pending',
+        paidNow: [{ amount: 21, paymentMethod: 'cash' }],
+      }),
+    ).rejects.toThrow();
+    const part = await orders.deliver(second.id, {
+      paymentMethod: 'pending',
+      paidNow: [{ amount: 8, paymentMethod: 'transfer' }],
+    });
+    expect([part.paymentMethod, balance(part)]).toEqual(['pending', 12]);
   });
 
   it('can be canceled, giving back its deposits or not', async () => {
@@ -418,11 +454,10 @@ describe('OrdersService', () => {
     ]);
     expect(pendingLines(order)).toEqual([]);
     expect(sales.sales().map((s) => s.total)).toEqual([40, 31]);
-    expect(TestBed.inject(CashService).days().at(-1)?.totals.payments).toEqual({
-      cash: 50,
-      card: 0,
-      transfer: 21,
-    });
+    // The deposit came in as a payment; what was paid on delivery, with the sale.
+    const totals = TestBed.inject(CashService).days().at(-1)?.totals;
+    expect(totals?.payments).toEqual({ cash: 50, card: 0, transfer: 0 });
+    expect(totals?.sales).toEqual({ cash: 0, card: 0, transfer: 21 });
     vi.useRealTimers();
   });
 

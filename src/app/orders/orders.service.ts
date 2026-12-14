@@ -11,6 +11,7 @@ import { InventoryService } from '../inventory/inventory.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   amount,
+  PaidNow,
   Payment,
   PAYMENT_METHODS,
   PaymentMethod,
@@ -67,6 +68,8 @@ export interface DeliveryInput {
   deliveryDate?: string;
   /** Only with a date. */
   deliveryTime?: string;
+  /** With `pending`: what is paid on the spot, with one or more methods; the rest stays owed. */
+  paidNow?: PaidNow[];
 }
 
 /** What a delivery would be worth, and how it would be paid. */
@@ -324,7 +327,7 @@ export class OrdersService {
         if (deliveryTime && !isTime(deliveryTime)) throw new Error('The time is not valid.');
         if (deliveryDate && !isDay(deliveryDate)) throw new Error('The date is not valid.');
       }
-      const sale = this.sales.recordOrder(order, quote, input.paymentMethod);
+      const sale = this.sales.recordOrder(order, quote, input.paymentMethod, input.paidNow);
       const reference = { id: sale.id, folio: sale.folio };
       const done: OrderDelivery = {
         date: sale.date,

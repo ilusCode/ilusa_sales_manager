@@ -19,8 +19,11 @@ import {
   netSale,
   subtract,
   balance,
+  paidWith,
   paymentText,
   Sale,
+  SALE_PAYMENT_METHODS,
+  sum,
 } from './sale';
 
 /** A sale's receipt. */
@@ -63,7 +66,25 @@ export function saleTicket(sale: Sale, locale: string): Ticket {
           ...spread('Pago recibido', money(sale.received)),
           ...spread('Cambio', money(subtract(sale.received, sale.total))),
         ]),
-    ...(sale.paymentMethod === 'pending' && !sale.canceledAt
+    // Paid with several methods: how much with each one.
+    ...(sale.paymentMethod === 'pending' &&
+    !sale.canceledAt &&
+    balance(sale) === 0 &&
+    !!sale.payments?.length
+      ? paidWith(sale).flatMap((method) =>
+          spread(
+            SALE_PAYMENT_METHODS[method],
+            money(
+              sum(
+                (sale.payments ?? [])
+                  .filter((p) => p.paymentMethod === method)
+                  .map((p) => p.amount),
+              ),
+            ),
+          ),
+        )
+      : []),
+    ...(sale.paymentMethod === 'pending' && !sale.canceledAt && balance(sale) > 0
       ? [
           ...spread('Pagado', money(amountPaid(sale))),
           ...spread('Saldo pendiente', money(balance(sale)), true),

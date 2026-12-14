@@ -18,6 +18,10 @@ import {
   amount,
   SaleLine,
   Payment,
+  PaidNow,
+  paymentsNow,
+  paymentText,
+  amountPaid,
   subtract,
   canReturn,
   countItems,
@@ -40,6 +44,11 @@ export interface SaleInput {
   customerId?: string;
   /** The day it must be paid by; only for pending sales. */
   dueDate?: string;
+  /**
+   * With `pending`: what is paid on the spot, with one or more methods. If it covers the total,
+   * the sale is paid with all of them; if not, the rest is left pending.
+   */
+  paidNow?: PaidNow[];
 }
 
 export interface ReturnInput {
@@ -75,12 +84,21 @@ export class SalesService {
       const newSale = this.create(input);
       this.store.put('sales', [...this.sales(), newSale]);
       this.inventory.takeSold(newSale, input.lines);
+      // A part paid now of what is left pending is a payment like any other.
+      if (balance(newSale) > 0)
+        newSale.payments?.forEach((p) => this.logPayment('payment', newSale, p));
       return newSale;
     });
+    const owed = balance(sale);
     this.notifications.show(
-      `Se registró la venta ${sale.folio} por ${this.money(sale.total)}${
-        sale.paymentMethod === 'pending' ? ', pendiente de pago' : ''
-      }.`,
+      `Se registró la venta ${sale.folio} por ${this.money(sale.total)}` +
+        (sale.paymentMethod !== 'pending'
+          ? '.'
+          : owed === 0
+            ? ` (${paymentText(sale)}).`
+            : sale.payments?.length
+              ? `; abonó ${this.money(amountPaid(sale))} y falta ${this.money(owed)}.`
+              : ', pendiente de pago.'),
     );
     return sale;
   }
@@ -88,12 +106,14 @@ export class SalesService {
   /**
    * Records the sale of what is handed over of an order, at the prices that were agreed on. `total`
    * is what those products are worth with their share of the discount, and `deposits` what of the
-   * deposits goes to it; what is left to pay is charged as told. Used inside `Store.save`.
+   * deposits goes to it; what is left to pay is charged as told. With `pending`, `paidNow` is what
+   * is paid of it on the spot, with one or more methods. Used inside `Store.save`.
    */
   recordOrder(
     order: Order,
     { lines: handed, total, deposits }: { lines: OrderLine[]; total: number; deposits: Payment[] },
     paymentMethod: SalePaymentMethod,
+    paidNow?: PaidNow[],
   ): Sale {
     const { id, folio, customer, discount } = order;
     const lines = handed.map((line): SaleLine => {
@@ -105,12 +125,16 @@ export class SalesService {
     const date = new Date().toISOString();
     const left = subtract(total, sum(deposits.map((d) => d.amount)));
     const method = left > 0 ? paymentMethod : 'cash';
+    if (paidNow?.length && method !== 'pending') {
+      throw new Error('Only a pending sale is paid in parts.');
+    }
     // With a deposit, it is paid in parts, each one on the day it was received.
-    const lastPayment: Payment | undefined =
-      deposits.length && left > 0 && method !== 'pending'
-        ? { id: crypto.randomUUID(), date, amount: left, paymentMethod: method }
-        : undefined;
-    const payments = [...deposits, ...(lastPayment ? [lastPayment] : [])];
+    const paidOnDelivery: Payment[] = paidNow?.length
+      ? paymentsNow(paidNow, left, date)
+      : deposits.length && left > 0 && method !== 'pending'
+        ? [{ id: crypto.randomUUID(), date, amount: left, paymentMethod: method, onSale: true }]
+        : [];
+    const payments = [...deposits, ...paidOnDelivery];
     const sale: Sale = {
       id: crypto.randomUUID(),
       folio: nextFolio(this.sales()),
@@ -125,7 +149,7 @@ export class SalesService {
     };
     this.store.put('sales', [...this.sales(), sale]);
     this.inventory.takeSold(sale, lines);
-    if (lastPayment) this.logPayment('payment', sale, lastPayment);
+    paidOnDelivery.forEach((p) => this.logPayment('payment', sale, p));
     return sale;
   }
 
@@ -137,6 +161,7 @@ export class SalesService {
     discountId,
     customerId,
     dueDate,
+    paidNow,
   }: SaleInput): Sale {
     if (!lines.length) throw new Error('The sale has no products.');
     const customer = customerId ? this.customers.get(customerId) : undefined;
@@ -154,7 +179,13 @@ export class SalesService {
     if (discountId && !discount) throw new Error('The discount no longer applies.');
     const total = subtract(sum(saleLines.map(amount)), discount ? discount.amount : 0);
     if (expected !== undefined && expected !== total) throw new Error('The total changed.');
-    if (paymentMethod === 'pending' && (!customer || total <= 0)) {
+    const date = new Date().toISOString();
+    if (paidNow?.length && paymentMethod !== 'pending') {
+      throw new Error('Only a pending sale is paid in parts.');
+    }
+    const payments = paidNow?.length ? paymentsNow(paidNow, total, date) : undefined;
+    const owed = subtract(total, sum((payments ?? []).map((p) => p.amount)));
+    if (paymentMethod === 'pending' && (total <= 0 || (owed > 0 && !customer))) {
       throw new Error('A pending sale needs a customer and a total.');
     }
     if (dueDate && !isDay(dueDate)) throw new Error('The due date is not valid.');
@@ -164,14 +195,15 @@ export class SalesService {
     return {
       id: crypto.randomUUID(),
       folio: nextFolio(this.sales()),
-      date: new Date().toISOString(),
+      date,
       ...(customer && { customer: { id: customer.id, name: customer.name } }),
       lines: saleLines,
       total,
       ...(discount && { discount }),
       paymentMethod,
       ...(paymentMethod === 'cash' && received !== undefined && { received }),
-      ...(paymentMethod === 'pending' && dueDate && { dueDate }),
+      ...(paymentMethod === 'pending' && owed > 0 && dueDate && { dueDate }),
+      ...(payments && { payments }),
     };
   }
 

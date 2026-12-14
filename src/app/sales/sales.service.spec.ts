@@ -4,6 +4,7 @@ import { CustomersService } from '../customers/customers.service';
 import { DiscountsService } from '../discounts/discounts.service';
 import { HistoryService } from '../history/history.service';
 import { InventoryService } from '../inventory/inventory.service';
+import { movementsOf } from '../cash/cash-cut';
 import { CartService } from './cart.service';
 import {
   amountPaid,
@@ -179,6 +180,83 @@ describe('SalesService', () => {
       });
     return { ...prepared, otherId: other.id, sellPending: sell };
   }
+
+  it('charges with several methods at once, without a customer', async () => {
+    const { sales, id } = await prepare();
+    // 2 cups: 39.80.
+    const sale = await sales.record({
+      lines: [{ productId: id, quantity: 2 }],
+      paymentMethod: 'pending',
+      paidNow: [
+        { amount: 20, paymentMethod: 'cash' },
+        { amount: 19.8, paymentMethod: 'card' },
+      ],
+    });
+    expect([balance(sale), amountPaid(sale), paymentText(sale)]).toEqual([
+      0,
+      39.8,
+      'Efectivo, Tarjeta',
+    ]);
+    // Both count as sales in the cash cut, each with its method.
+    expect(movementsOf(sale).map((m) => [m.type, m.paymentMethod, m.amount])).toEqual([
+      ['sales', 'cash', 20],
+      ['sales', 'card', 19.8],
+    ]);
+    // Paid in full, it leaves nothing in the history besides the sale itself.
+    expect(
+      TestBed.inject(HistoryService)
+        .entries()
+        .map((e) => e.type),
+    ).not.toContain('payment');
+  });
+
+  it('pays a part on the spot and leaves the rest pending', async () => {
+    const { sales, id } = await prepare();
+    const customer = await TestBed.inject(CustomersService).add({
+      name: 'Ana',
+      phone: '',
+      email: '',
+      address: '',
+    });
+    const input = {
+      lines: [{ productId: id, quantity: 2 }],
+      paymentMethod: 'pending' as const,
+      paidNow: [{ amount: 15, paymentMethod: 'transfer' as const }],
+      dueDate: '2026-12-31',
+    };
+    // Something stays owed, so it needs a customer.
+    await expect(sales.record(input)).rejects.toThrow();
+    const sale = await sales.record({ ...input, customerId: customer.id });
+    expect([balance(sale), amountPaid(sale), sale.dueDate]).toEqual([24.8, 15, '2026-12-31']);
+    expect(TestBed.inject(HistoryService).entries().at(-1)).toMatchObject({
+      type: 'payment',
+      detail: '$15.00 (Transferencia). Saldo: $24.80',
+    });
+  });
+
+  it('does not take payments on the spot that are wrong or more than the total', async () => {
+    const { sales, id } = await prepare();
+    const lines = [{ productId: id, quantity: 2 }];
+    for (const paidNow of [
+      [{ amount: 0, paymentMethod: 'cash' as const }],
+      [{ amount: -5, paymentMethod: 'cash' as const }],
+      [{ amount: NaN, paymentMethod: 'cash' as const }],
+      [
+        { amount: 30, paymentMethod: 'cash' as const },
+        { amount: 10, paymentMethod: 'card' as const },
+      ],
+    ]) {
+      await expect(sales.record({ lines, paymentMethod: 'pending', paidNow })).rejects.toThrow();
+    }
+    await expect(
+      sales.record({
+        lines,
+        paymentMethod: 'cash',
+        paidNow: [{ amount: 1, paymentMethod: 'card' }],
+      }),
+    ).rejects.toThrow();
+    expect(sales.sales()).toEqual([]);
+  });
 
   it('changes the products of a pending sale, at the prices it was sold', async () => {
     const { inventory, sales, id, otherId, sellPending } = await preparePending();

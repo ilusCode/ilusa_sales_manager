@@ -127,7 +127,8 @@ export function movementsOf(sale: Sale): Movement[] {
   const { date, total, paymentMethod, payments = [], returns = [], canceledAt } = sale;
   const received: Movement[] =
     paymentMethod === 'pending'
-      ? payments.map((p) => ({ ...p, type: 'payments' }))
+      ? // What was charged when selling counts as sales; what was paid before or after, as payments.
+        payments.map(({ onSale, ...p }) => ({ ...p, type: onSale ? 'sales' : 'payments' }))
       : [{ date, type: 'sales', paymentMethod, amount: total }];
   if (!canceledAt) {
     const refunded = returns.filter((r) => r.amount > 0);
