@@ -212,7 +212,9 @@ describe('Who made each change', () => {
     const api = new TestApi();
     await open(api);
     await TestBed.inject(CategoriesService).add('Juguetes');
-    expect(TestBed.inject(HistoryService).entries().at(-1)?.user).toBe('Ana');
+    const entry = TestBed.inject(HistoryService).entries().at(-1);
+    expect(entry?.user).toBe('Ana');
+    expect(entry?.username).toBe('ana');
   });
 });
 
