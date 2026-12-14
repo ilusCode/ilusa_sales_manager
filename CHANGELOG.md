@@ -12,9 +12,17 @@ follow [Semantic Versioning](https://semver.org/).
   the first ones. The order shows «Entregado en parte» (partly delivered), only reserves what is
   left, and asks for the date and time of the rest, which alerts, reminders and WhatsApp messages
   use. The order page lists each delivery with its sale, and the receipt shows them too.
+- **Combined payments.** A sale, or what is due when delivering an order, can be paid with several
+  methods at once («Combinado»): each method with its amount, adding up to the total. The sale
+  shows each payment, and the receipt how much was paid with each method.
+- **Part paid now.** With «Pendiente de pago», a part can be paid on the spot («Abono ahora»), and
+  only the rest is left owed. It works for new sales and for order deliveries.
 
 ### Changed
 
+- The cash cut counts what is charged on delivering an order, and each part of a combined
+  payment, as sales in its own method, instead of as payments.
+- Payments cannot be removed from a sale without a customer, since it cannot be left owed.
 - `npm start` takes its settings (`MONGODB_URI`, `BACKUP_FOLDER`) from Infisical, the **dev**
   environment of the `ilusa_sales_manager` project, and says where it took them from. It signs in
   with the app's own machine identity, whose keys live in the macOS Keychain and do not expire; a

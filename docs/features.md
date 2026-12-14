@@ -32,8 +32,10 @@ flowchart TD
   F --> G{"Payment method"}
   G -- "Cash" --> H["Enter what was received:<br/>the change is calculated"]
   G -- "Card / Transfer" --> I
-  G -- "Pending payment" --> J["Due date (optional)"]
+  G -- "Combined" --> M["How much with each method:<br/>they must add up to the total"]
+  G -- "Pending payment" --> J["Optional part paid now,<br/>and due date (optional)"]
   H --> I["Charge"]
+  M --> I
   J --> I
   I --> K["Saved in one step:<br/>sale with folio V-0001,<br/>stock lowered,<br/>history"]
   K --> L(["PDF receipt,<br/>and WhatsApp if it is owed"])
@@ -42,6 +44,13 @@ flowchart TD
 - **Scanning:** with a barcode scanner, the product is added without touching the search field. A
   scanner "types" very fast and ends with Enter; that is how the app tells it apart. It looks up
   the barcode or the SKU.
+- **«Combinado» (combined):** the sale is paid with several methods at once, such as part in cash
+  and part by card. Each method gets its amount; «Poner lo que falta» (put in what is missing)
+  fills the last one with the rest, and «Agregar otra forma de pago» adds another method. The
+  amounts must add up exactly to the total. It needs no customer.
+- **«Abono ahora» (paid now):** with «Pendiente de pago», a part can be paid on the spot, with its
+  method; the rest is left owed, and the button says how much. It must be less than the total;
+  if everything is paid, choose a method instead.
 - **Available:** only what is not reserved for orders can be sold (see [Orders](#orders)).
 - **Prices:** the sale keeps them as they were charged, even if the product's price changes later.
 
@@ -50,7 +59,7 @@ flowchart TD
 | Action                 | What it does                                                                                 |
 | ---------------------- | -------------------------------------------------------------------------------------------- |
 | **Record payment**     | On pending sales: full or partial payments, by any method.                                   |
-| **Remove payment**     | If it was recorded by mistake.                                                               |
+| **Remove payment**     | If it was recorded by mistake. Not on sales without a customer, which cannot be left owed.   |
 | **Due date**           | Sets or removes the day it must be paid by.                                                  |
 | **Charge by WhatsApp** | Opens WhatsApp with a message of what the customer owes.                                     |
 | **Edit products**      | On pending sales: changes quantities or removes products and adjusts the stock.              |
@@ -122,6 +131,9 @@ flowchart TD
 - **Deposits:** they go to the first sales, oldest first, until they run out. What is not used
   stays in the order as «Anticipo sin usar» (unused deposit). The cash cut counts each peso once,
   on the day it was received.
+- **Paying it:** what the deposits do not cover is charged with one method, «Combinado»
+  (several methods that add up to it) or «Pendiente de pago», optionally with a part paid now; what
+  is not paid stays owed in its sale.
 - **The rest:** its new date and time are asked for in the same dialog; alerts, reminders,
   WhatsApp messages and the order list use them. The order goes back to «Por preparar» (to
   prepare).
@@ -240,6 +252,9 @@ flowchart TD
 ```
 
 - The cut shows, by payment method, what came in minus what went out, and the total.
+- What is charged together with a sale, including each part of a combined payment and what is
+  paid on delivering an order, counts as **sales**, in its own method. Deposits and later payments
+  of pending sales count as **payments**.
 - **Count cash** compares what is in the drawer with what is expected.
 - If an expense of a day already closed is corrected, its cut is corrected too.
 - Each cut has its PDF receipt.

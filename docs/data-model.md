@@ -12,7 +12,7 @@ erDiagram
   CUSTOMER ||--o{ SALE : "buys"
   CUSTOMER ||--o{ ORDER : "orders"
   SALE ||--|{ SALE_LINE : "contains"
-  SALE ||--o{ PAYMENT : "payments (if left pending)"
+  SALE ||--o{ PAYMENT : "payments (combined or left pending)"
   SALE ||--o{ SALE_RETURN : "returns"
   ORDER ||--|{ ORDER_LINE : "contains"
   ORDER ||--o{ PAYMENT : "deposits"
@@ -54,6 +54,13 @@ erDiagram
     string readyAt "optional"
     object delivery "when the last of it was delivered, and its sale"
     object cancellation "date and whether refunded"
+  }
+  PAYMENT {
+    string id
+    string date
+    number amount
+    string paymentMethod "cash, card or transfer"
+    boolean onSale "charged with the sale (optional)"
   }
   DELIVERY {
     string date
@@ -121,6 +128,10 @@ erDiagram
 - **Partial deliveries** live in the order's `deliveries`, each with its sale. What is left to
   deliver, and the unused deposit, are worked out from them, never stored. Orders delivered all at
   once before this existed only have `delivery`, and count as one delivery of everything.
+- **Paid in parts.** A sale paid with several methods, or partly paid when sold, is stored with
+  `paymentMethod: "pending"` and its `payments`; what it owes is the total minus those payments, so
+  a combined sale owes nothing. Payments charged together with the sale carry `onSale: true`, and
+  the cash cut counts them as sales; deposits and later payments do not.
 - **Dates** in ISO 8601 (UTC), and days as `YYYY-MM-DD`.
 - **Money** in Mexican pesos, as a number.
 - **Data from before the database.** The first version stored everything in the browser. On
