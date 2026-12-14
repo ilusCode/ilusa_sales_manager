@@ -135,6 +135,9 @@ erDiagram
   `paymentMethod: "pending"` and its `payments`; what it owes is the total minus those payments, so
   a combined sale owes nothing. Payments charged together with the sale carry `onSale: true`, and
   the cash cut counts them as sales; deposits and later payments do not.
+- **Discount per product.** A sale line keeps its `price` and, if any, its `discount`: the pesos
+  taken off each unit. What it is worth is `(price − discount) × quantity`, and the discount of the
+  whole sale is worked out on that. Order lines keep it the same way.
 - **Monthly payments are worked out, not stored.** A sale only keeps how many there are
   (`installments`). Their days and amounts come from the sale's day and what was left owed after
   the payments marked `onSale`; the other payments cover them in order. If the products of the

@@ -7,7 +7,7 @@ stores everything in MongoDB. The screens are in Spanish.
 
 ## What it does
 
-- **Sales** with a barcode scanner, combined payments (several methods at once), sales on credit
+- **Sales** with a barcode scanner, discounts per product, combined payments (several methods at once), sales on credit
   with a part paid now, up to 6 monthly payments, partial payments, returns and PDF receipts. Part of a sale can be handed
   over later, as an order.
 - **Orders** with deposits, delivery dates, partial deliveries and reserved stock.

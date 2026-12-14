@@ -22,6 +22,9 @@ follow [Semantic Versioning](https://semver.org/).
   the sale, and the rest an order of the customer, partly delivered. What is paid goes first to the
   sale, and anything beyond it is a deposit of the order. A breakdown shows what is charged on
   delivery.
+- **Discount per product.** In a new sale, each product can get its own discount, in pesos per
+  unit. The discount of the whole sale goes on what is left. The sale page and the receipt show
+  the price before and after it.
 - **Monthly payments.** What a pending sale leaves owed can be split into 2 to 6 monthly payments,
   without interest. Paying more than one moves the next ones ahead. The next unpaid one is the due
   date for alerts, reminders and the pending list; the sale page shows the plan and the receipt

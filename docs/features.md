@@ -70,6 +70,11 @@ flowchart TD
   deposited). Before charging, a breakdown shows what is taken now, what is paid now, what is
   left owed of what is taken, and what is charged on delivery («Se cobra contra entrega»).
 - **Available:** only what is not reserved for orders can be sold (see [Orders](#orders)).
+- **Discount per product:** the % button of a product in the sale shows «Descuento por pieza»,
+  the pesos taken off each unit of that product only. The cart shows the new price with the old
+  one crossed out, and how much is saved. It cannot be more than the price. The discount of the
+  whole sale, if any, goes on what is left after it. The sale page, the receipt and, when a part
+  is handed over later, the order keep it.
 - **Prices:** the sale keeps them as they were charged, even if the product's price changes later.
 
 ### After the sale
