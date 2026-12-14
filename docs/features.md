@@ -69,16 +69,23 @@ An order is what a customer asks for, to be delivered later. Its folio is `P-000
 stateDiagram-v2
   state "To prepare" as Pending
   state "Ready" as Ready
+  state "Partly delivered" as Partial
   state "Delivered" as Delivered
   state "Canceled" as Canceled
   [*] --> Pending: New order<br/>(optional deposit)
   Pending --> Ready: Mark as ready
   Ready --> Pending: Back to prepare
-  Pending --> Delivered: Deliver
-  Ready --> Delivered: Deliver
+  Pending --> Partial: Deliver a part<br/>(a sale)
+  Ready --> Partial: Deliver a part
+  Partial --> Ready: Mark as ready
+  Partial --> Partial: Deliver another part
+  Pending --> Delivered: Deliver the rest<br/>(a sale)
+  Ready --> Delivered: Deliver the rest
+  Partial --> Delivered: Deliver the rest
   Pending --> Canceled: Cancel<br/>(refund deposits or not)
   Ready --> Canceled: Cancel
-  Delivered --> [*]: Becomes a sale
+  Partial --> Canceled: Cancel the rest
+  Delivered --> [*]
   Canceled --> [*]
 ```
 
@@ -88,7 +95,43 @@ stateDiagram-v2
 - **Contact:** «Ya lo contacté» (already contacted) marks that the customer was reminded. If the
   date changes, they are reminded again.
 - **Deliver** creates the sale at the agreed prices, lowers the stock and links the order to that
-  sale.
+  sale. It can hand over everything that is left or only part of it (see below).
+
+### Partial deliveries
+
+An order can be handed over in parts: each part is its own sale, on the day the products leave.
+
+```mermaid
+flowchart TD
+  A["«Entregar» (deliver)"] --> B["Choose how many of each product.<br/>By default, all that is left<br/>and there is in stock"]
+  B --> C{"Is it all<br/>that is left?"}
+  C -- No --> D["«Entrega de lo que falta» (delivery of the rest):<br/>date and time, the order's by default"]
+  C -- Yes --> E
+  D --> E["Its value: the agreed prices,<br/>with its share of the discount"]
+  E --> F["The deposits pay first;<br/>the rest is charged as chosen"]
+  F --> G["A sale with what was handed over;<br/>the products leave the inventory"]
+  G --> H{"Is anything left?"}
+  H -- Yes --> I(["«Entregado en parte» (partly delivered):<br/>it goes back to be prepared, with the new date"])
+  H -- No --> J(["«Entregado» (delivered)"])
+```
+
+- **How many:** each product can be handed over up to what is left and what there is in stock.
+  When there is none of anything that is left, the app says what is missing, as before.
+- **Value of each part:** the agreed prices, minus the discount in proportion. The last part
+  takes whatever is left, so the sales add up exactly to the order's total.
+- **Deposits:** they go to the first sales, oldest first, until they run out. What is not used
+  stays in the order as «Anticipo sin usar» (unused deposit). The cash cut counts each peso once,
+  on the day it was received.
+- **The rest:** its new date and time are asked for in the same dialog; alerts, reminders,
+  WhatsApp messages and the order list use them. The order goes back to «Por preparar» (to
+  prepare).
+- **On the order page:** a «Entregado» (delivered) column for each product, and an «Entregas»
+  (deliveries) table with the date, the products, the sale and its amount.
+- **Changing it:** a product cannot go below what was already handed over, nor be removed.
+- **Canceling:** only what is left is canceled; what was handed over stays sold. Only the unused
+  deposit can be refunded, and only an unused deposit can be removed.
+- **History:** each part is recorded as «Entrega parcial de pedido» (partial order delivery), with
+  what was handed over and what is left.
 
 ### Reserving stock
 
@@ -103,7 +146,8 @@ flowchart TD
 ```
 
 - The inventory and the product page show «N apartados» (N reserved), with the folios.
-- When delivering an order leaves other orders short, the app says which ones.
+- Once part of an order is delivered, it only reserves what is left.
+- When delivering an order, or part of it, leaves other orders short, the app says which ones.
 
 ## Inventory
 

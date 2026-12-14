@@ -16,7 +16,8 @@ erDiagram
   SALE ||--o{ SALE_RETURN : "returns"
   ORDER ||--|{ ORDER_LINE : "contains"
   ORDER ||--o{ PAYMENT : "deposits"
-  ORDER |o--o| SALE : "becomes on delivery"
+  ORDER ||--o{ DELIVERY : "handed over in"
+  DELIVERY ||--|| SALE : "becomes"
   DISCOUNT |o--o{ SALE : "applied to"
   DISCOUNT |o--o{ ORDER : "applied to"
   PURCHASE ||--|{ PURCHASE_LINE : "contains"
@@ -51,8 +52,15 @@ erDiagram
     string folio "P-0001"
     string deliveryDate
     string readyAt "optional"
-    object delivery "date and sale"
+    object delivery "when the last of it was delivered, and its sale"
     object cancellation "date and whether refunded"
+  }
+  DELIVERY {
+    string date
+    object sale "id and folio"
+    array lines "productId and quantity"
+    number amount "what its sale is worth"
+    number deposit "what of the deposits went to it"
   }
   PURCHASE {
     string id
@@ -85,7 +93,7 @@ erDiagram
 | `categories` | `name`               | Each category's name and icon.                                                                  |
 | `images`     | `id` (the product's) | The ids of each product's photos, in order. The first is the main one.                          |
 | `sales`      | `id`                 | Sales with their lines, customer, discount, payment method, payments, returns and cancellation. |
-| `orders`     | `id`                 | Orders with lines, delivery, deposits, contact, ready, delivered or canceled.                   |
+| `orders`     | `id`                 | Orders with lines, delivery date, deposits, contact, ready, deliveries, delivered or canceled.  |
 | `purchases`  | `id`                 | Merchandise purchases: supplier, lines with previous and new cost.                              |
 | `customers`  | `id`                 | Customers: name, phone, email and address.                                                      |
 | `discounts`  | `id`                 | Discounts with their type, scope, conditions and code.                                          |
@@ -110,6 +118,9 @@ erDiagram
 - **Consecutive folios** per type: `V-` sales, `P-` orders, `E-` purchases, `D-` discounts.
 - **Order of arrival.** The service stores in each document an `order` field with the position in
   which it was added. Everything is read back in that order.
+- **Partial deliveries** live in the order's `deliveries`, each with its sale. What is left to
+  deliver, and the unused deposit, are worked out from them, never stored. Orders delivered all at
+  once before this existed only have `delivery`, and count as one delivery of everything.
 - **Dates** in ISO 8601 (UTC), and days as `YYYY-MM-DD`.
 - **Money** in Mexican pesos, as a number.
 - **Data from before the database.** The first version stored everything in the browser. On

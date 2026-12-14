@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Partial deliveries of orders.** The deliver dialog lets you choose how many of each product
+  are handed over. Each part becomes its own sale, with its share of the discount; the deposits pay
+  the first ones. The order shows «Entregado en parte» (partly delivered), only reserves what is
+  left, and asks for the date and time of the rest, which alerts, reminders and WhatsApp messages
+  use. The order page lists each delivery with its sale, and the receipt shows them too.
+
 ### Changed
 
 - `npm start` takes its settings (`MONGODB_URI`, `BACKUP_FOLDER`) from Infisical, the **dev**
