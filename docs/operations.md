@@ -139,11 +139,12 @@ flowchart TD
 1. Raise `version` in `package.json` and write the changes in [CHANGELOG.md](../CHANGELOG.md).
 2. Check that `npm test -- --watch=false`, `npm run test:server` and `npm run build` pass.
 3. Bring `develop` into `main`, create the `vX.Y.Z` tag and publish the release on GitHub.
+4. Update the server, which follows `main` (see [Running it on the server](deployment.md)).
 
 ## Current scope
 
 - Built for the **computer**, and it also fits phones: on narrow screens it uses tabs at the
   bottom, cards instead of tables and dialogs from the bottom.
-- For **a single computer**: the service only serves `localhost`. Using it from other devices will
-  need publishing it on a server with protected access.
+- Used from the store's computer or from the server, in the Tailscale network. Outside it, the
+  service rejects requests addressed to other domains.
 - No users or passwords inside the app. Whoever opens the page can do everything.

@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
 ### Added
 
 - **Partial deliveries of orders.** The deliver dialog lets you choose how many of each product
@@ -29,7 +31,6 @@ follow [Semantic Versioning](https://semver.org/).
   without interest. Paying more than one moves the next ones ahead. The next unpaid one is the due
   date for alerts, reminders and the pending list; the sale page shows the plan and the receipt
   lists it.
-
 - **Running it on the server.** A `Dockerfile` and `compose.yaml` run the app and its service in
   one container on the store's server, published in the Tailscale network with `tailscale serve`.
   It reads its settings from Infisical's API with the server's own machine identity. `npm run
@@ -44,7 +45,8 @@ serve` serves the built app together with the service. See `docs/deployment.md`.
 - The service also serves requests addressed to an IP address or to a Tailscale name (`ts.net`),
   so the app works from another device when it is started with
   `npm start -- --host 0.0.0.0 --allowed-hosts .ts.net`. Other domains are still rejected.
-
+- If `npm run serve` cannot start, it waits a minute before closing, so the container's restarts
+  do not lock the Infisical identity with too many sign-ins.
 - The cash cut counts what is charged on delivering an order, and each part of a combined
   payment, as sales in its own method, instead of as payments.
 - Payments cannot be removed from a sale without a customer, since it cannot be left owed.
@@ -108,5 +110,6 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.1.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.1.0
 [1.0.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.0.0

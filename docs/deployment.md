@@ -56,7 +56,7 @@ The commands use `kiri`, the server's container engine; `docker` works the same.
 3. **The app:**
 
    ```bash
-   git clone --branch develop https://github.com/ilusCode/ilusa_sales_manager.git ~/ilusia/app
+   git clone --branch main https://github.com/ilusCode/ilusa_sales_manager.git ~/ilusia/app
    mkdir -p ~/ilusia/backups
    cd ~/ilusia/app
    kiri compose up -d --build
@@ -75,6 +75,9 @@ The commands use `kiri`, the server's container engine; `docker` works the same.
    It opens at `https://<server name>.<tailnet>.ts.net/`.
 
 ## Updating it
+
+The server runs the published version: the `main` branch, where each release lands. Work in
+progress stays on `develop` and does not reach the server until it is released.
 
 ```bash
 cd ~/ilusia/app
