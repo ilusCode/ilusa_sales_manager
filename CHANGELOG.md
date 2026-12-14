@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-14
+
 ### Added
 
 - **Sign-in with users and passwords.** Each person enters Ilusia with their own user and
@@ -181,6 +183,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.4.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.0
 [1.3.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.3.0
 [1.2.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.2.0
 [1.1.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.1.0

@@ -128,7 +128,7 @@ git pull
 kiri compose up -d --build
 ```
 
-The first time it is updated to a version with users (after 1.3.0), create the first
+The first time it is updated to version 1.4.0, which adds users, create the first
 administrator as step 7 explains.
 
 ## Common problems
