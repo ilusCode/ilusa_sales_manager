@@ -20,8 +20,8 @@ The sign-in screen shows the store's logo in the middle, above the user and pass
 version line is not shown until someone signs in.
 
 Each person enters with their own **user** and **password**. The session lasts 30 days on that
-device, or until «Salir» (sign out). After 5 wrong passwords for a user, it waits 15 minutes before
-trying again.
+device, or until «Salir» (sign out). After 5 wrong passwords for a user from one device, that
+device waits 15 minutes before trying that user again; other devices are not affected.
 
 - **Administrator** («Administrador»): does everything.
 - **Employee** («Empleado»): does everything except the «Usuarios» screen and restoring backups.
@@ -366,7 +366,8 @@ flowchart LR
 Records every change with its date and **who made it**: products (with each field's value before
 and after), stock, purchases, sales, payments, returns, orders, expenses, cash cuts, discounts,
 customers and categories. It can be filtered by type and searched by name, SKU, code, folio or
-user. Changes made before users existed show «—» as the user.
+user. Each change shows the person's name and, under it, their user name. Changes made before
+users existed show «—» as the user. Nobody can change or delete what the history recorded.
 
 ## Backups
 

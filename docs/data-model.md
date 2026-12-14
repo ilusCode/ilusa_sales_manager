@@ -123,8 +123,10 @@ Passwords are stored only as scrypt hashes (`scrypt$N$r$p$salt$hash`), and the s
 as its hash, so a copy of the database signs nobody in. MongoDB deletes expired sessions on its own
 (a TTL index on `expiresAt`).
 
-Each `history` entry also has `user`: the name of who saved it, written by the service. Entries
-from before users existed have none.
+Each `history` entry also has `user` and `username`: the name and the user name of who saved it,
+written by the service. Entries from before users existed have neither, and entries saved
+before the user name was recorded have only `user`. Once saved, an entry never changes and is
+never removed.
 
 ## Key decisions
 

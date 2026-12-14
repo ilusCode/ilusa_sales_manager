@@ -66,4 +66,9 @@ ul {
   color: var(--text-muted);
   font-size: 0.875rem;
   white-space: nowrap;
+
+  .username {
+    font-family: var(--mono, ui-monospace, monospace);
+    font-size: 0.8rem;
+  }
 }

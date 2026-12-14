@@ -46,8 +46,23 @@ function connect(): void {
   notices?.close();
   if (!onNotice) return;
   const notify = onNotice;
-  notices = new EventSource('/api/events');
-  notices.onmessage = (event) => notify(Number(event.data));
+  const source = new EventSource('/api/events');
+  notices = source;
+  source.onmessage = (event) => notify(Number(event.data));
+  // The service closes it when the session ends, such as when the user is turned off, and the
+  // browser cannot open it again: then it asks whether someone is still signed in.
+  source.onerror = () => {
+    if (source.readyState === EventSource.CLOSED && notices === source) void checkSession();
+  };
+}
+
+/** Shows the sign-in screen if the session ended; a connection problem changes nothing. */
+async function checkSession(): Promise<void> {
+  const response = await fetch('/api/session').catch(() => undefined);
+  if (response?.status === 401) {
+    notices?.close();
+    currentUser.set(null);
+  }
 }
 
 /** A copy of everything stored, made by the service. */

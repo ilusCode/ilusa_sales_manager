@@ -209,14 +209,24 @@ sequenceDiagram
 - **Sessions:** a random 32-byte token in the `ilusia_session` cookie (`HttpOnly`,
   `SameSite=Strict`, and `Secure` on the server, where Tailscale serves HTTPS). Only its SHA-256
   is stored. They last 30 days.
-- **Attempts:** after 5 wrong passwords for a user within 15 minutes, signing in as that user
-  answers `429` until they pass.
+- **Attempts:** each attempt counts as failed before the password is checked, so many sent at
+  once cannot slip past the limit; a right password takes it back. Within 15 minutes, signing in
+  answers `429` after 5 failures for one user from one device, 20 failures from one device with
+  any user names, or 50 failures for one user from all devices. So someone else's wrong attempts
+  do not lock a user out of their own device. The device is the address of the request; behind
+  `tailscale serve` or `ng serve` (`xfwd` in `proxy.conf.json`), the last one in
+  `X-Forwarded-For`, which is only believed from this computer. Names with no recent failures
+  are forgotten.
 - **Ending sessions:** signing out ends this one. Changing one's own password ends the others.
-  Turning a user off, or changing their role or password, ends all of theirs.
+  Turning a user off, or changing their role or password, ends all of theirs. The live notices
+  (`/api/events`) of a session that ended are closed at once, and those of expired sessions within
+  30 seconds; the app then shows the sign-in screen.
 - **Always an administrator:** the service refuses to turn off, or make an employee, the last
-  active administrator, and nobody can turn themselves off or change their own role.
-- **History:** the service writes the signed-in user's name into each new `history` entry, so
-  it cannot be faked from the browser. Entries saved before keep what they had.
+  active administrator, and nobody can turn themselves off or change their own role. It checks
+  again after saving, and undoes the change if two administrators turned each other off at once.
+- **History only grows:** the service writes the signed-in user's name and user name into each
+  new `history` entry, so it cannot be faked from the browser. Entries that already exist are
+  never changed or removed by a save, whatever the browser sends.
 - In the app, [api.ts](../src/app/data/api.ts) keeps who is signed in; a `401` at any time shows
   the sign-in screen again. The `/users` route is guarded for administrators
   ([users.routes.ts](../src/app/users/users.routes.ts)).

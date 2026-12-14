@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
-import { createLimiter, readCookie, sessionCookie } from './auth.mjs';
+import { createSignInLimits, deviceOf, readCookie, sessionCookie } from './auth.mjs';
 import { BackupsApiUnavailable, createBackupsApi } from './backups-api.mjs';
 import { createBackups } from './backups.mjs';
 import { createDatabase, InvalidData } from './database.mjs';
@@ -58,43 +58,51 @@ export function startServer({
 }) {
   const database = createDatabase(uri, prefix);
   const users = createUsers(database.collection);
-  const limiter = createLimiter();
+  const limits = createSignInLimits();
   const cookie = (token) => sessionCookie(token, { secure: secureCookies });
   const files = filesApi ? createFilesApi(filesApi) : null;
   // With the backups API, it makes the backups; this service only passes the requests on.
   const remoteBackups = backupsApi ? createBackupsApi(backupsApi) : null;
   const backups = remoteBackups ? null : createBackups(database, backupFolder);
-  /** The open tabs, to notify them when the data changes. */
-  const tabs = new Set();
+  /** The open tabs, to notify them when the data changes, with the session each one uses. */
+  const tabs = new Map();
+
+  /** Closes the tabs whose session ended: signed out, turned off, or expired. */
+  async function closeEndedTabs(userId) {
+    for (const [tab, { token, user }] of tabs) {
+      if (userId !== undefined && user !== userId) continue;
+      if (!(await users.session(token))) {
+        tabs.delete(tab);
+        tab.end();
+      }
+    }
+  }
 
   const routes = {
     'POST /api/login': async (request, response) => {
       requireType(request, ['application/json']);
       const { username, password } = parseBody(await readBody(request, 4096));
-      // By user name: behind `tailscale serve` every request comes from the same address.
-      const key = String(username ?? '')
-        .trim()
-        .toLowerCase();
-      const wait = limiter.wait(key);
+      const device = deviceOf(request);
+      const wait = limits.attempt(device, username);
       if (wait > 0) {
         response.setHeader('Retry-After', Math.ceil(wait / 1000));
         return send(response, 429, { error: 'Too many attempts.' });
       }
       const user = await users.check(username, password);
-      if (!user) {
-        limiter.failed(key);
-        return send(response, 401, { error: 'Wrong user name or password.' });
-      }
-      limiter.succeeded(key);
+      if (!user) return send(response, 401, { error: 'Wrong user name or password.' });
+      limits.succeeded(device, username);
       response.setHeader('Set-Cookie', cookie(await users.signIn(user.id)));
       send(response, 200, { user });
     },
 
     'POST /api/logout': async (request, response) => {
       requireType(request, ['application/json']);
-      await users.signOut(readCookie(request.headers.cookie));
+      const token = readCookie(request.headers.cookie);
+      const user = await users.session(token);
+      await users.signOut(token);
       response.setHeader('Set-Cookie', cookie());
       send(response, 200, { user: null });
+      if (user) await closeEndedTabs(user.id);
     },
 
     'GET /api/session': async (request, response) => {
@@ -108,6 +116,7 @@ export function startServer({
       const { current, password } = parseBody(await readBody(request, 4096));
       await users.changePassword(session.user, current, password, session.token);
       send(response, 200, { changed: true });
+      await closeEndedTabs(session.user.id);
     },
 
     'GET /api/users': async (_, response) => send(response, 200, { users: await users.list() }),
@@ -122,6 +131,7 @@ export function startServer({
       if (!id) return send(response, 404, { error: 'Not found.' });
       const changes = parseBody(await readBody(request, 4096));
       send(response, 200, { user: await users.update(id, changes, session.user) });
+      await closeEndedTabs(id);
     },
 
     'GET /api/data': async (_, response) => send(response, 200, await database.read()),
@@ -131,13 +141,13 @@ export function startServer({
       const body = parseBody(await readBody(request, 15 * MEGABYTE));
       const changes = stampHistory(
         body.changes,
-        session.user.name,
-        await database.historyUsers(body.changes?.history?.save),
+        session.user,
+        await database.existingHistory(body.changes?.history?.save),
       );
       const newRevision = await database.save(body.revision, changes);
       if (newRevision === undefined) return send(response, 409, { error: 'The data changed.' });
       send(response, 200, { revision: newRevision });
-      for (const tab of tabs) notify(tab, newRevision);
+      for (const tab of tabs.keys()) notify(tab, newRevision);
     },
 
     'GET /api/backups': async (_, response) => {
@@ -170,7 +180,7 @@ export function startServer({
         revision = await backups.restore(id);
       }
       send(response, 200, { revision });
-      for (const tab of tabs) notify(tab, revision);
+      for (const tab of tabs.keys()) notify(tab, revision);
     },
 
     'POST /api/files': async (request, response) => {
@@ -196,14 +206,14 @@ export function startServer({
       response.end(file.data);
     },
 
-    'GET /api/events': async (_, response) => {
+    'GET /api/events': async (_, response, __, session) => {
       const revision = await database.revision();
       response.writeHead(200, {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
       });
       notify(response, revision);
-      tabs.add(response);
+      tabs.set(response, { token: session.token, user: session.user.id });
       response.on('close', () => tabs.delete(response));
     },
   };
@@ -252,8 +262,11 @@ export function startServer({
     }
   });
 
-  // Keeps the event connections open.
-  const heartbeat = setInterval(() => tabs.forEach((tab) => tab.write(':\n\n')), 30_000);
+  // Keeps the event connections open, and closes those whose session ended on its own.
+  const heartbeat = setInterval(() => {
+    for (const tab of tabs.keys()) tab.write(':\n\n');
+    closeEndedTabs().catch(() => {});
+  }, 30_000);
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);
@@ -267,7 +280,7 @@ export function startServer({
       resolve({
         async close() {
           clearInterval(heartbeat);
-          tabs.forEach((tab) => tab.end());
+          for (const tab of tabs.keys()) tab.end();
           server.close();
           await backups?.stop();
           await database.close();

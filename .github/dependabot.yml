@@ -13,6 +13,10 @@ updates:
       dependencies:
         patterns: ['*']
         exclude-patterns: ['@angular/*', '@angular-devkit/*']
+    ignore:
+      # Each Angular version supports one TypeScript minor version; it moves with Angular, by hand.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major, version-update:semver-minor]
 
   - package-ecosystem: github-actions
     directory: /

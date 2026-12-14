@@ -82,8 +82,10 @@ export interface HistoryEntry {
   /** The order it is about. */
   order?: { id: string; folio: string };
   changes: Change[];
-  /** Who made it; the service writes it. Earlier entries have none. */
+  /** Who made it, by name; the service writes it. Earlier entries have none. */
   user?: string;
+  /** And by user name, which tells apart two people with the same name. */
+  username?: string;
 }
 
 /** Fields that differ between both; if one is missing, all the fields of the other are included. */

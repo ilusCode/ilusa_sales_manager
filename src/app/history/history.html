@@ -68,7 +68,12 @@
                 {{ m.date | date: 'd MMM y' }}
                 <div class="time">{{ m.date | date: 'h:mm a' }}</div>
               </td>
-              <td class="user">{{ m.user ?? '—' }}</td>
+              <td class="user">
+                {{ m.user ?? '—' }}
+                @if (m.username) {
+                  <div class="username">{{ m.username }}</div>
+                }
+              </td>
               <td>
                 <span class="type" [attr.data-type]="m.type">{{ typeNames[m.type] }}</span>
               </td>

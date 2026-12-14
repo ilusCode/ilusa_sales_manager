@@ -14,15 +14,15 @@ export class HistoryService {
    * Records a change. Used inside `Store.save`, so they are saved together. The service writes who
    * made it, whoever is signed in; it is set here too so the screen shows it right away.
    */
-  record(entry: Omit<HistoryEntry, 'id' | 'date' | 'user'>): void {
-    const user = this.api.user()?.name;
+  record(entry: Omit<HistoryEntry, 'id' | 'date' | 'user' | 'username'>): void {
+    const user = this.api.user();
     this.store.put('history', [
       ...this.entries(),
       {
         ...entry,
         id: crypto.randomUUID(),
         date: new Date().toISOString(),
-        ...(user && { user }),
+        ...(user && { user: user.name, username: user.username }),
       },
     ]);
   }
