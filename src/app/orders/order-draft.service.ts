@@ -3,7 +3,7 @@ import { CustomersService } from '../customers/customers.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { MAX_STOCK } from '../inventory/product';
 import { amount, checkQuantity, PaymentMethod, sum, toCents } from '../sales/sale';
-import { amountDeposited, Order } from './order';
+import { amountDeposited, deliveredQuantity, Order } from './order';
 import { OrdersService } from './orders.service';
 
 /** The order being put together. Kept while visiting other screens, but not on reload. */
@@ -43,12 +43,22 @@ export class OrderDraft {
       const source = this.original()?.lines.find((l) => l.productId === productId) ?? product;
       if (!source) return [];
       const { name, price } = source;
-      const error = product
-        ? checkQuantity(quantity, MAX_STOCK)
-        : 'Ya no está en el inventario: quítalo.';
+      const original = this.original();
+      /** What was already handed over of it, which cannot be taken off. */
+      const delivered = original ? deliveredQuantity(original, productId) : 0;
+      const error =
+        delivered && quantity < delivered
+          ? `Ya se entregaron ${delivered}: no puede ser menos.`
+          : product
+            ? checkQuantity(quantity, MAX_STOCK)
+            : !delivered
+              ? 'Ya no está en el inventario: quítalo.'
+              : quantity > delivered
+                ? 'Ya no está en el inventario: deja solo lo entregado.'
+                : '';
       const stock = product?.stock ?? 0;
       const subtotal = error ? 0 : amount({ price, quantity });
-      return [{ productId, name, price, quantity, stock, error, subtotal }];
+      return [{ productId, name, price, quantity, delivered, stock, error, subtotal }];
     }),
   );
   private readonly quote = computed(() =>

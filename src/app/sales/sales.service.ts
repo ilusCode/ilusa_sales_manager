@@ -9,7 +9,7 @@ import { DiscountsService } from '../discounts/discounts.service';
 import { HistoryService } from '../history/history.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import type { Order } from '../orders/order';
+import type { Order, OrderLine } from '../orders/order';
 import {
   toCents,
   PaymentMethod,
@@ -86,16 +86,22 @@ export class SalesService {
   }
 
   /**
-   * Records the sale of an order as it is delivered, at the prices that were agreed on: what is left
-   * to pay is charged as told. Used inside `Store.save`.
+   * Records the sale of what is handed over of an order, at the prices that were agreed on. `total`
+   * is what those products are worth with their share of the discount, and `deposits` what of the
+   * deposits goes to it; what is left to pay is charged as told. Used inside `Store.save`.
    */
-  recordOrder(order: Order, paymentMethod: SalePaymentMethod): Sale {
-    const { id, folio, customer, lines: ordered, total, discount, deposits = [] } = order;
-    const lines = ordered.map((line): SaleLine => {
+  recordOrder(
+    order: Order,
+    { lines: handed, total, deposits }: { lines: OrderLine[]; total: number; deposits: Payment[] },
+    paymentMethod: SalePaymentMethod,
+  ): Sale {
+    const { id, folio, customer, discount } = order;
+    const lines = handed.map((line): SaleLine => {
       const product = this.inventory.get(line.productId);
       if (!product) throw new Error('A product no longer exists.');
       return { ...line, cost: product.cost };
     });
+    const discounted = subtract(sum(lines.map(amount)), total);
     const date = new Date().toISOString();
     const left = subtract(total, sum(deposits.map((d) => d.amount)));
     const method = left > 0 ? paymentMethod : 'cash';
@@ -112,7 +118,7 @@ export class SalesService {
       customer,
       lines,
       total,
-      ...(discount && { discount }),
+      ...(discount && discounted > 0 && { discount: { ...discount, amount: discounted } }),
       paymentMethod: payments.length ? 'pending' : method,
       ...(payments.length && { payments }),
       order: { id, folio },

@@ -5,6 +5,7 @@ import { Order, ORDER_STATUSES, OrderStatus, orderStatus } from './order';
 const ICONS: Record<OrderStatus, IconName> = {
   pending: 'pending',
   ready: 'current',
+  partial: 'partial',
   delivered: 'deliver',
   canceled: 'cancel',
 };
@@ -16,7 +17,7 @@ const ICONS: Record<OrderStatus, IconName> = {
   template: `
     <span
       class="badge"
-      [class.info]="status() === 'pending'"
+      [class.info]="status() === 'pending' || status() === 'partial'"
       [class.success]="status() === 'ready'"
       [class.neutral]="status() === 'delivered'"
       role="img"
