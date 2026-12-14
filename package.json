@@ -1,6 +1,6 @@
 {
   "name": "ilusia-sales-manager",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "scripts": {
     "ng": "ng",
     "start": "node --env-file-if-exists=local.env server/start.mjs",

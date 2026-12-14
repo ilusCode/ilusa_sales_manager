@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-14
+
 ### Security
 
 - **The limit on wrong passwords cannot be skipped.** Attempts sent at once were all checked
@@ -22,6 +24,9 @@ follow [Semantic Versioning](https://semver.org/).
 
 - **The history also shows the user name** under the person's name, so two people with the same
   name can be told apart, and it can be searched by it.
+- **Development:** `ng serve` passes each device's address to the service (`xfwd`), for the
+  limits above. TypeScript stays at 6.0, the version Angular 22.3 supports, and Dependabot no
+  longer proposes new TypeScript minor or major versions.
 
 ## [1.4.1] - 2026-12-14
 
@@ -208,6 +213,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.4.2]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.2
 [1.4.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.1
 [1.4.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.0
 [1.3.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.3.0
