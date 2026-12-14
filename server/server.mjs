@@ -46,6 +46,7 @@ export function allowedHost(hostname) {
  * `staticFolder`, it also serves the built app, as on the server. With `filesApi`, the address of
  * the files API, the photos go to it instead of straight to MongoDB; with `backupsApi`, the backups
  * API makes the backups; with `authApi`, the sign-in API signs people in and manages the users.
+ * `database` replaces the MongoDB one, for the tests.
  */
 export function startServer({
   uri,
@@ -58,8 +59,8 @@ export function startServer({
   backupsApi,
   authApi,
   secureCookies = true,
+  database = createDatabase(uri, prefix),
 }) {
-  const database = createDatabase(uri, prefix);
   const users = createUsers(database.collection);
   const limits = createSignInLimits();
   const cookie = (token) => sessionCookie(token, { secure: secureCookies });
@@ -257,8 +258,11 @@ export function startServer({
       'GET /api/users': (request, response) => forward(request, response, '/api/users'),
       'POST /api/users': (request, response) => forward(request, response, '/api/users'),
       'PATCH /api/users': async (request, response, id) => {
-        if (!id) return send(response, 404, { error: 'Not found.' });
-        await forward(request, response, `/api/users/${encodeURIComponent(id)}`);
+        // User ids are UUIDs; the id arrives as written in the address, so it goes on as it is.
+        if (!id || !/^[A-Za-z0-9-]{1,64}$/.test(id)) {
+          return send(response, 404, { error: 'Not found.' });
+        }
+        await forward(request, response, `/api/users/${id}`);
         await closeEndedTabs(id);
       },
     });

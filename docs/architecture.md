@@ -162,7 +162,9 @@ database at the same time. If it cannot be reached, the routes answer `503`.
 `POST /api/password` and the `/api/users` routes are forwarded to the sign-in API
 (ilusia-auth-api, in Python) by [auth-api.mjs](../server/auth-api.mjs), with the session cookie,
 the device's address in `X-Forwarded-For` and `X-Forwarded-Proto` saying whether the page uses
-HTTPS; its `Set-Cookie` and `Retry-After` come back as they are. This service still checks the
+HTTPS; its `Set-Cookie` and `Retry-After` come back as they are. `PATCH /api/users/:id` is only
+forwarded for ids made of letters, digits and dashes, like the users' UUIDs; any other answers
+`404`. This service still checks the
 session of every other request, and that an employee does not reach the administrators' routes,
 by reading the same `sessions` and `users` collections, and still closes the live notices of the
 sessions that end. The API keeps the same password hashes, session tokens, documents and limits

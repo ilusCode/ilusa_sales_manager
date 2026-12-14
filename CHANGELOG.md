@@ -5,6 +5,18 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A change to a user through the sign-in API only accepts user ids.** The id went on encoded a
+  second time; now only ids made of letters, digits and dashes, like the ones the users get, are
+  passed on as they are, and anything else is not found.
+
+### Changed
+
+- **Tests of signing in through the sign-in API:** the service with a made-up sign-in API and a
+  database in memory, from signing in to the users screen, the live notices that end with the
+  session and the answer when the API cannot be reached.
+
 ## [1.5.0] - 2026-12-14
 
 ### Added
