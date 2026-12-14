@@ -192,7 +192,7 @@
                 type="radio"
                 name="payment-method"
                 [checked]="f[0] === paymentMethod()"
-                (change)="paymentMethod.set(f[0])"
+                (change)="choose(f[0])"
               />
               {{ f[1] }}
             </label>
@@ -228,7 +228,12 @@
         </div>
       }
 
+      @if (paymentMethod() === 'combined') {
+        <app-split-payment mode="combined" [owed]="cart.total()" [(rows)]="cart.split" />
+      }
+
       @if (pending()) {
+        <app-split-payment mode="partial" [owed]="cart.total()" [(rows)]="cart.split" />
         <div>
           <label class="title" for="due-date">Fecha límite de pago (opcional)</label>
           <input
@@ -271,7 +276,8 @@
       </div>
       <p class="error" role="alert">{{ error() }}</p>
       <button class="button" type="button" [disabled]="!canCheckout()" (click)="checkout()">
-        {{ pending() ? 'Dejar pendiente' : 'Cobrar' }} {{ cart.total() | currency }}
+        {{ pending() ? 'Dejar pendiente' : 'Cobrar' }}
+        {{ (pending() ? owedLater() : cart.total()) | currency }}
       </button>
       <button class="button secondary" type="button" (click)="clear()">Vaciar venta</button>
     }

@@ -208,6 +208,9 @@ describe('SalesService', () => {
         .entries()
         .map((e) => e.type),
     ).not.toContain('payment');
+    // Without a customer, none of its payments can be taken off, or it would owe without a name.
+    await expect(sales.removePayment(sale.id, sale.payments![0].id)).rejects.toThrow();
+    expect(balance(sales.get(sale.id)!)).toBe(0);
   });
 
   it('pays a part on the spot and leaves the rest pending', async () => {

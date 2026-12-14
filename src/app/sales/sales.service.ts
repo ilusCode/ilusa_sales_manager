@@ -363,6 +363,7 @@ export class SalesService {
       const payment = sale?.payments?.find((p) => p.id === paymentId);
       if (!sale?.payments || !payment || sale.canceledAt) return undefined;
       if (sale.returns?.length) throw new Error('Part of the sale was already returned.');
+      if (!sale.customer) throw new Error('Without a customer, nothing can be left owed.');
       const newSale = this.update({
         ...sale,
         payments: sale.payments.filter((p) => p !== payment),

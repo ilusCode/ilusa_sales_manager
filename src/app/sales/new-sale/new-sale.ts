@@ -26,12 +26,15 @@ import { normalize, truncate } from '../../text';
 import { Today } from '../../today.service';
 import { CartService } from '../cart.service';
 import {
-  countItems,
-  SALE_PAYMENT_METHODS,
-  SalePaymentMethod,
-  subtract,
-  NO_CUSTOMER,
-} from '../sale';
+  CHARGE_METHODS,
+  ChargeMethod,
+  leftToPay,
+  newRows,
+  paidNowOf,
+  SplitPayment,
+  splitProblem,
+} from '../split-payment/split-payment';
+import { countItems, subtract, NO_CUSTOMER } from '../sale';
 import { SaleInput, SalesService } from '../sales.service';
 
 @Component({
@@ -49,6 +52,7 @@ import { SaleInput, SalesService } from '../sales.service';
     ProductName,
     Pagination,
     RouterLink,
+    SplitPayment,
   ],
   templateUrl: './new-sale.html',
   styleUrl: './new-sale.scss',
@@ -111,10 +115,7 @@ export class NewSale {
   );
   protected readonly valueText = valueText;
 
-  protected readonly paymentMethods = Object.entries(SALE_PAYMENT_METHODS) as [
-    SalePaymentMethod,
-    string,
-  ][];
+  protected readonly paymentMethods = Object.entries(CHARGE_METHODS) as [ChargeMethod, string][];
   protected readonly paymentMethod = this.cart.paymentMethod;
   protected readonly pending = computed(() => this.paymentMethod() === 'pending');
   protected readonly today = inject(Today).day;
@@ -129,6 +130,17 @@ export class NewSale {
       ? subtract(this.received(), this.cart.total())
       : null,
   );
+  /** What is wrong with the amounts of a combined payment, or of what is paid now. */
+  protected readonly splitProblem = computed(() => {
+    const [method, rows, total] = [this.paymentMethod(), this.cart.split(), this.cart.total()];
+    if (method === 'combined') return splitProblem(rows, total, 'combined');
+    if (method === 'pending' && paidNowOf(rows).length) return splitProblem(rows, total, 'partial');
+    return '';
+  });
+  /** What is left owed of a pending sale, after what is paid now. */
+  protected readonly owedLater = computed(() =>
+    this.splitProblem() ? this.cart.total() : leftToPay(this.cart.split(), this.cart.total()),
+  );
   protected readonly items = computed(() => countItems(this.cart.lines().filter((l) => !l.error)));
   protected readonly canCheckout = computed(
     () =>
@@ -136,6 +148,7 @@ export class NewSale {
       this.cart.valid() &&
       (this.changeDue() ?? 0) >= 0 &&
       !this.dueDateError() &&
+      !this.splitProblem() &&
       (!this.pending() || (!!this.cart.customer() && this.cart.total() > 0)),
   );
   protected readonly error = this.submission.error;
@@ -180,6 +193,13 @@ export class NewSale {
     this.scan.added(product, quantity + 1, 'la venta');
   }
 
+  protected choose(method: ChargeMethod): void {
+    this.paymentMethod.set(method);
+    this.cart.split.set(
+      method === 'combined' ? newRows('combined') : method === 'pending' ? newRows('partial') : [],
+    );
+  }
+
   protected isNumber(value: number): boolean {
     return !Number.isNaN(value);
   }
@@ -192,10 +212,13 @@ export class NewSale {
 
   protected async checkout(): Promise<void> {
     if (!this.canCheckout()) return;
+    const method = this.paymentMethod();
     const saleInput: SaleInput = {
       lines: this.cart.lines().map((l) => ({ productId: l.product.id, quantity: l.quantity })),
       total: this.cart.total(),
-      paymentMethod: this.paymentMethod(),
+      // Several methods at once are payments of a sale that ends up paid.
+      paymentMethod: method === 'combined' ? 'pending' : method,
+      paidNow: paidNowOf(this.cart.split()),
       customerId: this.cart.customer()?.id,
       discountId: this.cart.discount()?.id,
       dueDate: this.pending() ? this.cart.dueDate() || undefined : undefined,

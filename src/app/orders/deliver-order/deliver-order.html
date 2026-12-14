@@ -113,13 +113,18 @@
                     type="radio"
                     name="deliver-payment-method"
                     [checked]="f[0] === paymentMethod()"
-                    (change)="paymentMethod.set(f[0])"
+                    (change)="choose(f[0])"
                   />
                   {{ f[1] }}
                 </label>
               }
             </div>
           </fieldset>
+          @if (paymentMethod() === 'combined') {
+            <app-split-payment mode="combined" [owed]="q.due" [(rows)]="split" />
+          } @else if (paymentMethod() === 'pending') {
+            <app-split-payment mode="partial" [owed]="q.due" [(rows)]="split" />
+          }
           @if (q.total !== q.due) {
             <p class="note">
               Esta entrega vale {{ q.total | currency }}; el anticipo cubre

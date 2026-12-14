@@ -1,0 +1,65 @@
+<fieldset [attr.aria-describedby]="id + '-status'">
+  <legend class="title">
+    {{ mode() === 'combined' ? '¿Cuánto con cada forma de pago?' : 'Abono ahora (opcional)' }}
+  </legend>
+  @for (row of rows(); track $index; let i = $index) {
+    <div class="row">
+      <select
+        #method
+        [attr.aria-label]="'Forma de pago ' + (i + 1)"
+        (change)="setMethod(i, method.value)"
+      >
+        @for (m of methods; track m[0]) {
+          <option [value]="m[0]" [selected]="m[0] === row.paymentMethod">{{ m[1] }}</option>
+        }
+      </select>
+      <input
+        #amount
+        type="number"
+        min="0.01"
+        step="0.01"
+        placeholder="$0.00"
+        [attr.aria-label]="'Cantidad en ' + methodName(row.paymentMethod)"
+        [attr.aria-invalid]="!!problem()"
+        [value]="isNumber(row.amount) ? row.amount : ''"
+        (input)="setAmount(i, amount.valueAsNumber)"
+      />
+      @if (mode() === 'combined' && rows().length > 2) {
+        <button
+          appIconButton
+          icon="delete"
+          tooltip="Quitar"
+          [label]="'Quitar ' + methodName(row.paymentMethod)"
+          class="danger"
+          (click)="remove(i)"
+        ></button>
+      }
+    </div>
+  }
+  @if (mode() === 'combined') {
+    <div class="actions">
+      @if (left() > 0) {
+        <button class="link" type="button" (click)="fill(rows().length - 1)">
+          Poner lo que falta en {{ methodName(rows()[rows().length - 1].paymentMethod) }}
+        </button>
+      }
+      @if (rows().length < methods.length) {
+        <button class="link" type="button" (click)="add()">Agregar otra forma de pago</button>
+      }
+    </div>
+  }
+  <p [id]="id + '-status'" role="status">
+    @if (problem(); as p) {
+      <span class="error">
+        {{ p }}
+        @if (mode() === 'combined' && left() !== 0 && entered()) {
+          ({{ left() > 0 ? 'faltan' : 'sobran' }} {{ (left() > 0 ? left() : -left()) | currency }})
+        }
+      </span>
+    } @else if (mode() === 'combined') {
+      Completo: {{ owed() | currency }}
+    } @else if (entered()) {
+      Quedará debiendo <strong>{{ left() | currency }}</strong>
+    }
+  </p>
+</fieldset>

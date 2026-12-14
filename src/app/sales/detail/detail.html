@@ -233,7 +233,8 @@
             <th scope="col">Fecha</th>
             <th scope="col">Forma de pago</th>
             <th scope="col" class="number">Importe</th>
-            @if (!v.canceledAt && !v.returns?.length) {
+            <!-- Without a customer, nothing can be left owed. -->
+            @if (!v.canceledAt && !v.returns?.length && v.customer) {
               <th scope="col"><span class="visually-hidden">Acciones</span></th>
             }
           </tr>
@@ -244,7 +245,7 @@
               <td>{{ p.date | date: 'd MMM y, h:mm a' }}</td>
               <td>{{ paymentNames[p.paymentMethod] }}</td>
               <td class="number">{{ p.amount | currency }}</td>
-              @if (!v.canceledAt && !v.returns?.length) {
+              @if (!v.canceledAt && !v.returns?.length && v.customer) {
                 <td class="number">
                   <button
                     appIconButton

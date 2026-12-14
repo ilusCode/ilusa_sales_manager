@@ -1,10 +1,11 @@
+import { ChargeMethod, PaymentRow } from './split-payment/split-payment';
 import { ReservationsService } from '../orders/reservations.service';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { CustomersService } from '../customers/customers.service';
 import { DiscountsService } from '../discounts/discounts.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { Product } from '../inventory/product';
-import { SalePaymentMethod, amount, checkQuantity, subtract, sum } from './sale';
+import { amount, checkQuantity, subtract, sum } from './sale';
 
 /** The sale being put together. Kept while visiting other screens, but not on reload. */
 @Injectable({ providedIn: 'root' })
@@ -31,7 +32,9 @@ export class CartService {
   readonly customerId = signal('');
   /** `undefined` if none was selected or it has been removed. */
   readonly customer = computed(() => this.customers.get(this.customerId()));
-  readonly paymentMethod = signal<SalePaymentMethod>('cash');
+  readonly paymentMethod = signal<ChargeMethod>('cash');
+  /** The amounts of a combined payment, or what is paid now of a pending sale. */
+  readonly split = signal<PaymentRow[]>([]);
   /** The day it must be paid by if it is left pending, or empty. */
   readonly dueDate = signal('');
   /** The selected discount, or empty. */
@@ -79,6 +82,7 @@ export class CartService {
     this.quantities.set(new Map());
     this.customerId.set('');
     this.paymentMethod.set('cash');
+    this.split.set([]);
     this.dueDate.set('');
     this.discountId.set('');
   }

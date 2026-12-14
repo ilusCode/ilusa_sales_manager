@@ -1,10 +1,19 @@
+import {
+  CHARGE_METHODS,
+  ChargeMethod,
+  newRows,
+  paidNowOf,
+  PaymentRow,
+  SplitPayment,
+  splitProblem,
+} from '../../sales/split-payment/split-payment';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Submission } from '../../data/submission';
 import { InventoryService } from '../../inventory/inventory.service';
 import { ProductName } from '../../product-name';
-import { countItems, SALE_PAYMENT_METHODS, SalePaymentMethod, subtract } from '../../sales/sale';
+import { countItems, subtract } from '../../sales/sale';
 import { Today } from '../../today.service';
 import { Dialog } from '../../ui/dialog';
 import { IconButton } from '../../ui/icon-button';
@@ -18,7 +27,7 @@ import { ReservationsService } from '../reservations.service';
  */
 @Component({
   selector: 'app-deliver-order',
-  imports: [Dialog, IconButton, CurrencyPipe, DecimalPipe, ProductName, RouterLink],
+  imports: [Dialog, IconButton, CurrencyPipe, DecimalPipe, ProductName, RouterLink, SplitPayment],
   templateUrl: './deliver-order.html',
   styleUrls: ['../../sales/return-products/return-products.scss', './deliver-order.scss'],
 })
@@ -66,11 +75,17 @@ export class DeliverOrder {
       : [];
   });
 
-  protected readonly paymentMethods = Object.entries(SALE_PAYMENT_METHODS) as [
-    SalePaymentMethod,
-    string,
-  ][];
-  protected readonly paymentMethod = signal<SalePaymentMethod>('cash');
+  protected readonly paymentMethods = Object.entries(CHARGE_METHODS) as [ChargeMethod, string][];
+  protected readonly paymentMethod = signal<ChargeMethod>('cash');
+  /** The amounts of a combined payment, or what is paid now if the rest is left pending. */
+  protected readonly split = signal<PaymentRow[]>([]);
+  protected readonly splitProblem = computed(() => {
+    const [method, rows, due] = [this.paymentMethod(), this.split(), this.quote()?.due ?? 0];
+    if (due <= 0) return '';
+    if (method === 'combined') return splitProblem(rows, due, 'combined');
+    if (method === 'pending' && paidNowOf(rows).length) return splitProblem(rows, due, 'partial');
+    return '';
+  });
   /** When what is not handed over is delivered. */
   protected readonly deliveryDate = signal('');
   protected readonly deliveryTime = signal('');
@@ -95,6 +110,7 @@ export class DeliverOrder {
     this.id.set(order.id);
     this.quantities.set(new Map());
     this.paymentMethod.set('cash');
+    this.split.set([]);
     this.deliveryDate.set(order.deliveryDate ?? '');
     this.deliveryTime.set(order.deliveryTime ?? '');
     this.clock.refresh();
@@ -109,6 +125,13 @@ export class DeliverOrder {
   protected change(productId: string, quantity: number): void {
     this.error.set('');
     this.quantities.update((q) => new Map(q).set(productId, quantity));
+  }
+
+  protected choose(method: ChargeMethod): void {
+    this.paymentMethod.set(method);
+    this.split.set(
+      method === 'combined' ? newRows('combined') : method === 'pending' ? newRows('partial') : [],
+    );
   }
 
   /** Without a date, it cannot have a time. */
@@ -127,9 +150,14 @@ export class DeliverOrder {
       return;
     }
     if (!this.rest() && (this.dateError() || this.timeError())) return;
+    if (this.splitProblem()) return;
+    const method = this.paymentMethod();
+    const due = (this.quote()?.due ?? 0) > 0;
     const action = () =>
       this.service.deliver(this.id(), {
-        paymentMethod: this.paymentMethod(),
+        // Several methods at once are payments of a sale that ends up paid.
+        paymentMethod: method === 'combined' ? 'pending' : method,
+        ...(due && { paidNow: paidNowOf(this.split()) }),
         lines: this.chosen(),
         ...(!this.rest() && {
           deliveryDate: this.deliveryDate() || undefined,
