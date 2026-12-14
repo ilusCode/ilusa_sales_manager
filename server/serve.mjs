@@ -9,15 +9,25 @@ import { loadConfig } from './config.mjs';
 import { startServer } from './server.mjs';
 
 const STATIC_FOLDER = resolve('dist/ilusia-sales-manager/browser');
+/**
+ * How long it waits before giving up, so the container's restarts do not try a wrong key again and
+ * again: Infisical locks it for a while after several tries.
+ */
+const RETRY_AFTER = 60_000;
+
+/** Says why it cannot start and, after a while, stops. */
+async function fail(message) {
+  console.error(message);
+  await new Promise((done) => setTimeout(done, RETRY_AFTER));
+  process.exit(1);
+}
 
 const source = await loadConfig();
 if (!process.env.MONGODB_URI) {
-  console.error('Falta MONGODB_URI: no está en Infisical ni en el archivo config.env.');
-  process.exit(1);
+  await fail('Falta MONGODB_URI: no está en Infisical ni en el archivo config.env.');
 }
 if (!(await stat(STATIC_FOLDER).catch(() => null))) {
-  console.error('Falta la aplicación compilada: ejecuta «npm run build».');
-  process.exit(1);
+  await fail('Falta la aplicación compilada: ejecuta «npm run build».');
 }
 console.log(`Configuración tomada de ${source}.`);
 
