@@ -24,7 +24,8 @@ stores everything in MongoDB. The screens are in Spanish.
 3. Run `npm install` the first time, then `npm start`.
 4. Open <http://localhost:4200/>.
 
-See [Installation and operation](docs/operations.md) for the details.
+See [Installation and operation](docs/operations.md) for the details. To run it on the store's
+server, in a container reached through Tailscale, see [Running it on the server](docs/deployment.md).
 
 `npm start` also starts the service in the `server` folder, which saves the data in MongoDB.
 `ng serve` does not start that service, and the app cannot find the database.
@@ -42,16 +43,18 @@ such as iCloud or an external drive, set `BACKUP_FOLDER` in Infisical (or in
 - [Architecture](docs/architecture.md): parts, data flow, API, security and backups.
 - [Data model](docs/data-model.md): collections and relationships.
 - [Installation and operation](docs/operations.md): configuration, commands and common problems.
+- [Running it on the server](docs/deployment.md): the container, Infisical and Tailscale.
 
 ## Development
 
-| Command                     | Purpose                       |
-| --------------------------- | ----------------------------- |
-| `npm start`                 | Service, backups and screens. |
-| `npm test -- --watch=false` | App tests (Vitest).           |
-| `npm run test:server`       | Service tests.                |
-| `npm run build`             | Builds into `dist/`.          |
-| `npx prettier --write src`  | Formats the code.             |
+| Command                     | Purpose                                  |
+| --------------------------- | ---------------------------------------- |
+| `npm start`                 | Service, backups and screens.            |
+| `npm test -- --watch=false` | App tests (Vitest).                      |
+| `npm run test:server`       | Service tests.                           |
+| `npm run build`             | Builds into `dist/`.                     |
+| `npm run serve`             | Serves what was built, as on the server. |
+| `npx prettier --write src`  | Formats the code.                        |
 
 Code, comments, tests and docs are in English; on-screen text is in Spanish.
 

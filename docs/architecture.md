@@ -132,6 +132,9 @@ All routes are in [server.mjs](../server/server.mjs).
 | `POST /api/backups`  | Makes a backup now, if anything changed.                                                        |
 | `POST /api/restore`  | Restores a backup: `{ id }`.                                                                    |
 
+On the server, `npm run serve` (`server/serve.mjs`) runs the same service, which also serves the
+built app, without `ng serve`: see [Running it on the server](deployment.md).
+
 ### Service security
 
 - It only listens on `127.0.0.1`: other computers on the network cannot reach it directly. With

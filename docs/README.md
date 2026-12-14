@@ -9,6 +9,7 @@ browser and stores everything in MongoDB.
 | [Architecture](architecture.md)             | Whoever maintains it | The system's parts, how data travels and is saved, the API and security. |
 | [Data model](data-model.md)                 | Whoever maintains it | The MongoDB collections and how they relate.                             |
 | [Installation and operation](operations.md) | Whoever installs it  | Requirements, configuration, backups and common problems.                |
+| [Running it on the server](deployment.md)   | Whoever installs it  | The container on the server, its Infisical key and Tailscale.            |
 | [Changelog](../CHANGELOG.md)                | Everyone             | What each version brings.                                                |
 
 ## At a glance

@@ -1,0 +1,91 @@
+# Running it on the server
+
+Besides `npm start` on the store's computer, the app can run on the store's server, in a container,
+and be opened from any device in the store's Tailscale network. Both use the same MongoDB
+database, so they show the same data.
+
+```mermaid
+flowchart LR
+  D(["Device in the<br/>Tailscale network"]) -- "HTTPS" --> T["tailscale serve<br/>(the server's name)"]
+  T --> C["Container<br/>127.0.0.1:4300<br/>app + service"]
+  C --> M[("MongoDB<br/>on the server")]
+  C -- "on start" --> I["Infisical<br/>on the server"]
+  C --> B["backups/<br/>folder"]
+```
+
+- **One container** holds the built app and the service (`server/serve.mjs`). It serves the app's
+  screens and its `/api`, on port 4300 of the server itself.
+- **It uses the server's network** (`network_mode: host`), so it reaches MongoDB and Infisical on
+  `127.0.0.1`, and listens only on `127.0.0.1`. Nothing outside the server reaches it directly.
+- **`tailscale serve`** publishes it with HTTPS, only inside the Tailscale network.
+- **Its settings** come from Infisical's API when it starts, with the server's own machine
+  identity. Only that identity's keys are stored on the server.
+
+> The app has no password. Anyone in the Tailscale network can see and change the data.
+
+## Folders on the server
+
+```text
+~/ilusia/
+├── app/            the repository (git clone), with Dockerfile and compose.yaml
+├── infisical.env   the server's Infisical key, readable only by its owner
+└── backups/        the automatic backups
+```
+
+## Setting it up
+
+The commands use `kiri`, the server's container engine; `docker` works the same.
+
+1. **A machine identity for the server.** In Infisical: _Organization → Access Control →
+   Identities → Create identity_, with Universal Auth. Add it to the project with a role that can
+   read the `dev` environment, and create a client secret.
+
+2. **Its key, on the server,** without leaving it in the shell's history:
+
+   ```bash
+   cd ~/ilusia
+   read -rp 'Client ID: ' id; read -rsp 'Client Secret: ' secret; echo
+   umask 077
+   printf 'INFISICAL_CLIENT_ID=%s\nINFISICAL_CLIENT_SECRET=%s\nINFISICAL_DOMAIN=%s\n' \
+     "$id" "$secret" 'http://127.0.0.1:8080' > infisical.env
+   unset id secret
+   ```
+
+   `INFISICAL_DOMAIN` is Infisical's address seen from the server itself.
+
+3. **The app:**
+
+   ```bash
+   git clone --branch develop https://github.com/ilusCode/ilusa_sales_manager.git ~/ilusia/app
+   mkdir -p ~/ilusia/backups
+   cd ~/ilusia/app
+   kiri compose up -d --build
+   kiri compose logs ilusia
+   ```
+
+   The log says `Configuración tomada de Infisical (dev, llave del servidor).` and
+   `Conectado a MongoDB.`
+
+4. **Publish it in the Tailscale network:**
+
+   ```bash
+   sudo tailscale serve --bg --https=443 http://127.0.0.1:4300
+   ```
+
+   It opens at `https://<server name>.<tailnet>.ts.net/`.
+
+## Updating it
+
+```bash
+cd ~/ilusia/app
+git pull
+kiri compose up -d --build
+```
+
+## Common problems
+
+| Message in the log                                     | What to do                                                                 |
+| ------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `No se pudo leer Infisical con la llave del servidor…` | Check `infisical.env`, and that the identity can read the project's `dev`. |
+| `Falta MONGODB_URI…`                                   | The identity reads the project, but `dev` has no `MONGODB_URI`.            |
+| `No se pudo conectar a MongoDB…`                       | Check that MongoDB is running on the server.                               |

@@ -30,6 +30,11 @@ follow [Semantic Versioning](https://semver.org/).
   date for alerts, reminders and the pending list; the sale page shows the plan and the receipt
   lists it.
 
+- **Running it on the server.** A `Dockerfile` and `compose.yaml` run the app and its service in
+  one container on the store's server, published in the Tailscale network with `tailscale serve`.
+  It reads its settings from Infisical's API with the server's own machine identity. `npm run
+serve` serves the built app together with the service. See `docs/deployment.md`.
+
 ### Changed
 
 - The service also serves requests addressed to an IP address or to a Tailscale name (`ts.net`),
