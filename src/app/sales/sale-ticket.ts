@@ -25,6 +25,7 @@ import {
   SALE_PAYMENT_METHODS,
   sum,
   toCents,
+  unitPrice,
 } from './sale';
 import { installments } from './installments';
 
@@ -44,7 +45,8 @@ export function saleTicket(sale: Sale, locale: string): Ticket {
     SEPARATOR,
     ...sale.lines.flatMap((l) => [
       ...wrap(l.name).map((text) => ({ text })),
-      ...spread(`  ${numberText(l.quantity)} x ${money(l.price)}`, money(amount(l))),
+      ...spread(`  ${numberText(l.quantity)} x ${money(unitPrice(l))}`, money(amount(l))),
+      ...(l.discount ? [{ text: `  Descuento: -${money(l.discount)} c/u` }] : []),
     ]),
     SEPARATOR,
     ...spread('Artículos', numberText(countItems(sale.lines))),

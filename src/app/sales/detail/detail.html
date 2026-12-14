@@ -194,7 +194,14 @@
                   <div class="note">{{ n | number }} {{ n === 1 ? 'devuelto' : 'devueltos' }}</div>
                 }
               </td>
-              <td class="number">{{ l.price | currency }}</td>
+              <td class="number">
+                {{ unitPrice(l) | currency }}
+                @if (l.discount) {
+                  <div class="note">
+                    <s>{{ l.price | currency }}</s>
+                  </div>
+                }
+              </td>
               <td class="number">{{ amount(l) | currency }}</td>
             </tr>
           }

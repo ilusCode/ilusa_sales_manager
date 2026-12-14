@@ -24,6 +24,7 @@ import {
   Payment,
   PAYMENT_METHODS,
   subtract,
+  unitPrice,
 } from '../../sales/sale';
 import { Today } from '../../today.service';
 import { DeliverOrder } from '../deliver-order/deliver-order';
@@ -68,6 +69,7 @@ import { OrdersService } from '../orders.service';
   styleUrls: ['../../sales/detail/detail.scss', './detail.scss'],
 })
 export class OrderDetail {
+  protected readonly unitPrice = unitPrice;
   protected readonly discountText = discountText;
   private readonly locale = inject(LOCALE_ID);
   private readonly now = inject(Today).now;

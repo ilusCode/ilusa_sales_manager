@@ -104,6 +104,18 @@
               <span class="name">{{ l.product.name }}</span>
               <button
                 appIconButton
+                icon="discount"
+                [tooltip]="
+                  cart.hasDiscount(l.product.id) ? 'Quitar descuento' : 'Descuento a este producto'
+                "
+                [label]="
+                  (cart.hasDiscount(l.product.id) ? 'Quitar descuento de ' : 'Descuento a ') +
+                  l.product.name
+                "
+                (click)="toggleDiscount(l.product.id)"
+              ></button>
+              <button
+                appIconButton
                 icon="delete"
                 tooltip="Quitar"
                 [label]="'Quitar ' + l.product.name"
@@ -140,9 +152,36 @@
                   (click)="cart.add(l.product)"
                 ></button>
               </div>
-              <span class="note">× {{ l.product.price | currency }}</span>
+              <span class="note">
+                × {{ l.product.price - l.discount | currency }}
+                @if (l.discount) {
+                  <s>{{ l.product.price | currency }}</s>
+                }
+              </span>
               <span class="number">{{ l.subtotal | currency }}</span>
             </div>
+            @if (cart.hasDiscount(l.product.id)) {
+              <div class="row">
+                <label [for]="'discount-' + l.product.id">Descuento por pieza ($)</label>
+                <input
+                  #lineDiscount
+                  class="handed"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  [id]="'discount-' + l.product.id"
+                  [attr.aria-invalid]="!!l.discountError"
+                  (input)="cart.setDiscount(l.product.id, lineDiscount.valueAsNumber)"
+                />
+              </div>
+              @if (l.discountError) {
+                <p class="error" role="alert">{{ l.discountError }}</p>
+              } @else if (l.discount) {
+                <p class="note discount">
+                  Ahorra {{ l.discount * l.quantity | currency }} en este producto.
+                </p>
+              }
+            }
             @if (cart.later() && !l.error) {
               <div class="row">
                 <label [for]="'handed-' + l.product.id">Se entregan ahora</label>

@@ -49,6 +49,8 @@ export interface SaleLine {
   price: number;
   cost: number;
   quantity: number;
+  /** Pesos taken off each unit of this product only, besides the discount of the whole sale. */
+  discount?: number;
 }
 
 /** Copy of the discount data, in case it is later changed or removed. */
@@ -102,8 +104,20 @@ export interface Sale {
   canceledAt?: string;
 }
 
-export function amount(line: { price: number; quantity: number }): number {
-  return (toCents(line.price) * line.quantity) / 100;
+export function amount(line: { price: number; quantity: number; discount?: number }): number {
+  return (toCents(unitPrice(line)) * line.quantity) / 100;
+}
+
+/** What each unit is charged, after the discount of that product. */
+export function unitPrice({ price, discount = 0 }: { price: number; discount?: number }): number {
+  return (toCents(price) - toCents(discount)) / 100;
+}
+
+/** What is wrong with the pesos taken off each unit of a product; empty if nothing is. */
+export function checkLineDiscount(discount: number, price: number): string {
+  if (!Number.isFinite(discount) || discount < 0) return 'Escribe una cantidad de 0 o más.';
+  if (Math.abs(discount * 100 - toCents(discount)) > 1e-6) return 'Usa a lo más dos decimales.';
+  return toCents(discount) > toCents(price) ? 'No puede ser más que el precio.' : '';
 }
 
 export function sum(amounts: number[]): number {

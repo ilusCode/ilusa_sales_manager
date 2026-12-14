@@ -10,7 +10,7 @@ import {
   Ticket,
   wrap,
 } from '../downloads/ticket';
-import { amount, countItems, discountText, subtract } from '../sales/sale';
+import { amount, countItems, discountText, subtract, unitPrice } from '../sales/sale';
 import { timeText } from './delivery';
 import {
   amountDeposited,
@@ -46,7 +46,8 @@ export function orderTicket(order: Order, locale: string): Ticket {
       const handed = order.deliveries?.length ? deliveredQuantity(order, l.productId) : 0;
       return [
         ...wrap(l.name).map((text) => ({ text })),
-        ...spread(`  ${numberText(l.quantity)} x ${money(l.price)}`, money(amount(l))),
+        ...spread(`  ${numberText(l.quantity)} x ${money(unitPrice(l))}`, money(amount(l))),
+        ...(l.discount ? [{ text: `  Descuento: -${money(l.discount)} c/u` }] : []),
         ...(handed ? [{ text: `  Entregado: ${numberText(handed)}` }] : []),
       ];
     }),

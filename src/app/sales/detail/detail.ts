@@ -41,6 +41,7 @@ import {
   paymentText,
   Sale,
   toCents,
+  unitPrice,
 } from '../sale';
 import { Today } from '../../today.service';
 import { ReturnProducts } from '../return-products/return-products';
@@ -72,6 +73,7 @@ import { SalesService } from '../sales.service';
   styleUrl: './detail.scss',
 })
 export class SaleDetail {
+  protected readonly unitPrice = unitPrice;
   protected readonly discountText = discountText;
   private readonly locale = inject(LOCALE_ID);
   private readonly sales = inject(SalesService);

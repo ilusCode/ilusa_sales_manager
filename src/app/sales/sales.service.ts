@@ -12,6 +12,8 @@ import { NotificationsService } from '../notifications/notifications.service';
 import type { Order, OrderLine } from '../orders/order';
 import {
   toCents,
+  checkLineDiscount,
+  unitPrice,
   PaymentMethod,
   PAYMENT_METHODS,
   SalePaymentMethod,
@@ -36,7 +38,8 @@ import {
 import { isInstallments, nextInstallment } from './installments';
 
 export interface SaleInput {
-  lines: { productId: string; quantity: number }[];
+  /** `discount`: pesos taken off each unit of that product. */
+  lines: { productId: string; quantity: number; discount?: number }[];
   paymentMethod: SalePaymentMethod;
   /** The one that was shown; never silently charges another if something changed meanwhile. */
   total?: number;
@@ -175,14 +178,17 @@ export class SalesService {
     if (!lines.length) throw new Error('The sale has no products.');
     const customer = customerId ? this.customers.get(customerId) : undefined;
     if (customerId && !customer) throw new Error('The customer no longer exists.');
-    const saleLines = lines.map(({ productId, quantity }): SaleLine => {
+    const saleLines = lines.map(({ productId, quantity, discount }): SaleLine => {
       const product = this.inventory.get(productId);
       if (!product) throw new Error('A product no longer exists.');
       if (quantity > this.reservations.available(product)) {
         throw new Error('That much is not left besides what is put aside.');
       }
       const { sku, name, price, cost } = product;
-      return { productId, sku, name, price, cost, quantity };
+      if (discount !== undefined && checkLineDiscount(discount, price)) {
+        throw new Error('The discount of a product is not valid.');
+      }
+      return { productId, sku, name, price, cost, quantity, ...(discount && { discount }) };
     });
     const discount = discountId && this.discounts.apply(discountId, this.withCategory(saleLines));
     if (discountId && !discount) throw new Error('The discount no longer applies.');
@@ -427,8 +433,10 @@ export class SalesService {
 
   /** Some discounts depend on it. */
   private withCategory(lines: SaleLine[]): DiscountableLine[] {
+    // The discount of the whole sale goes on what is left after the discount of each product.
     return lines.map((l) => ({
       ...l,
+      price: unitPrice(l),
       category: this.inventory.get(l.productId)?.category ?? '',
     }));
   }

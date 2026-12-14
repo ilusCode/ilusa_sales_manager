@@ -235,6 +235,16 @@ export class NewSale {
     this.scan.added(product, quantity + 1, 'la venta');
   }
 
+  /** Shows the field for the discount of that product, or removes it. */
+  protected toggleDiscount(productId: string): void {
+    const shown = this.cart.hasDiscount(productId);
+    this.cart.setDiscount(productId, shown ? undefined : NaN);
+    if (!shown) {
+      // Once it is drawn.
+      setTimeout(() => document.getElementById(`discount-${productId}`)?.focus());
+    }
+  }
+
   protected choose(method: ChargeMethod): void {
     this.paymentMethod.set(method);
     this.cart.split.set(
@@ -256,7 +266,11 @@ export class NewSale {
     if (!this.canCheckout()) return;
     const method = this.paymentMethod();
     const saleInput: SaleInput = {
-      lines: this.cart.lines().map((l) => ({ productId: l.product.id, quantity: l.quantity })),
+      lines: this.cart.lines().map((l) => ({
+        productId: l.product.id,
+        quantity: l.quantity,
+        ...(l.discount && { discount: l.discount }),
+      })),
       total: this.cart.total(),
       // Several methods at once are payments of a sale that ends up paid.
       paymentMethod: method === 'combined' ? 'pending' : method,

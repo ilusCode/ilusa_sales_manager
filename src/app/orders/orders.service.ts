@@ -12,6 +12,8 @@ import { NotificationsService } from '../notifications/notifications.service';
 import {
   amount,
   balance,
+  checkLineDiscount,
+  unitPrice,
   PaidNow,
   paymentsNow,
   Payment,
@@ -44,6 +46,8 @@ import {
 interface ProductQuantity {
   productId: string;
   quantity: number;
+  /** Pesos taken off each unit; only when it is ordered, and kept as agreed. */
+  discount?: number;
 }
 
 export interface OrderInput {
@@ -135,13 +139,16 @@ export class OrdersService {
     discountId?: string,
     previous?: Order,
   ): Pick<Order, 'lines' | 'total' | 'discount'> {
-    const lines = quantities.map(({ productId, quantity }): OrderLine => {
+    const lines = quantities.map(({ productId, quantity, discount }): OrderLine => {
       const agreed = previous?.lines.find((l) => l.productId === productId);
       if (agreed) return { ...agreed, quantity };
       const product = this.inventory.get(productId);
       if (!product) throw new Error('A product no longer exists.');
       const { sku, name, price } = product;
-      return { productId, sku, name, price, quantity };
+      if (discount !== undefined && checkLineDiscount(discount, price)) {
+        throw new Error('The discount of a product is not valid.');
+      }
+      return { productId, sku, name, price, quantity, ...(discount && { discount }) };
     });
     const given = previous?.discount;
     const discount = !discountId
@@ -534,7 +541,12 @@ export class OrdersService {
   private discountable(lines: OrderLine[]): DiscountableLine[] {
     return lines.map((l) => {
       const product = this.inventory.get(l.productId);
-      return { ...l, category: product?.category ?? '', cost: product?.cost ?? 0 };
+      return {
+        ...l,
+        price: unitPrice(l),
+        category: product?.category ?? '',
+        cost: product?.cost ?? 0,
+      };
     });
   }
 

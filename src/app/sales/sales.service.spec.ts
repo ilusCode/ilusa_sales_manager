@@ -6,7 +6,10 @@ import { HistoryService } from '../history/history.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { movementsOf } from '../cash/cash-cut';
 import { CartService } from './cart.service';
+import { saleTicket } from './sale-ticket';
 import {
+  amount,
+  unitPrice,
   amountPaid,
   balance,
   canReturn,
@@ -442,6 +445,55 @@ describe('SalesService', () => {
     expect(cart.valid()).toBe(false);
     cart.clear();
     expect(cart.later()).toBe(false);
+  });
+
+  it('takes pesos off each unit of a product, before the discount of the whole sale', async () => {
+    const { inventory, sales, id } = await prepare();
+    const { id: discountId } = await TestBed.inject(DiscountsService).add({
+      name: 'Navidad',
+      type: 'percentage',
+      value: 10,
+      scope: 'sale',
+      category: '',
+      products: [],
+      minPurchase: 0,
+      from: '',
+      to: '',
+      active: true,
+    });
+    // 2 × (19.90 − 4.90) = 30, and 10% off: 27.
+    const sale = await sales.record({
+      lines: [{ productId: id, quantity: 2, discount: 4.9 }],
+      paymentMethod: 'cash',
+      discountId,
+      total: 27,
+    });
+    expect(sale.lines[0]).toMatchObject({ price: 19.9, discount: 4.9 });
+    expect([unitPrice(sale.lines[0]), amount(sale.lines[0]), sale.discount?.amount]).toEqual([
+      15, 30, 3,
+    ]);
+    expect(saleTicket(sale, 'en-US').rows.map((r) => r.text)).toContain('  Descuento: -$4.90 c/u');
+    for (const discount of [-1, 20, 1.234]) {
+      await expect(
+        sales.record({ lines: [{ productId: id, quantity: 1, discount }], paymentMethod: 'cash' }),
+      ).rejects.toThrow();
+    }
+    expect(inventory.get(id)?.stock).toBe(3);
+
+    // The cart shows it as it is typed; an empty field takes nothing off.
+    const cart = TestBed.inject(CartService);
+    cart.update(id, 2);
+    cart.setDiscount(id, NaN);
+    expect([cart.hasDiscount(id), cart.total(), cart.valid()]).toEqual([true, 39.8, true]);
+    cart.setDiscount(id, 25);
+    expect([cart.lines()[0].discountError, cart.valid()]).toEqual([
+      'No puede ser más que el precio.',
+      false,
+    ]);
+    cart.setDiscount(id, 9.9);
+    expect(cart.total()).toBe(20);
+    cart.setDiscount(id, undefined);
+    expect(cart.total()).toBe(39.8);
   });
 
   it('products already paid can be returned little by little', async () => {

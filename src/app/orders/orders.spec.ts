@@ -535,6 +535,19 @@ describe('OrdersService', () => {
     expect([sales.sales().length, orders.orders().length]).toEqual(count);
   });
 
+  it('keeps the discount of each product in the order and the sales of its deliveries', async () => {
+    const { orders, cup, customer } = await prepare();
+    const { sale, order } = await orders.sellInPart({
+      customerId: customer.id,
+      lines: [{ productId: cup.id, quantity: 3, discount: 5 }],
+      total: 45,
+      handed: [{ productId: cup.id, quantity: 2 }],
+      paymentMethod: 'cash',
+    });
+    expect([sale.total, sale.lines[0].discount, order.lines[0].discount]).toEqual([30, 5, 5]);
+    expect([amountLeftDeposited(order), orderBalance(order)]).toEqual([15, 0]);
+  });
+
   it('shares its discount among the sales of its deliveries', async () => {
     const { orders, cup, input } = await prepare();
     const { id: discountId } = await TestBed.inject(DiscountsService).add({
