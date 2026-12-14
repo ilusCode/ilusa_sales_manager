@@ -21,6 +21,10 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Photos through a separate API.** When `FILES_API_URL` is set, such as in the new `local.env`
+  that `npm start` reads, the service forwards the photos (`/api/files`) to the files API, a Python
+  service in a container that keeps them in the same MongoDB collection. Without it, nothing
+  changes.
 - Excel downloads can have several sheets.
 - On paper, tables stay tables even when the page is narrow.
 

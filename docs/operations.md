@@ -77,6 +77,25 @@ app has no password: do it only on a network you trust.
 > `npm start` starts the service and the screens. `ng serve` only starts the screens, and the app
 > shows «Sin conexión con la base de datos» (no connection to the database).
 
+### Photos through the files API
+
+The photos can be kept by a separate service, **ilusia-files-api** (Python, FastAPI), running in a
+Kiri container on this computer at `127.0.0.1:4310`. It uses the same MongoDB collection, so the
+photos saved before, the backups and restoring them work the same either way.
+
+1. Start it from its own folder with `./scripts/up.sh`, which takes its Infisical keys from the
+   Keychain. `docker ps` shows it as `(healthy)`.
+2. Create `local.env` in this folder, with the settings of this computer only. It is not committed:
+
+   ```bash
+   FILES_API_URL=http://127.0.0.1:4310
+   ```
+
+3. `npm start` reads it and says «Las fotos se guardan con la API de fotos en …». The service then
+   forwards `/api/files` to that API; the screens do not change.
+
+Without `local.env`, or without that line, the service keeps the photos itself, as before.
+
 ## What happens on start
 
 ```mermaid
@@ -129,6 +148,7 @@ flowchart TD
 | «No se pudo leer la configuración de Infisical»        | The reason follows. Usually the session expired: run `infisical login` again (step 3).       |
 | None of the above, but nothing loads                   | That the Infisical server is on and this computer is connected to its network.               |
 | «Falta MONGODB_URI…»                                   | Add `MONGODB_URI` to Infisical (env dev), or to `config.env`.                                |
+| «No se pudo usar la API de fotos» in the console       | That the files API is running: `docker ps`, or start it with `./scripts/up.sh`.              |
 | «No se pudo hacer el respaldo» in the console          | The connection to MongoDB dropped. It is retried in the next cycle.                          |
 | The scanner does not add products                      | That the scanner ends with Enter and no text field is focused (or use the search field).     |
 | Labels print misaligned                                | When printing the PDF, choose **actual size (100%)**, without fitting to the page.           |

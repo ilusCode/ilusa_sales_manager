@@ -132,6 +132,13 @@ All routes are in [server.mjs](../server/server.mjs).
 | `POST /api/backups`  | Makes a backup now, if anything changed.                                                        |
 | `POST /api/restore`  | Restores a backup: `{ id }`.                                                                    |
 
+**Photos:** with `FILES_API_URL` (in `local.env` for `npm start`), both `/api/files` routes are
+forwarded to that address, the files API (ilusia-files-api, in Python), by
+[files-api.mjs](../server/files-api.mjs). The host check and the size limit still happen here
+first. That API keeps the photos in the same `files` collection and with the same shape, so backups
+and the cleanup of unused photos read them as before. If it cannot be reached, the routes answer
+`503`. Without `FILES_API_URL`, this service keeps them itself.
+
 On the server, `npm run serve` (`server/serve.mjs`) runs the same service, which also serves the
 built app, without `ng serve`: see [Running it on the server](deployment.md).
 

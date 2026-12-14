@@ -30,6 +30,9 @@ if (!(await stat(STATIC_FOLDER).catch(() => null))) {
   await fail('Falta la aplicación compilada: ejecuta «npm run build».');
 }
 console.log(`Configuración tomada de ${source}.`);
+if (process.env.FILES_API_URL) {
+  console.log(`Las fotos se guardan con la API de fotos en ${process.env.FILES_API_URL}.`);
+}
 
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT) || 4300;
@@ -38,6 +41,7 @@ const server = await startServer({
   host,
   port,
   backupFolder: resolve(process.env.BACKUP_FOLDER || 'backups/auto'),
+  filesApi: process.env.FILES_API_URL || undefined,
   staticFolder: STATIC_FOLDER,
 });
 console.log(`Ilusia escucha en http://${host}:${port}.`);
