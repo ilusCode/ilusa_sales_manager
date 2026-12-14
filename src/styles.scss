@@ -539,8 +539,9 @@ app-root:has(main > .home) {
 
 // On the phone each row of a table is a card: the first cell is its title and
 // every other value has the name of its column beside it (see table-labels.ts).
-// A table with the class own-layout has its own way of fitting on the phone.
-@media (max-width: 48rem) {
+// A table with the class own-layout has its own way of fitting on the phone. On paper they stay
+// tables.
+@media screen and (max-width: 48rem) {
   .table:not(.own-layout) {
     overflow-x: visible;
 
@@ -759,5 +760,17 @@ app-root:has(main > .home) {
 
   app-root .cart {
     scroll-margin-top: 5rem;
+  }
+}
+
+// On paper, a white page without the floating messages.
+@media print {
+  body {
+    background: #fff;
+  }
+
+  app-notifications,
+  app-tooltip {
+    display: none;
   }
 }

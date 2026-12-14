@@ -190,6 +190,7 @@ flowchart TB
     customers["customers/"]
     discounts["discounts/"]
     cash["cash/<br/>Cash cut and expenses"]
+    reports["reports/<br/>Reports by period"]
     history["history/"]
     backups["backups/"]
   end
@@ -221,6 +222,10 @@ Every module follows the same pattern:
 - **Dialogs** for short actions: charging, canceling, returning.
 - Its **model** file, such as `sale.ts`, with the types and pure functions, easy to test.
 
+The reports module has no service and saves nothing: `reports/report.ts` works out the whole
+report from the data of the period with pure functions, and `report-tables.ts` turns it into the
+sheets of the Excel workbook.
+
 ### Reusable components (`src/app/ui`)
 
 | Component     | Use                                                                                                                |
@@ -245,7 +250,9 @@ Every module follows the same pattern:
   `src/app/app.scss` turn tables into cards, dialogs into bottom sheets and the top menu into
   bottom tabs. `src/app/table-labels.ts` (`watchTables`) copies each column name into a
   `data-label` on its cells, so each card shows what each value is. A table with the `own-layout`
-  class keeps its own phone layout.
+  class keeps its own phone layout. On paper the tables stay tables.
+- **Print:** the rules under `@media print` hide the menu, the tabs and the notices, so a page such
+  as the reports prints on its own.
 
 The colors come from the logo: `--brand`, `--brand-gradient` and `--brand-purple`, in `:root`.
 

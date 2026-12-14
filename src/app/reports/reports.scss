@@ -1,0 +1,150 @@
+.buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.period {
+  margin: -0.25rem 0 1.25rem;
+}
+
+// Eight figures: four by four on the computer; on the phone, two by two as everywhere else.
+@media (min-width: 48.01rem) {
+  .summary {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+}
+
+.change {
+  display: block;
+}
+
+// Two sections side by side when there is room.
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0 1.5rem;
+  align-items: start;
+}
+
+section {
+  min-width: 0;
+  margin-bottom: 0.5rem;
+
+  > .panel + .panel {
+    margin-top: 1rem;
+  }
+}
+
+// Each line with its name on the left and its amount on the right; the totals stand out.
+.statement {
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.4rem 0;
+  }
+
+  dt {
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .total {
+    border-top: 1px solid var(--border);
+
+    dt,
+    dd {
+      color: var(--text);
+      font-weight: 600;
+    }
+  }
+
+  .result dd {
+    font-size: 1.2rem;
+  }
+
+  .detail {
+    display: block;
+    font-size: 0.85rem;
+  }
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 1rem 2rem;
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+
+  dt {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+}
+
+.chart {
+  padding: 1rem 1.25rem 0.75rem;
+}
+
+.empty-note {
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  color: var(--text-muted);
+}
+
+.note {
+  margin: 0.6rem 0 0;
+}
+
+.note.warning {
+  color: var(--warning);
+}
+
+.negative {
+  color: var(--error);
+}
+
+.description {
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1rem 1.25rem;
+  }
+}
+
+// On paper only the report is printed, without the controls, and no section is split in two.
+@media print {
+  .buttons,
+  .filters {
+    display: none;
+  }
+
+  .columns {
+    display: block;
+  }
+
+  .panel,
+  .statement div,
+  tr {
+    break-inside: avoid;
+  }
+}

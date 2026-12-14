@@ -220,3 +220,18 @@ main {
     }
   }
 }
+
+// On paper, only the page.
+@media print {
+  header,
+  .tabs,
+  .sheet,
+  .sheet-backdrop {
+    display: none;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+}

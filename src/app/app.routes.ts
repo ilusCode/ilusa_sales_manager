@@ -32,6 +32,11 @@ export const routes: Routes = [
     loadChildren: () => import('./cash/cash.routes').then((m) => m.CASH_ROUTES),
   },
   {
+    path: 'reports',
+    title: 'Reportes | Ilusia',
+    loadComponent: () => import('./reports/reports').then((m) => m.ReportsPage),
+  },
+  {
     path: 'history',
     title: 'Historial | Ilusia',
     loadComponent: () => import('./history/history').then((m) => m.HistoryPage),

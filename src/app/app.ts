@@ -64,6 +64,7 @@ export class App {
     { path: '/customers', name: 'Clientes', icon: 'customers', color: '#f07818' },
     { path: '/discounts', name: 'Descuentos', icon: 'discount', color: '#f03030' },
     { path: '/cash', name: 'Caja', icon: 'cash', color: '#24a32b' },
+    { path: '/reports', name: 'Reportes', icon: 'report', color: '#d18f00' },
     { path: '/history', name: 'Historial', icon: 'history', color: '#f5348c' },
     { path: '/backups', name: 'Respaldos', icon: 'backup', color: '#1f8fe0' },
   ];

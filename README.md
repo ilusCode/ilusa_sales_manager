@@ -12,6 +12,8 @@ stores everything in MongoDB. The screens are in Spanish.
   over later, as an order.
 - **Orders** with deposits, delivery dates, partial deliveries and reserved stock.
 - **Inventory** with merchandise purchases, a shopping list and barcode labels.
+- **Reports** for any period: sales, profit, expenses, merchandise bought, money, inventory, best
+  sellers and best customers, in Excel or printed.
 - **Customers**, **discounts**, daily **cash cut**, change **history** and automatic **backups**.
 
 ## Getting started
