@@ -82,6 +82,11 @@ export class TestScreen<T> {
     return found ? textOf(found) : '';
   }
 
+  /** What each of those says; without a selector, each row of the tables. */
+  texts(selector = 'tbody tr'): string[] {
+    return [...this.element.querySelectorAll(selector)].map(textOf);
+  }
+
   /** The errors shown. */
   errors(): string[] {
     return [...this.element.querySelectorAll('.error')].map(textOf).filter(Boolean);
@@ -96,6 +101,11 @@ export class TestScreen<T> {
   }
 }
 
+/** What is seen in its own place, and not right after what is before it. */
+const BLOCKS = 'td, th, dt, dd, div, p, li';
+
 function textOf(element: Element): string {
-  return (element.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const copy = element.cloneNode(true) as Element;
+  for (const block of copy.querySelectorAll(BLOCKS)) block.append(' ');
+  return (copy.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
