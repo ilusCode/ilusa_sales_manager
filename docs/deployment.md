@@ -80,7 +80,7 @@ The commands use `kiri`, the server's container engine; `docker` works the same.
    `FILES_API_URL=http://127.0.0.1:4310`, so it must be running:
 
    ```bash
-   git clone --branch develop https://github.com/ilusCode/ilusia-files-api.git ~/ilusia/files-api
+   git clone --branch main https://github.com/ilusCode/ilusia-files-api.git ~/ilusia/files-api
    cd ~/ilusia/files-api
    sed -n 's/^ *project-id: */INFISICAL_PROJECT_ID=/p' ../app/.infisical.yaml > .env
    echo INFISICAL_ENV=dev >> .env
@@ -88,7 +88,10 @@ The commands use `kiri`, the server's container engine; `docker` works the same.
    ```
 
    It uses the same `infisical.env` key and the server's network, and listens only on
-   `127.0.0.1:4310`. It keeps the photos in the same MongoDB collection, so nothing moves.
+   `127.0.0.1:4310`. It keeps the photos in the same MongoDB collection, so nothing moves. From
+   version 1.1.0 it also deletes the photos no product uses, which the app no longer does when
+   `FILES_API_URL` is set; version 1.7.0 of the app needs it. To update it:
+   `cd ~/ilusia/files-api && git pull && ./scripts/up-server.sh`.
 
 6. **The backups API,** which makes the backups. The app's `compose.yaml` sets
    `BACKUPS_API_URL=http://127.0.0.1:4320`, so it must be running, and the app makes no backups
@@ -163,7 +166,8 @@ kiri compose up -d --build
 The first time it is updated to version 1.4.0, which adds users, create the first
 administrator as step 9 explains. Version 1.5.0 signs people in through the sign-in API: install
 it first (step 7). Version 1.6.0 saves the data through the data API: install it (step 8) and
-update the sign-in API to 1.1.0 first.
+update the sign-in API to 1.1.0 first. Version 1.7.0 leaves the cleanup of unused photos to the
+files API: update it to 1.1.0 first (step 5).
 
 ## Common problems
 

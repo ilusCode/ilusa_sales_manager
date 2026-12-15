@@ -5,6 +5,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-15
+
+- **Update the files API to 1.1.0 with this version.** On the server, with `FILES_API_URL` set,
+  ilusia-files-api 1.1.0 now deletes the unused photos; update it first
+  (`cd ~/ilusia/files-api && git pull && ./scripts/up-server.sh`, see
+  [deployment](docs/deployment.md), step 5).
+
 ### Added
 
 - **A check that the four copies of the permission rules agree.** `npm run test:server` now
@@ -309,13 +316,14 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
-[1.6.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.6.0
-[1.5.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.5.0
-[1.4.2]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.2
-[1.4.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.1
-[1.4.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.0
-[1.3.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.3.0
-[1.2.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.2.0
-[1.1.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.1.0
-[1.0.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.0.1
-[1.0.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.0.0
+[1.7.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.0
+[1.6.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.6.0
+[1.5.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.5.0
+[1.4.2]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.4.2
+[1.4.1]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.4.1
+[1.4.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.4.0
+[1.3.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.3.0
+[1.2.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.2.0
+[1.1.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.1.0
+[1.0.1]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.0.1
+[1.0.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.0.0
