@@ -38,10 +38,12 @@ import { countItems, subtract, sum, NO_CUSTOMER } from '../sale';
 import { installmentPlan, MAX_INSTALLMENTS } from '../installments';
 import { SaleInput, SalesService } from '../sales.service';
 import { OrdersService } from '../../orders/orders.service';
+import { Can } from '../../users/access';
 
 @Component({
   selector: 'app-new-sale',
   imports: [
+    Can,
     EmptyState,
     SearchInput,
     BackLink,

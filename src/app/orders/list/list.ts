@@ -23,6 +23,7 @@ import { isOpen, Order, ORDER_STATUSES, orderBalance, orderStatus, pendingTotal 
 import { OrderMessageLink } from '../order-message-link';
 import { OrdersService } from '../orders.service';
 import { OrderStatusBadge } from '../status-badge';
+import { Can } from '../../users/access';
 
 const FILTERS = { open: 'Por entregar', ...ORDER_STATUSES, all: 'Todos los pedidos' } as const;
 
@@ -31,6 +32,7 @@ type Filter = keyof typeof FILTERS;
 @Component({
   selector: 'app-order-list',
   imports: [
+    Can,
     SummaryItem,
     EmptyState,
     SearchInput,

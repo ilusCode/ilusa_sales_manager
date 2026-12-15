@@ -44,10 +44,12 @@ import {
 import { OrderMessageLink } from '../order-message-link';
 import { orderTicket } from '../order-ticket';
 import { OrdersService } from '../orders.service';
+import { Can } from '../../users/access';
 
 @Component({
   selector: 'app-order-detail',
   imports: [
+    Can,
     Dialog,
     BackLink,
     IconButton,

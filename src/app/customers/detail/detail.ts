@@ -25,6 +25,7 @@ import { SalesService } from '../../sales/sales.service';
 import { truncate } from '../../text';
 import { phoneText } from '../customer';
 import { CustomersService } from '../customers.service';
+import { Can } from '../../users/access';
 
 const CONCEPTS: Record<Movement['type'], string> = {
   sales: 'Venta',
@@ -36,6 +37,7 @@ const CONCEPTS: Record<Movement['type'], string> = {
 @Component({
   selector: 'app-customer-detail',
   imports: [
+    Can,
     SummaryItem,
     EmptyState,
     BackLink,

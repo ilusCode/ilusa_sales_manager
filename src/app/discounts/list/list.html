@@ -1,6 +1,7 @@
 <div class="page-header">
   <h1>Descuentos</h1>
   <a
+    *appCan="'discounts'"
     appIconButton
     icon="plus"
     tooltip="Nuevo descuento"
@@ -42,7 +43,11 @@
           @for (d of paginator.visible(); track d.id) {
             <tr appRowLink>
               <td class="nowrap">
-                <a class="folio" [routerLink]="['/discounts', d.id, 'edit']">{{ d.code }}</a>
+                @if (access.can('discounts')) {
+                  <a class="folio" [routerLink]="['/discounts', d.id, 'edit']">{{ d.code }}</a>
+                } @else {
+                  <span class="folio">{{ d.code }}</span>
+                }
               </td>
               <td class="name">{{ d.name }}</td>
               <td class="nowrap">{{ valueText(d, locale) }}</td>
@@ -67,6 +72,7 @@
               <td>
                 <div class="buttons">
                   <button
+                    *appCan="'discounts'"
                     appIconButton
                     icon="power"
                     [tooltip]="d.active ? 'Desactivar' : 'Activar'"
@@ -75,6 +81,7 @@
                     (click)="setActive(d)"
                   ></button>
                   <a
+                    *appCan="'discounts'"
                     appIconButton
                     icon="edit"
                     tooltip="Modificar"
@@ -82,6 +89,7 @@
                     [routerLink]="['/discounts', d.id, 'edit']"
                   ></a>
                   <button
+                    *appCan="'discounts'"
                     appIconButton
                     icon="delete"
                     tooltip="Eliminar"

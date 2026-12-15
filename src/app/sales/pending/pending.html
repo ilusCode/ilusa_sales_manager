@@ -1,6 +1,7 @@
 <div class="page-header">
   <h1>Ventas</h1>
   <a
+    *appCan="'sales'"
     appIconButton
     icon="plus"
     tooltip="Nueva venta"
@@ -86,6 +87,7 @@
                   <app-reminder-link [sales]="[v]" />
                   @if (!v.installments) {
                     <button
+                      *appCan="'sales'"
                       appIconButton
                       icon="scheduled"
                       tooltip="Fecha límite de pago"
@@ -94,6 +96,7 @@
                     ></button>
                   }
                   <button
+                    *appCan="'sales'"
                     appIconButton
                     icon="payment"
                     tooltip="Registrar pago"

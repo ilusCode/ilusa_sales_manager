@@ -1,3 +1,5 @@
+import { Permissions } from './permissions';
+
 /** Someone who can sign in. The password is never sent to the screens. */
 export interface User {
   id: string;
@@ -7,9 +9,17 @@ export interface User {
   name: string;
   role: Role;
   active: boolean;
+  /**
+   * What they may do in each section (see permissions.ts). Missing from a service that does not
+   * know about them yet: then they may do everything.
+   */
+  permissions?: Permissions;
 }
 
-/** An administrator can do everything; an employee, all but managing users and restoring. */
+/**
+ * An administrator can do everything; an employee, what their permissions allow, and never manage
+ * users or restore backups.
+ */
 export type Role = 'admin' | 'employee';
 
 export const ROLES: Record<Role, string> = {
@@ -25,9 +35,12 @@ export interface NewUser {
   name: string;
   role: Role;
   password: string;
+  permissions?: Permissions;
 }
 
-export type UserChanges = Partial<Pick<User, 'name' | 'role' | 'active'>> & { password?: string };
+export type UserChanges = Partial<Pick<User, 'name' | 'role' | 'active' | 'permissions'>> & {
+  password?: string;
+};
 
 const ERRORS: Record<string, string> = {
   'invalid-username':
@@ -35,6 +48,7 @@ const ERRORS: Record<string, string> = {
   'invalid-name': 'Escribe el nombre, de hasta 60 caracteres.',
   'invalid-password': `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`,
   'invalid-role': 'Elige si es administrador o empleado.',
+  'invalid-permissions': 'Elige qué puede hacer en cada sección.',
   taken: 'Ya hay un usuario con ese nombre. Elige otro.',
   'last-admin': 'Debe quedar al menos un administrador activo.',
   self: 'No puedes cambiar tu propio rol ni desactivarte.',

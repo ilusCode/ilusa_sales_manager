@@ -11,11 +11,12 @@ import { Order } from '../order';
 import { OrderAlerts } from '../order-alerts.service';
 import { OrderMessageLink } from '../order-message-link';
 import { OrdersService } from '../orders.service';
+import { Can } from '../../users/access';
 
 /** The customers to contact, since their order is delivered within 24 hours; hidden if none. */
 @Component({
   selector: 'app-contact-list',
-  imports: [IconButton, Icon, OrderMessageLink, RouterLink],
+  imports: [Can, IconButton, Icon, OrderMessageLink, RouterLink],
   templateUrl: './contact-list.html',
   styleUrl: './contact-list.scss',
 })

@@ -14,10 +14,12 @@ import { balance, sum } from '../../sales/sale';
 import { SalesService } from '../../sales/sales.service';
 import { Customer, phoneText } from '../customer';
 import { CustomersService } from '../customers.service';
+import { Can } from '../../users/access';
 
 @Component({
   selector: 'app-customer-list',
   imports: [
+    Can,
     EmptyState,
     Dialog,
     SearchInput,

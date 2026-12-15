@@ -4,7 +4,8 @@
  * restoring a backup never changes who can sign in.
  *
  * - An administrator can do everything, including managing the users and restoring backups.
- * - An employee can do everything else.
+ * - An employee can do what their permissions allow in each section (see permissions.mjs); without
+ *   permissions saved, everything else.
  */
 import { randomUUID } from 'node:crypto';
 import {
@@ -16,6 +17,7 @@ import {
   validPassword,
   verifyPassword,
 } from './auth.mjs';
+import { checkedPermissions, permissionsOf } from './permissions.mjs';
 
 export const ROLES = ['admin', 'employee'];
 const USERNAME = /^[a-z0-9._-]{3,32}$/;
@@ -48,6 +50,12 @@ function checkRole(role) {
   return role;
 }
 
+function checkPermissions(permissions, current) {
+  const checked = checkedPermissions(permissions, current);
+  if (!checked) throw new UserError('invalid-permissions', 'The permissions are not valid.');
+  return checked;
+}
+
 async function checkedHash(password) {
   if (!validPassword(password)) {
     throw new UserError('invalid-password', 'The password must have at least 8 characters.');
@@ -63,6 +71,7 @@ export function publicUser(user) {
     name: user.name,
     role: user.role,
     active: user.active,
+    permissions: permissionsOf(user),
   };
 }
 
@@ -105,13 +114,14 @@ export function createUsers(collection, now = () => new Date()) {
       return all.map(publicUser);
     },
 
-    async create({ username, name, role, password }) {
+    async create({ username, name, role, password, permissions }) {
       const user = {
         _id: randomUUID(),
         username: normalizeUsername(username),
         name: checkName(name),
         role: checkRole(role),
         active: true,
+        permissions: checkPermissions(permissions ?? {}),
         passwordHash: undefined,
         createdAt: now(),
       };
@@ -134,9 +144,10 @@ export function createUsers(collection, now = () => new Date()) {
     },
 
     /**
-     * Changes the name, role, whether it is active, or the password of a user. Changing the role,
-     * deactivating it or giving it a new password signs it out everywhere. Administrators cannot
-     * change their own role or deactivate themselves, and there is always an active administrator.
+     * Changes the name, role, permissions, whether it is active, or the password of a user.
+     * Changing the role, deactivating it or giving it a new password signs it out everywhere.
+     * Administrators cannot change their own role or deactivate themselves, and there is always an
+     * active administrator. New permissions apply at once, without signing it out.
      */
     async update(id, changes, actor) {
       const current = await users().findOne({ _id: id });
@@ -151,6 +162,9 @@ export function createUsers(collection, now = () => new Date()) {
           throw new UserError('invalid-active', 'The state is not valid.');
         }
         update.active = changes.active;
+      }
+      if (changes.permissions !== undefined) {
+        update.permissions = checkPermissions(changes.permissions, current.permissions);
       }
       if (changes.password !== undefined) update.passwordHash = await checkedHash(changes.password);
       if (id === actor.id && ('role' in update || 'active' in update)) {

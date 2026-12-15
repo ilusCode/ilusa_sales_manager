@@ -5,7 +5,9 @@ import { AuthApiUnavailable, createAuthApi } from './auth-api.mjs';
 import { BackupsApiUnavailable, createBackupsApi } from './backups-api.mjs';
 import { createBackups } from './backups.mjs';
 import { createDatabase, InvalidData } from './database.mjs';
+import { createDataApi, DataApiUnavailable } from './data-api.mjs';
 import { createFilesApi, FilesApiUnavailable } from './files-api.mjs';
+import { can, canSave, permissionsOf } from './permissions.mjs';
 import { serveFile } from './static.mjs';
 import { createUsers, stampHistory, UserError } from './users.mjs';
 
@@ -27,6 +29,14 @@ const ADMIN_ROUTES = new Set([
   'POST /api/restore',
 ]);
 
+/** Routes that need a level of a section's permissions (see permissions.mjs). */
+const SECTION_ROUTES = {
+  'GET /api/backups': ['backups', 'view'],
+  'POST /api/backups': ['backups', 'edit'],
+  'POST /api/files': ['inventory', 'edit'],
+};
+const NOT_ALLOWED = { error: 'You are not allowed to do this.', code: 'not-allowed' };
+
 /**
  * Whether a request for that host can be served: this computer by its name, any address, or a
  * name of the store's Tailscale network. Keeps other web pages from using the service through a
@@ -45,7 +55,9 @@ export function allowedHost(hostname) {
  * Service that connects the app to MongoDB. It listens on `host`, this computer by default; with
  * `staticFolder`, it also serves the built app, as on the server. With `filesApi`, the address of
  * the files API, the photos go to it instead of straight to MongoDB; with `backupsApi`, the backups
- * API makes the backups; with `authApi`, the sign-in API signs people in and manages the users.
+ * API makes the backups; with `authApi`, the sign-in API signs people in and manages the users;
+ * with `dataApi`, the data API reads and saves the store's data.
+ * `database` replaces the MongoDB one, for the tests.
  */
 export function startServer({
   uri,
@@ -57,9 +69,10 @@ export function startServer({
   filesApi,
   backupsApi,
   authApi,
+  dataApi,
   secureCookies = true,
+  database = createDatabase(uri, prefix),
 }) {
-  const database = createDatabase(uri, prefix);
   const users = createUsers(database.collection);
   const limits = createSignInLimits();
   const cookie = (token) => sessionCookie(token, { secure: secureCookies });
@@ -68,6 +81,7 @@ export function startServer({
   const remoteBackups = backupsApi ? createBackupsApi(backupsApi) : null;
   const backups = remoteBackups ? null : createBackups(database, backupFolder);
   const remoteAuth = authApi ? createAuthApi(authApi) : null;
+  const remoteData = dataApi ? createDataApi(dataApi) : null;
   /** The open tabs, to notify them when the data changes, with the session each one uses. */
   const tabs = new Map();
 
@@ -143,6 +157,8 @@ export function startServer({
     'POST /api/changes': async (request, response, _, session) => {
       requireType(request, ['application/json']);
       const body = parseBody(await readBody(request, 15 * MEGABYTE));
+      if (!canSave(permissionsOf(session.user), body.changes))
+        return send(response, 403, NOT_ALLOWED);
       const changes = stampHistory(
         body.changes,
         session.user,
@@ -210,8 +226,9 @@ export function startServer({
       response.end(file.data);
     },
 
-    'GET /api/events': async (_, response, __, session) => {
-      const revision = await database.revision();
+    'GET /api/events': async (request, response, __, session) => {
+      const { revision, status, text } = await currentRevision(request);
+      if (status) return sendText(response, status, text);
       response.writeHead(200, {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
@@ -257,11 +274,67 @@ export function startServer({
       'GET /api/users': (request, response) => forward(request, response, '/api/users'),
       'POST /api/users': (request, response) => forward(request, response, '/api/users'),
       'PATCH /api/users': async (request, response, id) => {
-        if (!id) return send(response, 404, { error: 'Not found.' });
-        await forward(request, response, `/api/users/${encodeURIComponent(id)}`);
+        // User ids are UUIDs; the id arrives as written in the address, so it goes on as it is.
+        if (!id || !/^[A-Za-z0-9-]{1,64}$/.test(id)) {
+          return send(response, 404, { error: 'Not found.' });
+        }
+        await forward(request, response, `/api/users/${id}`);
         await closeEndedTabs(id);
       },
     });
+  }
+
+  // With the data API, it reads and saves the store's data; this service passes those routes on,
+  // as they came, and still sends the live notices with the revision each save leaves.
+  if (remoteData) {
+    Object.assign(routes, {
+      'GET /api/data': async (request, response) => {
+        const answer = await remoteData.forward({
+          method: 'GET',
+          path: '/api/data',
+          cookie: request.headers.cookie,
+        });
+        sendText(response, answer.status, answer.text);
+      },
+      'POST /api/changes': async (request, response, _, session) => {
+        requireType(request, ['application/json']);
+        const body = (await readBody(request, 15 * MEGABYTE)).toString();
+        // What is not JSON is left for the data API to refuse.
+        let changes;
+        try {
+          changes = JSON.parse(body)?.changes;
+        } catch {}
+        if (!canSave(permissionsOf(session.user), changes)) return send(response, 403, NOT_ALLOWED);
+        const answer = await remoteData.forward({
+          method: 'POST',
+          path: '/api/changes',
+          body,
+          cookie: request.headers.cookie,
+        });
+        sendText(response, answer.status, answer.text);
+        if (answer.status !== 200) return;
+        const revision = revisionIn(answer.text);
+        if (revision === undefined) {
+          console.error('No se pudo usar la API de datos:', 'answered a save without a revision.');
+          return;
+        }
+        for (const tab of tabs.keys()) notify(tab, revision);
+      },
+    });
+  }
+
+  /** The current revision, from the data API when there is one. */
+  async function currentRevision(request) {
+    if (!remoteData) return { revision: await database.revision() };
+    const answer = await remoteData.forward({
+      method: 'GET',
+      path: '/api/revision',
+      cookie: request.headers.cookie,
+    });
+    if (answer.status !== 200) return { status: answer.status, text: answer.text };
+    const revision = revisionIn(answer.text);
+    if (revision === undefined) throw new DataApiUnavailable('It answered without a revision.');
+    return { revision };
   }
 
   const server = createServer(async (request, response) => {
@@ -286,6 +359,8 @@ export function startServer({
         if (ADMIN_ROUTES.has(name) && user.role !== 'admin') {
           return send(response, 403, { error: 'Only an administrator can do this.' });
         }
+        const needed = SECTION_ROUTES[name];
+        if (needed && !can(permissionsOf(user), ...needed)) return send(response, 403, NOT_ALLOWED);
         session = { user, token };
       }
       await route(request, response, id, session);
@@ -298,6 +373,10 @@ export function startServer({
       if (error instanceof FilesApiUnavailable) {
         console.error('No se pudo usar la API de fotos:', error.message);
         return send(response, 503, { error: 'The files API could not be used.' });
+      }
+      if (error instanceof DataApiUnavailable) {
+        console.error('No se pudo usar la API de datos:', error.message);
+        return send(response, 503, { error: 'The data API could not be used.' });
       }
       if (error instanceof AuthApiUnavailable) {
         console.error('No se pudo usar la API de inicio de sesión:', error.message);
@@ -340,13 +419,28 @@ export function startServer({
   });
 }
 
+/** The revision in an answer of the data API, if it has a valid one. */
+function revisionIn(text) {
+  try {
+    const { revision } = JSON.parse(text);
+    return Number.isSafeInteger(revision) && revision >= 0 ? revision : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function notify(tab, revision) {
   tab.write(`data: ${revision}\n\n`);
 }
 
 function send(response, status, content) {
+  sendText(response, status, JSON.stringify(content));
+}
+
+/** A JSON answer already written, such as one that came from another API. */
+function sendText(response, status, text) {
   response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-  response.end(JSON.stringify(content));
+  response.end(text);
 }
 
 /**

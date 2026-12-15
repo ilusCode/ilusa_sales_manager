@@ -70,7 +70,14 @@ test('creates users without ever keeping their password', async () => {
   const { users, collections } = setup();
   assert.equal(await users.exist(), false);
   const ana = await users.create(ADMIN);
-  assert.deepEqual(Object.keys(ana).sort(), ['active', 'id', 'name', 'role', 'username']);
+  assert.deepEqual(Object.keys(ana).sort(), [
+    'active',
+    'id',
+    'name',
+    'permissions',
+    'role',
+    'username',
+  ]);
   assert.equal(ana.username, 'ana');
   assert.equal(await users.exist(), true);
   const [stored] = collections.users.docs;
@@ -100,7 +107,30 @@ test('refuses users that are not valid', async () => {
   assert.equal(await code({ name: '  ' }), 'invalid-name');
   assert.equal(await code({ role: 'owner' }), 'invalid-role');
   assert.equal(await code({ password: 'corta' }), 'invalid-password');
+  assert.equal(await code({ permissions: { sales: 'all' } }), 'invalid-permissions');
+  assert.equal(await code({ permissions: ['edit'] }), 'invalid-permissions');
   assert.equal(await code({}), 'created');
+});
+
+test('keeps what each employee may do, and lets them keep their session', async () => {
+  const { users, collections } = setup();
+  const ana = await users.create(ADMIN);
+  const luis = await users.create({ ...EMPLOYEE, permissions: { cash: 'none' } });
+  assert.equal(luis.permissions.cash, 'none');
+  assert.equal(luis.permissions.sales, 'edit');
+  const token = await users.signIn(luis.id);
+  const changed = await users.update(luis.id, { permissions: { sales: 'view' } }, ana);
+  assert.equal(changed.permissions.sales, 'view');
+  assert.equal(changed.permissions.cash, 'none', 'sections left out keep their level');
+  assert.equal((await users.session(token))?.permissions.sales, 'view');
+  const stored = collections.users.docs.find((u) => u._id === luis.id);
+  assert.equal(stored.permissions.sales, 'view');
+  await assert.rejects(users.update(luis.id, { permissions: { cash: 'mucho' } }, ana), {
+    code: 'invalid-permissions',
+  });
+  // An administrator may do everything, whatever was saved.
+  const promoted = await users.update(luis.id, { role: 'admin' }, ana);
+  assert.equal(promoted.permissions.sales, 'edit');
 });
 
 test('signs in only with the right password, and only active users', async () => {

@@ -5,6 +5,54 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-14
+
+### Added
+
+- **Saving the data through the data API.** With `DATA_API_URL` set, the service forwards reading
+  the data (`GET /api/data`) and saving changes (`POST /api/changes`) to a separate service,
+  ilusia-data-api (Python, FastAPI), as they came, and asks it for the revision the live notices
+  start from. It writes the collections exactly as this service does, byte for byte, so nothing
+  moves and the backups API keeps working on the same data. This service still checks each
+  request's session and sends the live notices. Without it, nothing changes.
+- **What each employee may do, section by section.** In «Modificar usuario» (and when adding one),
+  an administrator chooses for each employee, in each section, «Sin acceso» (no access: the section
+  leaves the menu), «Ver» (view: it is shown, but nothing in it can be changed) or
+  «Modificar» (change: view and do everything in it), side by side in one bar; reports and the
+  history can only be seen, and for the backups the highest level is «Crear» (view and make them). Buttons for all, «Todo», «Solo ver» and
+  «Nada», set every section at once. The app hides the sections, pages and buttons that are not
+  allowed, and the service refuses them too: a save that changes what the user may not change,
+  listing or making backups and uploading photos answer `403` with the code `not-allowed`, and the
+  app then says «No tienes permiso para…» and reads the permissions again. Administrators may do
+  everything, and so may the users from before, until someone chooses for them. A sale also takes
+  the products it sells out of the stock, and an order makes its sale when delivered, so selling
+  or delivering does not need «Inventario» or «Ventas». The data is still read whole by every
+  signed-in user, since the other screens need it. With `AUTH_API_URL`, the users are kept by
+  ilusia-auth-api, which needs version 1.1.0 for the permissions.
+
+### Fixed
+
+- **A change to a user through the sign-in API only accepts user ids.** The id went on encoded a
+  second time; now only ids made of letters, digits and dashes, like the ones the users get, are
+  passed on as they are, and anything else is not found.
+
+### Changed
+
+- **The server saves the data through the data API, and keeps the users with sign-in API 1.1.0.**
+  `compose.yaml` sets `DATA_API_URL=http://127.0.0.1:4340`, so ilusia-data-api 1.0.0 must be
+  running next to the app before updating (see [deployment](docs/deployment.md), step 8), and
+  ilusia-auth-api must be updated to 1.1.0 for the permissions (step 7). The first administrator
+  is now step 9.
+- **The cash cut and the discount codes are only made by who may change them.** The days that end
+  are closed, and the discounts without a code get one, from the app of a user with «Ver y
+  modificar» in «Caja» or «Descuentos»; moving what an old browser had stored waits for a user who
+  may save all of it.
+- **The day summary on the home page** shows only the cards of the sections the person may see.
+- **Tests of signing in through the sign-in API:** the service with a made-up sign-in API and a
+  database in memory, from signing in to the users screen, the live notices that end with the
+  session and the answer when the API cannot be reached. The same for the data API, with the
+  notices each save sends; both share `server/testing.mjs`.
+
 ## [1.5.0] - 2026-12-14
 
 ### Added
@@ -230,6 +278,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.6.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.6.0
 [1.5.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.5.0
 [1.4.2]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.2
 [1.4.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.1

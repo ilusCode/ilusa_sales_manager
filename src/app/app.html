@@ -84,7 +84,7 @@
   }
   <!-- Only on the phone: the main sections at the bottom of the screen. -->
   <nav class="tabs" aria-label="Secciones">
-    @for (s of tabs; track s.path) {
+    @for (s of tabs(); track s.path) {
       <a
         [routerLink]="s.path"
         routerLinkActive="active"

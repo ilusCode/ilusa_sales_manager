@@ -120,7 +120,13 @@
   </div>
 
   <div class="actions">
-    <button class="button" type="button" [disabled]="!canPass()" (click)="toPurchase()">
+    <button
+      *appCan="'inventory'"
+      class="button"
+      type="button"
+      [disabled]="!canPass()"
+      (click)="toPurchase()"
+    >
       Registrar entrada con lo elegido
     </button>
   </div>

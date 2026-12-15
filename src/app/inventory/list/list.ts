@@ -21,12 +21,14 @@ import { InventoryTabs } from '../tabs/tabs';
 import { InventoryService } from '../inventory.service';
 import { Labels } from '../labels/labels';
 import { hasLowStock, searchText } from '../product';
+import { Can } from '../../users/access';
 
 type Column = 'name' | 'sku' | 'category' | 'price' | 'stock';
 
 @Component({
   selector: 'app-product-list',
   imports: [
+    Can,
     EmptyState,
     SearchInput,
     IconButton,

@@ -20,7 +20,9 @@ export class Submission {
         error instanceof RequestError
           ? error.message
           : error instanceof NotAllowed
-            ? `Solo un administrador puede ${failedAction}.`
+            ? error.byPermissions
+              ? `No tienes permiso para ${failedAction}. Pide a un administrador que te lo dé.`
+              : `Solo un administrador puede ${failedAction}.`
             : error instanceof SignedOut
               ? 'Tu sesión terminó. Vuelve a entrar.'
               : error instanceof ConnectionError

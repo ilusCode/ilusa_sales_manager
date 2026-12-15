@@ -1,8 +1,8 @@
-import { Type } from '@angular/core';
+import { Component, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from '../app';
-import { Api, RequestError, WrongPassword } from '../data/api';
+import { Api, NotAllowed, RequestError, WrongPassword } from '../data/api';
 import { Submission } from '../data/submission';
 import { open, TestApi } from '../data/test-api';
 import { HistoryService } from '../history/history.service';
@@ -10,11 +10,33 @@ import { CategoriesService } from '../categories/categories.service';
 import { Login } from '../login/login';
 import { UserForm } from './form/form';
 import { UserList } from './list/list';
+import { allowed, Access, Can } from './access';
+import { allPermissions, can, permissionsOf, Permissions } from './permissions';
 import { userError, User } from './user';
 import { onlyAdmins } from './users.routes';
 
 const ANA: User = { id: 'u1', username: 'ana', name: 'Ana', role: 'admin', active: true };
 const LUIS: User = { id: 'u2', username: 'luis', name: 'Luis', role: 'employee', active: true };
+/** An employee who may only sell, and see the inventory. */
+const SELLER: Permissions = {
+  ...allPermissions(),
+  orders: 'none',
+  inventory: 'view',
+  customers: 'none',
+  discounts: 'none',
+  cash: 'none',
+  reports: 'none',
+  history: 'none',
+  backups: 'none',
+};
+const PAULA: User = {
+  id: 'u4',
+  username: 'paula',
+  name: 'Paula',
+  role: 'employee',
+  active: true,
+  permissions: SELLER,
+};
 
 /** The TestApi, plus the users and sign-in calls these screens make. */
 class UsersApi extends TestApi {
@@ -143,6 +165,104 @@ describe('The menu', () => {
   });
 });
 
+describe('What each employee may do', () => {
+  it('administrators and users from before may do everything', () => {
+    expect(permissionsOf({ ...ANA, permissions: SELLER })).toEqual(allPermissions());
+    expect(permissionsOf(LUIS)).toEqual(allPermissions());
+    expect(permissionsOf(PAULA)).toEqual(SELLER);
+    expect(can(SELLER, 'sales', 'edit')).toBe(true);
+    expect(can(SELLER, 'inventory', 'view')).toBe(true);
+    expect(can(SELLER, 'inventory', 'edit')).toBe(false);
+    expect(can(SELLER, 'cash', 'view')).toBe(false);
+  });
+
+  it('shows in the menu only the sections they may see', async () => {
+    const api = new UsersApi();
+    api.user.set(PAULA);
+    const { element } = await render(App, api);
+    const menu = element.querySelector('.sections')?.textContent;
+    expect(menu).toContain('Ventas');
+    expect(menu).toContain('Inventario');
+    expect(menu).not.toContain('Caja');
+    expect(menu).not.toContain('Respaldos');
+    expect(element.querySelector('.tabs')?.textContent).not.toContain('Pedidos');
+  });
+
+  it('lets them into a section only as far as they may go', async () => {
+    const api = new UsersApi();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: Api, useValue: api }],
+    });
+    const home = (result: unknown) => TestBed.inject(Router).serializeUrl(result as never);
+    api.user.set(PAULA);
+    expect(await TestBed.runInInjectionContext(allowed('inventory'))).toBe(true);
+    expect(home(await TestBed.runInInjectionContext(allowed('inventory', 'edit')))).toBe('/');
+    expect(home(await TestBed.runInInjectionContext(allowed('cash')))).toBe('/');
+    expect(TestBed.inject(Access).can('sales')).toBe(true);
+    api.user.set(LUIS);
+    expect(await TestBed.runInInjectionContext(allowed('cash', 'edit'))).toBe(true);
+  });
+
+  it('are chosen when changing an employee, and not for an administrator', async () => {
+    const api = new UsersApi();
+    api.list = [ANA, LUIS, PAULA];
+    let { fixture, element } = await render(UserForm, api, { id: 'u4' });
+    const level = (section: string, value: string) =>
+      element.querySelector<HTMLInputElement>(
+        `input[name="permission-${section}"][value="${value}"]`,
+      );
+    expect(level('inventory', 'view')?.checked).toBe(true);
+    expect(level('reports', 'edit')).toBeNull();
+    expect(element.querySelector('.permissions')?.textContent).toContain('Crear');
+    level('cash', 'view')!.click();
+    element.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(api.updated.at(-1)).toEqual([
+      'u4',
+      { name: 'Paula', role: 'employee', permissions: { ...SELLER, cash: 'view' } },
+    ]);
+
+    ({ fixture, element } = await render(UserForm, api, { id: 'u4' }));
+    element.querySelector<HTMLInputElement>('input[value="admin"]')!.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.permissions')).toBeNull();
+    element.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(api.updated.at(-1)).toEqual(['u4', { name: 'Paula', role: 'admin' }]);
+  });
+});
+
+@Component({
+  imports: [Can],
+  template: `<button *appCan="'cash'">Gasto</button><a *appCan="'cash'; level: 'view'">Caja</a>`,
+})
+class CashButtons {}
+
+describe('The buttons of each section', () => {
+  it('are shown only to who may use them', async () => {
+    const api = new UsersApi();
+    api.user.set({ ...PAULA, permissions: { ...SELLER, cash: 'view' } });
+    const { fixture, element } = await render(CashButtons, api);
+    expect(element.textContent).toBe('Caja');
+    api.user.set(LUIS);
+    fixture.detectChanges();
+    expect(element.textContent).toBe('GastoCaja');
+  });
+
+  it('tell why the service refused what the permissions do not allow', async () => {
+    const submission = new Submission();
+    await submission.run(async () => {
+      throw new NotAllowed(true);
+    }, 'registrar el gasto');
+    expect(submission.error()).toContain('No tienes permiso para registrar el gasto');
+    await submission.run(async () => {
+      throw new NotAllowed();
+    }, 'restaurar');
+    expect(submission.error()).toBe('Solo un administrador puede restaurar.');
+  });
+});
+
 describe('The users screens', () => {
   it('lists the users and turns one off, but never oneself', async () => {
     const api = new UsersApi();
@@ -183,7 +303,13 @@ describe('The users screens', () => {
     type(element, '#repeat', 'clave de marta');
     await save();
     expect(api.created).toEqual([
-      { name: 'Marta', username: 'marta', role: 'employee', password: 'clave de marta' },
+      {
+        name: 'Marta',
+        username: 'marta',
+        role: 'employee',
+        password: 'clave de marta',
+        permissions: allPermissions(),
+      },
     ]);
   });
 

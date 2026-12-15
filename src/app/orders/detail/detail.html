@@ -19,6 +19,7 @@
     <div class="actions">
       @if (isOpen(o)) {
         <button
+          *appCan="'orders'"
           appIconButton
           icon="deliver"
           tooltip="Entregar"
@@ -26,6 +27,7 @@
           (click)="deliverOrder.open(o)"
         ></button>
         <button
+          *appCan="'orders'"
           appIconButton
           [icon]="o.readyAt ? 'restore' : 'current'"
           [tooltip]="o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo'"
@@ -34,6 +36,7 @@
         ></button>
         @if (orderBalance(o) > 0) {
           <button
+            *appCan="'orders'"
             appIconButton
             icon="payment"
             tooltip="Registrar anticipo"
@@ -43,6 +46,7 @@
         }
         <app-order-message-link [order]="o" [bordered]="true" />
         <a
+          *appCan="'orders'"
           appIconButton
           icon="edit"
           tooltip="Modificar"
@@ -50,6 +54,7 @@
           [routerLink]="['/orders', o.id, 'edit']"
         ></a>
         <button
+          *appCan="'orders'"
           appIconButton
           icon="cancel"
           tooltip="Cancelar pedido"
@@ -65,6 +70,7 @@
         (click)="receipt.open(ticket(o))"
       ></button>
       <a
+        *appCan="'orders'"
         appIconButton
         icon="plus"
         tooltip="Nuevo pedido"
@@ -108,6 +114,7 @@
           <dd class="due contact">
             Falta contactar al cliente
             <button
+              *appCan="'orders'"
               appIconButton
               icon="check"
               tooltip="Ya lo contacté"
@@ -122,6 +129,7 @@
           <dd class="due">
             Cliente contactado
             <button
+              *appCan="'orders'"
               appIconButton
               icon="restore"
               tooltip="Todavía no lo contacto"
@@ -325,6 +333,7 @@
                 <td class="number">
                   @if (canRemove(o, d)) {
                     <button
+                      *appCan="'orders'"
                       appIconButton
                       icon="delete"
                       tooltip="Quitar anticipo"

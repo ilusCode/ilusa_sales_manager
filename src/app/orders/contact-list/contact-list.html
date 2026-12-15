@@ -23,6 +23,7 @@
           <div class="buttons">
             <app-order-message-link [order]="o" />
             <button
+              *appCan="'orders'"
               appIconButton
               icon="check"
               tooltip="Ya lo contacté"

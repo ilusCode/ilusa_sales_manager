@@ -42,3 +42,93 @@ fieldset {
 [readonly] {
   background: var(--background);
 }
+
+.permissions {
+  display: grid;
+  gap: 0.75rem;
+
+  .all {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+
+    .button {
+      padding-block: 0.35rem;
+    }
+  }
+
+  // A list: the name of each section, and its levels side by side in one bar.
+  .sections {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .section {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 24rem);
+    align-items: center;
+    gap: 0.4rem 1rem;
+    padding: 0.55rem 0.75rem;
+
+    & + .section {
+      border-top: 1px solid var(--border);
+    }
+
+    // On the phone, the name above its levels.
+    @media (max-width: 32rem) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  // Each level as wide as in the sections with three, so they line up.
+  .levels {
+    width: calc(100% * var(--levels) / 3);
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+
+    label {
+      position: relative;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.9rem;
+      text-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+
+      & + label {
+        border-left: 1px solid var(--border);
+      }
+
+      &:has(:checked) {
+        background: linear-gradient(135deg, rgb(26 92 255 / 10%), rgb(138 43 226 / 12%));
+        color: #4b23c8;
+        font-weight: 600;
+        box-shadow: inset 0 0 0 1px var(--brand-purple);
+      }
+
+      &:has(:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+    }
+
+    // Covers the option so it can be clicked, but only the text is visible.
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { allowed } from '../users/access';
 
 export const DISCOUNTS_ROUTES: Routes = [
   {
@@ -8,11 +9,13 @@ export const DISCOUNTS_ROUTES: Routes = [
   },
   {
     path: 'new',
+    canMatch: [allowed('discounts', 'edit')],
     title: 'Agregar descuento | Ilusia',
     loadComponent: () => import('./form/form').then((m) => m.DiscountForm),
   },
   {
     path: ':id/edit',
+    canMatch: [allowed('discounts', 'edit')],
     title: 'Modificar descuento | Ilusia',
     loadComponent: () => import('./form/form').then((m) => m.DiscountForm),
   },

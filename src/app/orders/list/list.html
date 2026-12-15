@@ -1,6 +1,7 @@
 <div class="page-header">
   <h1>Pedidos</h1>
   <a
+    *appCan="'orders'"
     appIconButton
     icon="plus"
     tooltip="Nuevo pedido"
@@ -106,6 +107,7 @@
                   <div class="buttons">
                     <app-order-message-link [order]="o" />
                     <button
+                      *appCan="'orders'"
                       appIconButton
                       [icon]="o.readyAt ? 'restore' : 'current'"
                       [tooltip]="o.readyAt ? 'Regresar a por preparar' : 'Marcar como listo'"
@@ -117,6 +119,7 @@
                       (click)="setReady(o)"
                     ></button>
                     <button
+                      *appCan="'orders'"
                       appIconButton
                       icon="deliver"
                       tooltip="Entregar"

@@ -46,10 +46,12 @@ import {
 import { Today } from '../../today.service';
 import { ReturnProducts } from '../return-products/return-products';
 import { SalesService } from '../sales.service';
+import { Can } from '../../users/access';
 
 @Component({
   selector: 'app-sale-detail',
   imports: [
+    Can,
     Dialog,
     BackLink,
     IconButton,

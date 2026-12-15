@@ -24,7 +24,8 @@ device, or until «Salir» (sign out). After 5 wrong passwords for a user from o
 device waits 15 minutes before trying that user again; other devices are not affected.
 
 - **Administrator** («Administrador»): does everything.
-- **Employee** («Empleado»): does everything except the «Usuarios» screen and restoring backups.
+- **Employee** («Empleado»): does what an administrator chose for them in each section (see
+  [Users](#users)), and never the «Usuarios» screen or restoring backups.
 
 If there are no users yet, the sign-in screen says so: the first administrator is created with
 `npm run users -- add` (see [Installation and operation](operations.md#users)).
@@ -39,7 +40,17 @@ active, with «(tú)» (you) next to oneself.
 
 - **+** adds a user: name, user name (3 to 32 lower-case letters, numbers, dots, dashes or
   underscores; it does not change later), role and a password of at least 8 characters.
-- **Modify** changes the name, the role or, if written, the password.
+- **Modify** changes the name, the role, what they may do or, if written, the password.
+- **«Qué puede hacer»** (what they may do), only for employees: for each section, «Sin acceso»
+  (it leaves the menu and cannot be opened), «Ver» (shown, without the buttons that change
+  anything) or «Modificar» (everything in it). «Reportes» and «Historial» only have «Ver»; «Respaldos» has
+  «Crear» (making backups; restoring stays for administrators). «Todo», «Solo ver» and «Nada» set
+  every section at once. A new employee starts with everything. Selling takes the products out of
+  the stock, and delivering an order makes its sale, without needing «Inventario» or «Ventas».
+  The change applies at once on the service; the screens the employee already has open follow it
+  when reloaded, or the first time something is refused («No tienes permiso para…»). The day
+  summary on the home page only shows the cards of the sections they may see, and only who may
+  change «Caja» closes the days, and «Descuentos», gives the discounts their codes.
 - **Turn off / on:** a user turned off cannot sign in, and is signed out at once. Their changes
   stay in the history.
 - Nobody can turn themselves off or change their own role, and the last active administrator

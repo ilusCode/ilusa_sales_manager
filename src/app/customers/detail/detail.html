@@ -6,6 +6,7 @@
     <div class="buttons">
       <app-reminder-link [sales]="pending()" [bordered]="true" />
       <a
+        *appCan="'customers'"
         appIconButton
         icon="edit"
         tooltip="Modificar"
@@ -163,6 +164,7 @@
               <td class="number">
                 @if (balance(s) > 0) {
                   <button
+                    *appCan="'sales'"
                     appIconButton
                     icon="payment"
                     tooltip="Registrar pago"

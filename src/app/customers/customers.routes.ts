@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { allowed } from '../users/access';
 
 export const CUSTOMERS_ROUTES: Routes = [
   {
@@ -8,6 +9,7 @@ export const CUSTOMERS_ROUTES: Routes = [
   },
   {
     path: 'new',
+    canMatch: [allowed('customers', 'edit')],
     title: 'Agregar cliente | Ilusia',
     loadComponent: () => import('./form/form').then((m) => m.CustomerForm),
   },
@@ -18,6 +20,7 @@ export const CUSTOMERS_ROUTES: Routes = [
   },
   {
     path: ':id/edit',
+    canMatch: [allowed('customers', 'edit')],
     title: 'Modificar cliente | Ilusia',
     loadComponent: () => import('./form/form').then((m) => m.CustomerForm),
   },

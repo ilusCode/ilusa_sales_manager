@@ -1,6 +1,7 @@
 <div class="page-header">
   <h1>Clientes</h1>
   <a
+    *appCan="'customers'"
     appIconButton
     icon="plus"
     tooltip="Nuevo cliente"
@@ -68,6 +69,7 @@
               <td>
                 <div class="buttons">
                   <a
+                    *appCan="'customers'"
                     appIconButton
                     icon="edit"
                     tooltip="Modificar"
@@ -75,6 +77,7 @@
                     [routerLink]="['/customers', c.id, 'edit']"
                   ></a>
                   <button
+                    *appCan="'customers'"
                     appIconButton
                     icon="delete"
                     tooltip="Eliminar"

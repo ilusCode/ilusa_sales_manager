@@ -24,6 +24,9 @@ if (process.env.AUTH_API_URL) {
     `El inicio de sesión lo hace la API de inicio de sesión en ${process.env.AUTH_API_URL}.`,
   );
 }
+if (process.env.DATA_API_URL) {
+  console.log(`Los datos los guarda la API de datos en ${process.env.DATA_API_URL}.`);
+}
 
 await startServer({
   uri: process.env.MONGODB_URI,
@@ -32,6 +35,7 @@ await startServer({
   filesApi: process.env.FILES_API_URL || undefined,
   backupsApi: process.env.BACKUPS_API_URL || undefined,
   authApi: process.env.AUTH_API_URL || undefined,
+  dataApi: process.env.DATA_API_URL || undefined,
   // Here the app is served over plain HTTP; the session cookie must still travel.
   secureCookies: false,
 });

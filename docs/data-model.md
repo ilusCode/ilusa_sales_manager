@@ -111,12 +111,12 @@ erDiagram
 
 **Internal to the service:**
 
-| Collection | What it holds                                                                            |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| `state`    | A single document with the current **revision** and, while saving, the pending changes.  |
-| `files`    | The images: type, binary content and date.                                               |
-| `users`    | The people who sign in: user name (unique), name, role, active, password hash and dates. |
-| `sessions` | One per signed-in device: the SHA-256 of its token, the user and when it expires.        |
+| Collection | What it holds                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| `state`    | A single document with the current **revision** and, while saving, the pending changes.               |
+| `files`    | The images: type, binary content and date.                                                            |
+| `users`    | The people who sign in: user name (unique), name, role, active, permissions, password hash and dates. |
+| `sessions` | One per signed-in device: the SHA-256 of its token, the user and when it expires.                     |
 
 `users` and `sessions` never reach the app through `/api/data` and are not part of the backups.
 Passwords are stored only as scrypt hashes (`scrypt$N$r$p$salt$hash`), and the session token only

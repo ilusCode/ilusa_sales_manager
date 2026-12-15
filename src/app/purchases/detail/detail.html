@@ -18,6 +18,7 @@
           (click)="openLabels()"
         ></button>
         <button
+          *appCan="'inventory'"
           appIconButton
           icon="cancel"
           tooltip="Cancelar entrada"
@@ -26,6 +27,7 @@
         ></button>
       }
       <a
+        *appCan="'inventory'"
         appIconButton
         icon="plus"
         tooltip="Nueva entrada"

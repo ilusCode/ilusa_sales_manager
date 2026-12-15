@@ -20,6 +20,7 @@
     <div class="actions">
       @if (balance(v) > 0) {
         <button
+          *appCan="'sales'"
           appIconButton
           icon="payment"
           tooltip="Registrar pago"
@@ -30,6 +31,7 @@
       }
       @if (balance(v) > 0 && !editing()) {
         <button
+          *appCan="'sales'"
           appIconButton
           icon="edit"
           tooltip="Modificar productos"
@@ -39,6 +41,7 @@
       }
       @if (canReturn(v)) {
         <button
+          *appCan="'sales'"
           appIconButton
           icon="return"
           tooltip="Devolver productos"
@@ -48,6 +51,7 @@
       }
       @if (!v.canceledAt && !v.returns?.length) {
         <button
+          *appCan="'sales'"
           appIconButton
           icon="cancel"
           tooltip="Cancelar venta"
@@ -63,6 +67,7 @@
         (click)="receipt.open(ticket(v))"
       ></button>
       <a
+        *appCan="'sales'"
         appIconButton
         icon="plus"
         tooltip="Nueva venta"
@@ -140,6 +145,7 @@
                 Sin fecha
               }
               <button
+                *appCan="'sales'"
                 appIconButton
                 [icon]="v.dueDate ? 'edit' : 'add'"
                 [tooltip]="v.dueDate ? 'Cambiar fecha límite' : 'Poner fecha límite'"
@@ -265,6 +271,7 @@
               @if (!v.canceledAt && !v.returns?.length && v.customer) {
                 <td class="number">
                   <button
+                    *appCan="'sales'"
                     appIconButton
                     icon="delete"
                     tooltip="Quitar pago"

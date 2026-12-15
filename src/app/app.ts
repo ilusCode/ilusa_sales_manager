@@ -28,12 +28,16 @@ import { IconButton } from './ui/icon-button';
 import { Notifications } from './notifications/notifications';
 import { watchTables } from './table-labels';
 import { VERSION } from './version';
-import { Api } from './data/api';
+import { Api, NotAllowed } from './data/api';
 import { Login } from './login/login';
 import { PasswordDialog } from './users/password-dialog';
+import { Access } from './users/access';
+import { Section as PermissionSection } from './users/permissions';
 import { ROLES } from './users/user';
 
 interface Section {
+  /** Which permission shows it; «Inicio» and «Usuarios» have none. */
+  section?: PermissionSection;
   path: string;
   name: string;
   icon: IconName;
@@ -69,6 +73,7 @@ export class App {
   private readonly dueAlerts = inject(DueAlerts);
   private readonly orderAlerts = inject(OrderAlerts);
   private readonly api = inject(Api);
+  private readonly access = inject(Access);
   private readonly passwordDialog = viewChild.required(PasswordDialog);
 
   /** Who is signed in: `undefined` while it is checked, `null` when no one is. */
@@ -78,21 +83,47 @@ export class App {
     return role ? ROLES[role] : '';
   });
   private readonly allSections: Section[] = [
-    { path: '/sales', name: 'Ventas', icon: 'cart', color: '#0a6cf5', alerts: this.dueAlerts },
     {
+      section: 'sales',
+      path: '/sales',
+      name: 'Ventas',
+      icon: 'cart',
+      color: '#0a6cf5',
+      alerts: this.dueAlerts,
+    },
+    {
+      section: 'orders',
       path: '/orders',
       name: 'Pedidos',
       icon: 'deliver',
       color: '#6f2fe8',
       alerts: this.orderAlerts,
     },
-    { path: '/inventory', name: 'Inventario', icon: 'inventory', color: '#00a3ad' },
-    { path: '/customers', name: 'Clientes', icon: 'customers', color: '#f07818' },
-    { path: '/discounts', name: 'Descuentos', icon: 'discount', color: '#f03030' },
-    { path: '/cash', name: 'Caja', icon: 'cash', color: '#24a32b' },
-    { path: '/reports', name: 'Reportes', icon: 'report', color: '#d18f00' },
-    { path: '/history', name: 'Historial', icon: 'history', color: '#f5348c' },
-    { path: '/backups', name: 'Respaldos', icon: 'backup', color: '#1f8fe0' },
+    {
+      section: 'inventory',
+      path: '/inventory',
+      name: 'Inventario',
+      icon: 'inventory',
+      color: '#00a3ad',
+    },
+    {
+      section: 'customers',
+      path: '/customers',
+      name: 'Clientes',
+      icon: 'customers',
+      color: '#f07818',
+    },
+    {
+      section: 'discounts',
+      path: '/discounts',
+      name: 'Descuentos',
+      icon: 'discount',
+      color: '#f03030',
+    },
+    { section: 'cash', path: '/cash', name: 'Caja', icon: 'cash', color: '#24a32b' },
+    { section: 'reports', path: '/reports', name: 'Reportes', icon: 'report', color: '#d18f00' },
+    { section: 'history', path: '/history', name: 'Historial', icon: 'history', color: '#f5348c' },
+    { section: 'backups', path: '/backups', name: 'Respaldos', icon: 'backup', color: '#1f8fe0' },
   ];
   private readonly usersSection: Section = {
     path: '/users',
@@ -100,15 +131,18 @@ export class App {
     icon: 'user',
     color: '#4b5ad8',
   };
-  /** «Usuarios» only for administrators. */
-  protected readonly sections = computed(() =>
-    this.user()?.role === 'admin' ? [...this.allSections, this.usersSection] : this.allSections,
-  );
+  /** Those the person may see; «Usuarios» only for administrators. */
+  protected readonly sections = computed(() => {
+    const allowed = this.allSections.filter(
+      (s) => !s.section || this.access.can(s.section, 'view'),
+    );
+    return this.user()?.role === 'admin' ? [...allowed, this.usersSection] : allowed;
+  });
   /** On the phone, at the bottom of the screen; the rest go behind «Más». */
-  protected readonly tabs: Section[] = [
+  protected readonly tabs = computed<Section[]>(() => [
     { path: '/', name: 'Inicio', icon: 'home', color: '#00022c' },
-    ...this.allSections.slice(0, 3),
-  ];
+    ...this.sections().slice(0, 3),
+  ]);
   protected readonly more = computed(() => this.sections().slice(3));
   protected readonly version = VERSION;
   protected readonly status = signal<'loading' | 'ready' | 'offline'>('loading');
@@ -132,7 +166,12 @@ export class App {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => destroyRef.onDestroy(watchTables(host)));
     effect(() => {
-      if (this.status() === 'ready' && this.discounts.missingCodes()) {
+      // Only who may change the discounts gives them their codes.
+      if (
+        this.status() === 'ready' &&
+        this.access.can('discounts') &&
+        this.discounts.missingCodes()
+      ) {
         // If it fails, it will be done the next time.
         untracked(() => this.discounts.assignCodes().catch(() => {}));
       }
@@ -151,7 +190,10 @@ export class App {
       // Without a session, the sign-in screen is shown instead; it calls this again.
       if (!(await this.api.session())) return;
       await this.store.load();
-      await this.migration.run();
+      // What the browser had is moved only by who may save all of it; it waits for them.
+      await this.migration.run().catch((error) => {
+        if (!(error instanceof NotAllowed)) throw error;
+      });
       this.cash.start();
       this.status.set('ready');
     } catch {

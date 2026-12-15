@@ -136,11 +136,13 @@ All routes are in [server.mjs](../server/server.mjs).
 | `GET /api/session`     | Who is signed in, or `401` with `setup: true` when there are no users yet.                      |
 | `POST /api/password`   | Changes one's own password: `{ current, password }`. Ends the other sessions.                   |
 | `GET /api/users`       | Lists the users. Administrators only.                                                           |
-| `POST /api/users`      | Adds a user: `{ username, name, role, password }`. Administrators only.                         |
-| `PATCH /api/users/:id` | Changes a user's name, role, password or whether it is active. Administrators only.             |
+| `POST /api/users`      | Adds a user: `{ username, name, role, password, permissions? }`. Administrators only.           |
+| `PATCH /api/users/:id` | Changes a user's name, role, permissions, password or whether it is active. Admins only.        |
 
 Every route except `login`, `logout` and `session` needs a signed-in user, or answers `401`; the
-ones for administrators answer `403` to an employee. See [Users and sessions](#users-and-sessions).
+ones for administrators answer `403` to an employee. Saving changes, the backups and uploading
+photos also answer `403` with `{ code: 'not-allowed' }` when the user's permissions do not allow
+them. See [Users and sessions](#users-and-sessions).
 
 **Photos:** with `FILES_API_URL` (in `local.env` for `npm start`), both `/api/files` routes are
 forwarded to that address, the files API (ilusia-files-api, in Python), by
@@ -162,12 +164,26 @@ database at the same time. If it cannot be reached, the routes answer `503`.
 `POST /api/password` and the `/api/users` routes are forwarded to the sign-in API
 (ilusia-auth-api, in Python) by [auth-api.mjs](../server/auth-api.mjs), with the session cookie,
 the device's address in `X-Forwarded-For` and `X-Forwarded-Proto` saying whether the page uses
-HTTPS; its `Set-Cookie` and `Retry-After` come back as they are. This service still checks the
+HTTPS; its `Set-Cookie` and `Retry-After` come back as they are. `PATCH /api/users/:id` is only
+forwarded for ids made of letters, digits and dashes, like the users' UUIDs; any other answers
+`404`. This service still checks the
 session of every other request, and that an employee does not reach the administrators' routes,
 by reading the same `sessions` and `users` collections, and still closes the live notices of the
 sessions that end. The API keeps the same password hashes, session tokens, documents and limits
 as [auth.mjs](../server/auth.mjs) and [users.mjs](../server/users.mjs), so both can work on them
-at the same time. If it cannot be reached, those routes answer `503`.
+at the same time, permissions included from its version 1.1.0. If it cannot be reached, those
+routes answer `503`.
+
+**Data:** with `DATA_API_URL`, `GET /api/data` and `POST /api/changes` are forwarded to the data
+API (ilusia-data-api, in Python) by [data-api.mjs](../server/data-api.mjs), with the session
+cookie, and its answers come back as they came, without being read again. After a save it
+answers `200` to, this service notifies the open tabs with the new revision, and the live notices
+start from the revision the API gives at `GET /api/revision`. The API keeps the same `state`
+revision, pending saves, order and history rule as [database.mjs](../server/database.mjs) and
+`stampHistory` in [users.mjs](../server/users.mjs), and its tests compare its writes with this
+service's, byte for byte, so both, and the backups API, can work on the data at the same time.
+This service still checks every request's session. If the API cannot be reached, those routes and
+the live notices answer `503`.
 
 On the server, `npm run serve` (`server/serve.mjs`) runs the same service, which also serves the
 built app, without `ng serve`: see [Running it on the server](deployment.md).
@@ -238,6 +254,27 @@ sequenceDiagram
 - **History only grows:** the service writes the signed-in user's name and user name into each
   new `history` entry, so it cannot be faked from the browser. Entries that already exist are
   never changed or removed by a save, whatever the browser sends.
+- **Permissions:** what an employee may do in each section, `none`, `view` or `edit`
+  ([permissions.mjs](../server/permissions.mjs), and the same lists for the screens in
+  [permissions.ts](../src/app/users/permissions.ts)). Reports and the history only have `none`
+  and `view`; for the backups `edit` is making them. They are saved in the user's document as
+  `permissions` and sent with the user, always complete: an administrator, or a user without them
+  saved, gets every section at its highest level. The service reads them from the user at every
+  request, so a change applies at once:
+  - `POST /api/changes` needs `edit` in a section that changes each collection the save touches.
+    `WRITERS` lists them: `products` for `inventory`, `sales` and `orders` (a sale takes the stock,
+    a delivered order makes its sale), `sales` for `sales` and `orders`, `expenses` and `cashCuts`
+    for `cash`, and so on; `history` for any of them. It is checked before the data API too.
+  - `GET /api/backups` needs `view` in `backups`, `POST /api/backups` `edit`, and
+    `POST /api/files` `edit` in `inventory`. Restoring stays for administrators.
+  - Reading the data is not limited: the screens need all of it, as the sale screen needs the
+    products and the customers.
+
+  In the app, [access.ts](../src/app/users/access.ts) has the `Access` service, the `allowed()`
+  route guard (each section needs `view`, its new and edit pages `edit`; anyone else goes to the
+  home page) and the `*appCan` directive that shows a button only with `edit`. A `403` with
+  `not-allowed` reads the session again, so the screens follow a change made meanwhile.
+
 - In the app, [api.ts](../src/app/data/api.ts) keeps who is signed in; a `401` at any time shows
   the sign-in screen again. The `/users` route is guarded for administrators
   ([users.routes.ts](../src/app/users/users.routes.ts)).

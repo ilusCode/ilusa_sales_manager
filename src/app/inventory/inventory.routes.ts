@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { allowed } from '../users/access';
 
 export const INVENTORY_ROUTES: Routes = [
   {
@@ -8,6 +9,7 @@ export const INVENTORY_ROUTES: Routes = [
   },
   {
     path: 'new',
+    canMatch: [allowed('inventory', 'edit')],
     title: 'Agregar producto | Ilusia',
     loadComponent: () => import('./form/form').then((m) => m.ProductForm),
   },
@@ -28,6 +30,7 @@ export const INVENTORY_ROUTES: Routes = [
   },
   {
     path: ':id/edit',
+    canMatch: [allowed('inventory', 'edit')],
     title: 'Modificar producto | Ilusia',
     loadComponent: () => import('./form/form').then((m) => m.ProductForm),
   },

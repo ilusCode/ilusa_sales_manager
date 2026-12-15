@@ -11,6 +11,7 @@
     <div class="buttons">
       @if (isToday()) {
         <button
+          *appCan="'cash'"
           appIconButton
           icon="expense"
           tooltip="Registrar gasto"
@@ -26,6 +27,7 @@
         (click)="receipt.open(ticket(c))"
       ></button>
       <button
+        *appCan="'cash'"
         appIconButton
         icon="cash"
         tooltip="Contar efectivo"
@@ -132,6 +134,7 @@
               <td class="number">{{ e.amount | currency }}</td>
               <td class="number">
                 <button
+                  *appCan="'cash'"
                   appIconButton
                   icon="edit"
                   tooltip="Modificar"
@@ -140,6 +143,7 @@
                   (click)="expenseForm.open(e)"
                 ></button>
                 <button
+                  *appCan="'cash'"
                   appIconButton
                   icon="delete"
                   tooltip="Eliminar"

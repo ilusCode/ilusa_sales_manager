@@ -119,9 +119,26 @@ The commands use `kiri`, the server's container engine; `docker` works the same.
 
    It uses the same `infisical.env` key and the server's network, and listens only on
    `127.0.0.1:4330`. It keeps the users and sessions in the same MongoDB collections, in the same
-   format, so nobody has to sign in again.
+   format, so nobody has to sign in again. Version 1.6.0 of the app needs version 1.1.0 or later of
+   it, which keeps what each employee may do; to update it:
+   `cd ~/ilusia/auth-api && git pull && ./scripts/up-server.sh`.
 
-8. **The first administrator.** Nobody can sign in until it exists. It asks for the name, the user
+8. **The data API,** which reads and saves the store data. The app's `compose.yaml` sets
+   `DATA_API_URL=http://127.0.0.1:4340`, so it must be running, or the app cannot show any data:
+
+   ```bash
+   git clone --branch main https://github.com/ilusCode/ilusia-data-api.git ~/ilusia/data-api
+   cd ~/ilusia/data-api
+   sed -n 's/^ *project-id: */INFISICAL_PROJECT_ID=/p' ../app/.infisical.yaml > .env
+   echo INFISICAL_ENV=dev >> .env
+   ./scripts/up-server.sh
+   ```
+
+   It uses the same `infisical.env` key and the server's network, and listens only on
+   `127.0.0.1:4340`. It writes the data in the same collections and format as the app, so nothing
+   moves, and the backups API keeps working on it.
+
+9. **The first administrator.** Nobody can sign in until it exists. It asks for the name, the user
    and the password twice, which is not shown:
 
    ```bash
@@ -144,8 +161,9 @@ kiri compose up -d --build
 ```
 
 The first time it is updated to version 1.4.0, which adds users, create the first
-administrator as step 8 explains. Version 1.5.0 signs people in through the sign-in API: install
-it first (step 7).
+administrator as step 9 explains. Version 1.5.0 signs people in through the sign-in API: install
+it first (step 7). Version 1.6.0 saves the data through the data API: install it (step 8) and
+update the sign-in API to 1.1.0 first.
 
 ## Common problems
 
@@ -156,5 +174,6 @@ it first (step 7).
 | `No se pudo usar la API de fotos…`                     | Check the files API: `kiri ps`, or `./scripts/up-server.sh` in `files-api`.     |
 | `No se pudo usar la API de respaldos…`                 | Check the backups API: `kiri ps`, or `./scripts/up-server.sh` in `backups-api`. |
 | `No se pudo usar la API de inicio de sesión…`          | Check the sign-in API: `kiri ps`, or `./scripts/up-server.sh` in `auth-api`.    |
+| `No se pudo usar la API de datos…`                     | Check the data API: `kiri ps`, or `./scripts/up-server.sh` in `data-api`.       |
 | `No se pudo conectar a MongoDB…`                       | Check that MongoDB is running on the server.                                    |
-| «Aún no hay usuarios» on the sign-in screen            | Create the first administrator (step 8).                                        |
+| «Aún no hay usuarios» on the sign-in screen            | Create the first administrator (step 9).                                        |
