@@ -5,6 +5,10 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- The top bar with the menu now always stays at the top of the screen while the page scrolls, on
+  a computer too (before, only on the phone). The cart of a sale, order or purchase stays just
+  below it, and the alerts of the bell open next to it however far down the page is.
+
 ## [1.7.0] - 2026-12-15
 
 - **Update the files API to 1.1.0 with this version.** On the server, with `FILES_API_URL` set,
