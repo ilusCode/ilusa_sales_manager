@@ -28,6 +28,7 @@ import {
 } from '../../sales/sale';
 import { Today } from '../../today.service';
 import { DeliverOrder } from '../deliver-order/deliver-order';
+import { momentText, nextReminder, unanswered } from '../contact';
 import { needsReminder } from '../delivery';
 import { DeliveryBadge } from '../delivery-badge';
 import {
@@ -44,6 +45,7 @@ import {
 import { OrderMessageLink } from '../order-message-link';
 import { orderTicket } from '../order-ticket';
 import { OrdersService } from '../orders.service';
+import { RecordContact } from '../record-contact/record-contact';
 import { Can } from '../../users/access';
 
 @Component({
@@ -63,6 +65,7 @@ import { Can } from '../../users/access';
     ProductImage,
     ProductName,
     Receipt,
+    RecordContact,
     RecordPayment,
     RouterLink,
     RowLink,
@@ -107,6 +110,13 @@ export class OrderDetail {
   protected readonly needsReminder = computed(() => {
     const order = this.order();
     return !!order && needsReminder(order, this.now());
+  });
+
+  /** When the next reminder to contact who did not answer is; empty if there is none. */
+  protected readonly nextReminder = computed(() => {
+    const order = this.order();
+    const attempt = order && unanswered(order);
+    return attempt ? momentText(nextReminder(attempt, this.now()), this.now(), this.locale) : '';
   });
 
   protected readonly readySubmission = new Submission();
@@ -157,8 +167,8 @@ export class OrderDetail {
     this.readySubmission.run(() => this.service.setReady(order.id, !order.readyAt));
   }
 
-  protected setContacted(order: Order, contacted: boolean): void {
-    this.readySubmission.run(() => this.service.setContacted(order.id, contacted));
+  protected undoContact(order: Order): void {
+    this.readySubmission.run(() => this.service.undoContact(order.id));
   }
 
   protected confirm(): void {

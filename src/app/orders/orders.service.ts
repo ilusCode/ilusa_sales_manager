@@ -28,10 +28,12 @@ import {
 } from '../sales/sale';
 import { SalesService } from '../sales/sales.service';
 import { ReservationsService } from './reservations.service';
+import { REMINDER_INTERVALS } from './contact';
 import {
   amountLeftDeposited,
   deliveredQuantity,
   deliveryAmount,
+  ContactAttempt,
   depositsLeft,
   isOpen,
   nextOrderFolio,
@@ -65,6 +67,14 @@ export interface OrderInput {
 export interface Deposit {
   amount: number;
   paymentMethod: PaymentMethod;
+}
+
+/** How contacting the customer went. */
+export interface ContactInput {
+  result: ContactAttempt['result'];
+  note?: string;
+  /** In minutes, one of `REMINDER_INTERVALS`; only used if they did not answer. */
+  remindEvery?: number;
 }
 
 /** What is handed over in one delivery; without `lines`, all that is left. */
@@ -225,7 +235,8 @@ export class OrdersService {
   async update(id: string, input: OrderInput): Promise<void> {
     const order = await this.store.save(() => {
       const previous = this.open(id);
-      const { date, folio, deposits, deliveries, readyAt, contactedFor } = previous;
+      const { date, folio, deposits, deliveries, readyAt, contactedFor, contactAttempts } =
+        previous;
       const found = this.customers.get(input.customerId);
       // Its customer may have been removed since then.
       const customer =
@@ -242,6 +253,7 @@ export class OrdersService {
         ...(deliveries && { deliveries }),
         ...(readyAt && { readyAt }),
         ...(contactedFor && { contactedFor }),
+        ...(contactAttempts && { contactAttempts }),
       };
       if (orderBalance(order) < 0) throw new Error('The total does not cover the deposits.');
       for (const line of previous.lines) {
@@ -263,26 +275,60 @@ export class OrdersService {
     this.notifications.show(`Se modificó el pedido ${order.folio}.`);
   }
 
-  /** Marks that the customer was reminded of the delivery, or that they were not. */
-  async setContacted(id: string, contacted: boolean): Promise<void> {
+  /**
+   * Writes down that the customer was reminded of the delivery, or that they did not answer and when
+   * to try again.
+   */
+  async recordContact(id: string, { result, note, remindEvery }: ContactInput): Promise<void> {
     const order = await this.store.save(() => {
       const order = this.open(id);
-      const { contactedFor: previous, ...data } = order;
-      const { deliveryDate } = data;
+      const { deliveryDate } = order;
       if (!deliveryDate) throw new Error('The order has no delivery date.');
-      if ((previous === deliveryDate) !== contacted) {
-        this.put({ ...data, ...(contacted && { contactedFor: deliveryDate }) });
-        if (contacted) {
-          const day = formatDate(deliveryDate, 'd MMM y', this.locale);
-          this.log('orderContacted', order, `Entrega: ${day}`);
-        }
+      if (order.contactedFor === deliveryDate) throw new Error('They were already contacted.');
+      const contacted = result === 'contacted';
+      if (!contacted && !REMINDER_INTERVALS.some(([minutes]) => minutes === remindEvery)) {
+        throw new Error('The time until the next reminder is not valid.');
       }
+      const text = note?.trim();
+      const attempt: ContactAttempt = {
+        date: new Date().toISOString(),
+        result,
+        deliveryDate,
+        ...(text && { note: text }),
+        ...(!contacted && { remindEvery }),
+      };
+      this.put({
+        ...order,
+        contactAttempts: [...(order.contactAttempts ?? []), attempt],
+        ...(contacted && { contactedFor: deliveryDate }),
+      });
+      const day = formatDate(deliveryDate, 'd MMM y', this.locale);
+      this.log(
+        contacted ? 'orderContacted' : 'orderNoAnswer',
+        order,
+        `Entrega: ${day}${text ? `. Nota: ${text}` : ''}`,
+      );
       return order;
     });
     this.notifications.show(
-      contacted
+      result === 'contacted'
         ? `Ya contactaste a ${order.customer.name} por el pedido ${order.folio}.`
-        : `Falta contactar a ${order.customer.name} por el pedido ${order.folio}.`,
+        : `${order.customer.name} no contestó por el pedido ${order.folio}. Te avisaremos de nuevo.`,
+    );
+  }
+
+  /** Takes back that the customer was contacted, marked by mistake. */
+  async undoContact(id: string): Promise<void> {
+    const order = await this.store.save(() => {
+      const order = this.open(id);
+      const { contactedFor, contactAttempts: attempts = [], ...data } = order;
+      if (!contactedFor) return order;
+      const left = attempts.at(-1)?.result === 'contacted' ? attempts.slice(0, -1) : attempts;
+      this.put({ ...data, ...(left.length > 0 && { contactAttempts: left }) });
+      return order;
+    });
+    this.notifications.show(
+      `Falta contactar a ${order.customer.name} por el pedido ${order.folio}.`,
     );
   }
 

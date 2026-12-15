@@ -23,6 +23,17 @@ export interface OrderDelivery {
   deposit: number;
 }
 
+/** Each time the customer was contacted, or tried to be, about a delivery. */
+export interface ContactAttempt {
+  date: string;
+  result: 'contacted' | 'noAnswer';
+  /** The delivery date it was about. */
+  deliveryDate?: string;
+  note?: string;
+  /** Only if they did not answer: every how many minutes there is another reminder. */
+  remindEvery?: number;
+}
+
 /** What a customer asked for, to be delivered later. */
 export interface Order {
   id: string;
@@ -45,6 +56,8 @@ export interface Order {
    * again.
    */
   contactedFor?: string;
+  /** From oldest to newest. */
+  contactAttempts?: ContactAttempt[];
   /** Date its products were put together. */
   readyAt?: string;
   /**

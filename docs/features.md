@@ -173,8 +173,17 @@ stateDiagram-v2
 - **Deposits:** payments made before the delivery; on delivery only the rest is charged.
 - **Delivery date and time:** the bell warns about overdue orders and today's, and about customers
   to contact within the 24 hours before.
-- **Contact:** «Ya lo contacté» (already contacted) marks that the customer was reminded. If the
-  date changes, they are reminded again.
+- **Contact:** from «Clientes por contactar» (customers to contact) or the order page, a dialog
+  writes down how it went, with an optional note:
+  - «Ya lo contacté» (already contacted) marks that the customer was reminded. If the date changes,
+    they are to be contacted again. It can be taken back on the order page.
+  - «No contesta» (does not answer) asks how often to be reminded: every 15 or 30 minutes, or every
+    1 (the default), 2, 3 or 4 hours. The customer leaves the bell until then, but stays in the
+    list with the last attempt, its note and the time of the next reminder. The app says «Vuelve a
+    contactar a…» (contact them again) each time that long passes, until they are contacted or the
+    delivery time comes. Reminders need the app open.
+  - The order page lists every attempt under «Contacto con el cliente» (contact with the customer),
+    and the history keeps them too.
 - **Deliver** creates the sale at the agreed prices, lowers the stock and links the order to that
   sale. It can hand over everything that is left or only part of it (see below).
 
@@ -396,7 +405,8 @@ Technical details are in [Architecture › Backups](architecture.md#backups).
 - **Notifications:** confirm what was done, such as «Se agregó el cliente «Ana»» (the customer
   Ana was added).
 - **Bell:** what needs attention, such as overdue sales, overdue or today's orders and customers to
-  contact. It also shows the recent notifications.
+  contact. Who did not answer comes back when their next reminder is due. It also shows the recent
+  notifications.
 - **Menu badges:** how many items need attention in Sales and in Orders.
 
 ## Formats shared by every screen
