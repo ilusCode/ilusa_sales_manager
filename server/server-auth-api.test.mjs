@@ -1,94 +1,35 @@
 import assert from 'node:assert/strict';
-import { createServer, get } from 'node:http';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
-import { newToken, tokenHash } from './auth.mjs';
 import { startServer } from './server.mjs';
+import {
+  fakeApi,
+  freePort,
+  json,
+  memoryDatabase,
+  openNotices as notices,
+  signedIn as addSession,
+} from './testing.mjs';
 
 // The service with AUTH_API_URL: a sign-in API made up for the tests stands in for
 // ilusia-auth-api, and a database in memory for MongoDB.
-
-/** The few MongoDB operations the service uses to check sessions, on arrays in memory. */
-function memoryDatabase() {
-  const data = new Map();
-  const matches = (doc, filter) =>
-    Object.entries(filter).every(([key, value]) =>
-      value && typeof value === 'object' && '$ne' in value
-        ? doc[key] !== value.$ne
-        : doc[key] === value,
-    );
-  const collection = (name) => {
-    if (!data.has(name)) data.set(name, []);
-    const docs = data.get(name);
-    const remove = (filter, many) => {
-      for (let i = docs.length - 1; i >= 0; i--) {
-        if (matches(docs[i], filter)) {
-          docs.splice(i, 1);
-          if (!many) break;
-        }
-      }
-    };
-    return {
-      createIndex: async () => {},
-      findOne: async (filter) => docs.find((doc) => matches(doc, filter)) ?? null,
-      countDocuments: async (filter = {}) => docs.filter((doc) => matches(doc, filter)).length,
-      insertOne: async (doc) => void docs.push(doc),
-      deleteOne: async (filter) => remove(filter, false),
-      deleteMany: async (filter) => remove(filter, true),
-    };
-  };
-  return {
-    collection,
-    revision: async () => 0,
-    cleanUpFiles: async () => {},
-    close: async () => {},
-  };
-}
-
-/** A free port on this computer. */
-function freePort() {
-  return new Promise((resolve) => {
-    const probe = createServer().listen(0, '127.0.0.1', () => {
-      const { port } = probe.address();
-      probe.close(() => resolve(port));
-    });
-  });
-}
 
 let database;
 let calls;
 let answer;
 let api;
-let apiUrl;
 let service;
 let base;
 
 before(async () => {
-  // The sign-in API: records each request and answers with `answer`.
-  api = createServer(async (request, response) => {
-    const parts = [];
-    for await (const part of request) parts.push(part);
-    const call = {
-      method: request.method,
-      url: request.url,
-      headers: request.headers,
-      body: Buffer.concat(parts).toString(),
-    };
-    calls.push(call);
-    const reply = await answer(call);
-    // `null` stands for an API that cannot be reached: the connection drops.
-    if (reply === null) return request.socket.destroy();
-    const { status = 200, body = {}, headers = {} } = reply;
-    response.writeHead(status, { 'Content-Type': 'application/json', ...headers });
-    response.end(JSON.stringify(body));
-  });
-  await new Promise((resolve) => api.listen(0, '127.0.0.1', resolve));
-  apiUrl = `http://127.0.0.1:${api.address().port}`;
+  api = await fakeApi();
+  api.answer = (call) => answer(call);
 });
 
 after(() => api.close());
 
 beforeEach(async () => {
-  calls = [];
+  api.calls.length = 0;
+  calls = api.calls;
   answer = () => ({});
   database = memoryDatabase();
   const port = await freePort();
@@ -96,7 +37,7 @@ beforeEach(async () => {
   service = await startServer({
     port,
     database,
-    authApi: apiUrl,
+    authApi: api.url,
     // Neither backups nor photos are used here; this keeps the service from making backups.
     backupsApi: 'http://127.0.0.1:9',
   });
@@ -104,41 +45,8 @@ beforeEach(async () => {
 
 afterEach(() => service.close());
 
-/** Adds a user with an open session, as the sign-in API would, and returns its cookie. */
-async function signedIn(role, id = `id-${role}`) {
-  const token = newToken();
-  await database.collection('users').insertOne({
-    _id: id,
-    username: role,
-    name: role,
-    role,
-    active: true,
-  });
-  await database.collection('sessions').insertOne({
-    _id: tokenHash(token),
-    userId: id,
-    expiresAt: new Date(Date.now() + 60_000),
-  });
-  return `ilusia_session=${token}`;
-}
-
-/** Opens the live notices of a session; resolves `ended` when the service closes them. */
-function openNotices(cookie) {
-  return new Promise((resolve, reject) => {
-    get(`${base}/api/events`, { headers: { Cookie: cookie } }, (response) => {
-      assert.equal(response.statusCode, 200);
-      const ended = new Promise((done) => response.on('close', done));
-      response.once('data', () => resolve({ ended, response }));
-      response.resume();
-    }).on('error', reject);
-  });
-}
-
-const json = (body, headers = {}) => ({
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json', ...headers },
-  body: JSON.stringify(body),
-});
+const signedIn = (role, id) => addSession(database, role, id);
+const openNotices = (cookie) => notices(base, cookie);
 
 test('passes a sign-in on with the device and HTTPS, and gives back its cookie', async () => {
   answer = () => ({

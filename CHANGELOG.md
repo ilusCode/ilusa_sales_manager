@@ -5,6 +5,15 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Saving the data through the data API.** With `DATA_API_URL` set, the service forwards reading
+  the data (`GET /api/data`) and saving changes (`POST /api/changes`) to a separate service,
+  ilusia-data-api (Python, FastAPI), as they came, and asks it for the revision the live notices
+  start from. It writes the collections exactly as this service does, byte for byte, so nothing
+  moves and the backups API keeps working on the same data. This service still checks each
+  request's session and sends the live notices. Without it, nothing changes.
+
 ### Fixed
 
 - **A change to a user through the sign-in API only accepts user ids.** The id went on encoded a
@@ -15,7 +24,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 - **Tests of signing in through the sign-in API:** the service with a made-up sign-in API and a
   database in memory, from signing in to the users screen, the live notices that end with the
-  session and the answer when the API cannot be reached.
+  session and the answer when the API cannot be reached. The same for the data API, with the
+  notices each save sends; both share `server/testing.mjs`.
 
 ## [1.5.0] - 2026-12-14
 

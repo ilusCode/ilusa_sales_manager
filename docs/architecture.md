@@ -171,6 +171,17 @@ sessions that end. The API keeps the same password hashes, session tokens, docum
 as [auth.mjs](../server/auth.mjs) and [users.mjs](../server/users.mjs), so both can work on them
 at the same time. If it cannot be reached, those routes answer `503`.
 
+**Data:** with `DATA_API_URL`, `GET /api/data` and `POST /api/changes` are forwarded to the data
+API (ilusia-data-api, in Python) by [data-api.mjs](../server/data-api.mjs), with the session
+cookie, and its answers come back as they came, without being read again. After a save it
+answers `200` to, this service notifies the open tabs with the new revision, and the live notices
+start from the revision the API gives at `GET /api/revision`. The API keeps the same `state`
+revision, pending saves, order and history rule as [database.mjs](../server/database.mjs) and
+`stampHistory` in [users.mjs](../server/users.mjs), and its tests compare its writes with this
+service's, byte for byte, so both, and the backups API, can work on the data at the same time.
+This service still checks every request's session. If the API cannot be reached, those routes and
+the live notices answer `503`.
+
 On the server, `npm run serve` (`server/serve.mjs`) runs the same service, which also serves the
 built app, without `ng serve`: see [Running it on the server](deployment.md).
 

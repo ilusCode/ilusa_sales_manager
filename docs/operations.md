@@ -151,6 +151,26 @@ working.
 Without that line, the service signs people in itself, as before. `npm run users` works either
 way.
 
+### Saving the data through the data API
+
+Reading and saving the store's data can be handled by another separate service,
+**ilusia-data-api** (Python, FastAPI), in a Kiri container on this computer at `127.0.0.1:4340`.
+It writes the same collections in the same way, so nothing moves.
+
+1. In its folder, set `INFISICAL_PROJECT_ID` in `.env` and start it with `./scripts/up.sh`, which
+   takes its Infisical keys from the Keychain.
+2. Add to `local.env`:
+
+   ```bash
+   DATA_API_URL=http://127.0.0.1:4340
+   ```
+
+3. `npm start` says «Los datos los guarda la API de datos en …». The service then forwards
+   `/api/data` and `/api/changes` to that API and notifies the open tabs after each save. The
+   screens do not change.
+
+Without that line, the service reads and saves the data itself, as before.
+
 ## What happens on start
 
 ```mermaid
@@ -224,6 +244,7 @@ the container: see [Running it on the server](deployment.md).
 | «No se pudo usar la API de fotos» in the console       | That the files API is running: `docker ps`, or start it with `./scripts/up.sh`.              |
 | «No se pudo usar la API de respaldos» in the console   | That the backups API is running: `docker ps`, or start it with `./scripts/up.sh`.            |
 | «No se pudo usar la API de inicio de sesión»           | That the sign-in API is running: `docker ps`, or start it with `./scripts/up.sh`.            |
+| «No se pudo usar la API de datos»                      | That the data API is running: `docker ps`, or start it with `./scripts/up.sh`.               |
 | «No se pudo hacer el respaldo» in the console          | The connection to MongoDB dropped. It is retried in the next cycle.                          |
 | The scanner does not add products                      | That the scanner ends with Enter and no text field is focused (or use the search field).     |
 | Labels print misaligned                                | When printing the PDF, choose **actual size (100%)**, without fitting to the page.           |
