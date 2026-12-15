@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-15
+
 ### Changed
 
 - The top bar with the menu now always stays at the top of the screen while the page scrolls, on
@@ -18,6 +20,8 @@ follow [Semantic Versioning](https://semver.org/).
   there browsers do not offer the function that makes the ids. Now the app makes them itself.
 
 ## [1.7.0] - 2026-12-15
+
+Not published on its own: its changes come with 1.7.1.
 
 - **Update the files API to 1.1.0 with this version.** On the server, with `FILES_API_URL` set,
   ilusia-files-api 1.1.0 now deletes the unused photos; update it first
@@ -325,7 +329,8 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
-[1.7.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.0
+[1.7.1]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.1
+[1.7.0]: https://github.com/ilusCode/ilusia_sales_manager/commit/0a3fde1
 [1.6.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.6.0
 [1.5.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.5.0
 [1.4.2]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.4.2
