@@ -21,6 +21,12 @@ follow [Semantic Versioning](https://semver.org/).
 - **The check mark of «Clientes por contactar» opens that dialog** instead of marking the customer
   as contacted right away, so a note can be added.
 
+### Fixed
+
+- **Saving when the app is opened by address over plain HTTP.** From another device, such as
+  `http://192.168.1.20:4200`, nothing could be saved and the app said that the data had changed:
+  there browsers do not offer the function that makes the ids. Now the app makes them itself.
+
 ## [1.6.0] - 2026-12-14
 
 ### Added

@@ -1,3 +1,5 @@
+import { newId } from '../new-id';
+
 export const PAYMENT_METHODS = {
   cash: 'Efectivo',
   card: 'Tarjeta',
@@ -255,7 +257,7 @@ export function paymentsNow(paid: readonly PaidNow[], owed: number, date: string
     if (!(cents > 0) || !(paymentMethod in PAYMENT_METHODS)) {
       throw new Error('The payment is not valid.');
     }
-    return { id: crypto.randomUUID(), date, amount: cents / 100, paymentMethod, onSale: true };
+    return { id: newId(), date, amount: cents / 100, paymentMethod, onSale: true };
   });
   if (!payments.length || toCents(sum(payments.map((p) => p.amount))) > toCents(owed)) {
     throw new Error('The payments are more than what is owed.');

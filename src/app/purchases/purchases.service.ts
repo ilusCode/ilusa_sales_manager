@@ -7,6 +7,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { amount, sum, toCents } from '../sales/sale';
 import { normalize } from '../text';
 import { nextPurchaseFolio, Purchase } from './purchase';
+import { newId } from '../new-id';
 
 export interface PurchaseInput {
   supplier: string;
@@ -52,7 +53,7 @@ export class PurchasesService {
           amount: total,
         });
       const purchase: Purchase = {
-        id: crypto.randomUUID(),
+        id: newId(),
         folio,
         date: new Date().toISOString(),
         supplier,

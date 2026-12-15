@@ -44,6 +44,7 @@ import {
   pendingLines,
   splitDeposits,
 } from './order';
+import { newId } from '../new-id';
 
 interface ProductQuantity {
   productId: string;
@@ -219,7 +220,7 @@ export class OrdersService {
       const customer = this.customers.get(input.customerId);
       if (!customer) throw new Error('The customer no longer exists.');
       const order: Order = {
-        id: crypto.randomUUID(),
+        id: newId(),
         folio: nextOrderFolio(this.orders()),
         date: new Date().toISOString(),
         ...this.content(input, { id: customer.id, name: customer.name }),
@@ -424,7 +425,7 @@ export class OrdersService {
       if (!customer) throw new Error('The customer no longer exists.');
       const date = new Date().toISOString();
       const created: Order = {
-        id: crypto.randomUUID(),
+        id: newId(),
         folio: nextOrderFolio(this.orders()),
         date,
         ...this.content(data, { id: customer.id, name: customer.name }),
@@ -565,7 +566,7 @@ export class OrdersService {
       throw new Error('The deposit is not valid.');
     }
     const payment: Payment = {
-      id: crypto.randomUUID(),
+      id: newId(),
       date: new Date().toISOString(),
       amount: cents / 100,
       paymentMethod,

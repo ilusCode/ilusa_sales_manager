@@ -15,6 +15,7 @@ import {
   isBarcode,
 } from './product';
 import { nextSku } from './sku';
+import { newId } from '../new-id';
 
 interface SaleReference {
   id: string;
@@ -60,7 +61,7 @@ export class InventoryService {
       const newProduct: Product = {
         ...data,
         sku: this.nextSku(data.category),
-        id: crypto.randomUUID(),
+        id: newId(),
         createdAt: now,
         updatedAt: now,
       };

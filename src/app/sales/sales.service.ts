@@ -36,6 +36,7 @@ import {
   Sale,
 } from './sale';
 import { isInstallments, nextInstallment } from './installments';
+import { newId } from '../new-id';
 
 export interface SaleInput {
   /** `discount`: pesos taken off each unit of that product. */
@@ -141,12 +142,12 @@ export class SalesService {
     const paidOnDelivery: Payment[] = paidNow?.length
       ? paymentsNow(paidNow, left, date)
       : deposits.length && left > 0 && method !== 'pending'
-        ? [{ id: crypto.randomUUID(), date, amount: left, paymentMethod: method, onSale: true }]
+        ? [{ id: newId(), date, amount: left, paymentMethod: method, onSale: true }]
         : [];
     const payments = [...deposits, ...paidOnDelivery];
     const owed = subtract(total, sum(payments.map((p) => p.amount)));
     const sale: Sale = {
-      id: crypto.randomUUID(),
+      id: newId(),
       folio: nextFolio(this.sales()),
       date,
       customer,
@@ -211,7 +212,7 @@ export class SalesService {
       throw new Error('The payment does not cover the total.');
     }
     return {
-      id: crypto.randomUUID(),
+      id: newId(),
       folio: nextFolio(this.sales()),
       date,
       ...(customer && { customer: { id: customer.id, name: customer.name } }),
@@ -323,7 +324,7 @@ export class SalesService {
       }
       const amount = cents / 100;
       const saleReturn: SaleReturn = {
-        id: crypto.randomUUID(),
+        id: newId(),
         date: new Date().toISOString(),
         lines,
         amount,
@@ -359,7 +360,7 @@ export class SalesService {
         throw new Error('The payment is not valid.');
       }
       const payment: Payment = {
-        id: crypto.randomUUID(),
+        id: newId(),
         date: new Date().toISOString(),
         amount: cents / 100,
         paymentMethod,
