@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, output, signal, viewChild } from '@angular/core';
 import { Dialog } from '../../ui/dialog';
 import { RouterLink } from '@angular/router';
+import { Can } from '../../users/access';
 
 const REASONS = {
   damaged: 'Merma o producto dañado',
@@ -19,7 +20,7 @@ type Reason = keyof typeof REASONS;
  */
 @Component({
   selector: 'app-stock-warning',
-  imports: [Dialog, DecimalPipe, RouterLink],
+  imports: [Can, Dialog, DecimalPipe, RouterLink],
   templateUrl: './stock-warning.html',
 })
 export class StockWarning {

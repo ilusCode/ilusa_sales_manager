@@ -65,7 +65,9 @@
   <div class="actions">
     @if (raised()) {
       <button class="button" type="button" (click)="keep()">Dejar en {{ stock() | number }}</button>
-      <a class="button secondary" routerLink="/inventory/purchases/new">Registrar entrada</a>
+      <a *appCan="'inventory'" class="button secondary" routerLink="/inventory/purchases/new"
+        >Registrar entrada</a
+      >
     } @else {
       <button class="button danger" type="button" (click)="confirm()">Disminuir y guardar</button>
       <button class="button secondary" type="button" (click)="close()">Cancelar</button>

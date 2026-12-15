@@ -11,6 +11,7 @@ import { sumSales } from '../../sales/sale';
 import { SalesService } from '../../sales/sales.service';
 import { truncate } from '../../text';
 import { Today } from '../../today.service';
+import { Can } from '../../users/access';
 
 /** How many rows are shown of each list. */
 const MAX_ROWS = 3;
@@ -18,7 +19,7 @@ const MAX_ROWS = 3;
 /** What was sold today, the orders to deliver and the products that are running out. */
 @Component({
   selector: 'app-day-summary',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, Icon, RouterLink],
+  imports: [Can, CurrencyPipe, DatePipe, DecimalPipe, Icon, RouterLink],
   templateUrl: './day-summary.html',
   styleUrl: './day-summary.scss',
 })

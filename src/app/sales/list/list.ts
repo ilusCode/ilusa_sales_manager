@@ -28,10 +28,12 @@ import {
   Sale,
 } from '../sale';
 import { SalesService } from '../sales.service';
+import { Can } from '../../users/access';
 
 @Component({
   selector: 'app-sale-list',
   imports: [
+    Can,
     SummaryItem,
     EmptyState,
     SearchInput,

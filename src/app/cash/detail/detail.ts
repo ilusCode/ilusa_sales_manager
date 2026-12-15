@@ -13,10 +13,12 @@ import { CashStatus } from '../cash-status';
 import { cutTicket } from '../cut-ticket';
 import { CashService } from '../cash.service';
 import { CountCash } from '../count-cash/count-cash';
+import { Can } from '../../users/access';
 
 @Component({
   selector: 'app-cash-cut-detail',
   imports: [
+    Can,
     Dialog,
     BackLink,
     IconButton,

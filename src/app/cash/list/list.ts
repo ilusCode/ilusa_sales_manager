@@ -15,10 +15,12 @@ import { DayCut, netOf, netTotal } from '../cash-cut';
 import { CashStatus } from '../cash-status';
 import { cutTicket } from '../cut-ticket';
 import { CashService } from '../cash.service';
+import { Can } from '../../users/access';
 
 @Component({
   selector: 'app-cash-cut-list',
   imports: [
+    Can,
     SummaryItem,
     IconButton,
     ExpenseForm,

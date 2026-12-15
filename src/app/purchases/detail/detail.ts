@@ -16,10 +16,12 @@ import { RowLink } from '../../row-link';
 import { amount, countItems } from '../../sales/sale';
 import { PurchaseLine } from '../purchase';
 import { PurchasesService } from '../purchases.service';
+import { Can } from '../../users/access';
 
 @Component({
   selector: 'app-purchase-detail',
   imports: [
+    Can,
     Dialog,
     BackLink,
     IconButton,

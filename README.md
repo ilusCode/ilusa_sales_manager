@@ -15,8 +15,8 @@ stores everything in MongoDB. The screens are in Spanish.
 - **Reports** for any period: sales, profit, expenses, merchandise bought, money, inventory, best
   sellers and best customers, in Excel or printed.
 - **Customers**, **discounts**, daily **cash cut**, change **history** and automatic **backups**.
-- **Users and passwords,** with administrator and employee roles. The history shows who made each
-  change.
+- **Users and passwords,** with administrator and employee roles, and for each employee what they
+  may see or change in each section. The history shows who made each change.
 
 ## Getting started
 

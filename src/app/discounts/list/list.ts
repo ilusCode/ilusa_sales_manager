@@ -13,10 +13,12 @@ import { RowLink } from '../../row-link';
 import { normalize } from '../../text';
 import { Discount, status, STATUSES, scopeText, valueText, validityText } from '../discount';
 import { DiscountsService } from '../discounts.service';
+import { Access, Can } from '../../users/access';
 
 @Component({
   selector: 'app-discount-list',
   imports: [
+    Can,
     EmptyState,
     Dialog,
     SearchInput,
@@ -31,6 +33,7 @@ import { DiscountsService } from '../discounts.service';
   styleUrl: './list.scss',
 })
 export class DiscountList {
+  protected readonly access = inject(Access);
   private readonly service = inject(DiscountsService);
   private readonly dialog = viewChild.required<Dialog>('dialog');
   protected readonly locale = inject(LOCALE_ID);

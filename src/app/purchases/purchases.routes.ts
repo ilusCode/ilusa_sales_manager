@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { allowed } from '../users/access';
 
 export const PURCHASES_ROUTES: Routes = [
   {
@@ -8,6 +9,7 @@ export const PURCHASES_ROUTES: Routes = [
   },
   {
     path: 'new',
+    canMatch: [allowed('inventory', 'edit')],
     title: 'Nueva entrada | Ilusia',
     loadComponent: () => import('./new-purchase/new-purchase').then((m) => m.NewPurchase),
   },

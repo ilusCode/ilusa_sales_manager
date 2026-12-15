@@ -13,10 +13,12 @@ import { DeleteProduct } from '../delete-product/delete-product';
 import { InventoryService } from '../inventory.service';
 import { Labels } from '../labels/labels';
 import { hasLowStock } from '../product';
+import { Can } from '../../users/access';
 
 @Component({
   selector: 'app-product-detail',
   imports: [
+    Can,
     BackLink,
     IconButton,
     CurrencyPipe,

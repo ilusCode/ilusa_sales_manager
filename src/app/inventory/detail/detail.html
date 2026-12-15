@@ -12,6 +12,7 @@
         (click)="labels.open([{ product: p, quantity: p.stock > 0 ? p.stock : 1 }], p.sku)"
       ></button>
       <a
+        *appCan="'inventory'"
         appIconButton
         icon="edit"
         tooltip="Modificar"
@@ -19,6 +20,7 @@
         [routerLink]="['/inventory', p.id, 'edit']"
       ></a>
       <button
+        *appCan="'inventory'"
         appIconButton
         icon="delete"
         tooltip="Eliminar"

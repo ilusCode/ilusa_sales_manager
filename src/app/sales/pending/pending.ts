@@ -21,10 +21,12 @@ import { RecordPayment } from '../record-payment/record-payment';
 import { amountPaid, balance, sum, Sale } from '../sale';
 import { dueDay, nextInstallment } from '../installments';
 import { SalesService } from '../sales.service';
+import { Can } from '../../users/access';
 
 @Component({
   selector: 'app-pending-sales',
   imports: [
+    Can,
     SummaryItem,
     EmptyState,
     SearchInput,

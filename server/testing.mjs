@@ -80,8 +80,11 @@ export async function fakeApi() {
   return api;
 }
 
-/** Adds a user with an open session, as the sign-in API would, and returns its cookie. */
-export async function signedIn(database, role, id = `id-${role}`) {
+/**
+ * Adds a user with an open session, as the sign-in API would, and returns its cookie. `more` adds
+ * to the user, such as its permissions.
+ */
+export async function signedIn(database, role, id = `id-${role}`, more = {}) {
   const token = newToken();
   await database.collection('users').insertOne({
     _id: id,
@@ -89,6 +92,7 @@ export async function signedIn(database, role, id = `id-${role}`) {
     name: role,
     role,
     active: true,
+    ...more,
   });
   await database.collection('sessions').insertOne({
     _id: tokenHash(token),

@@ -7,6 +7,7 @@ import { createBackups } from './backups.mjs';
 import { createDatabase, InvalidData } from './database.mjs';
 import { createDataApi, DataApiUnavailable } from './data-api.mjs';
 import { createFilesApi, FilesApiUnavailable } from './files-api.mjs';
+import { can, canSave, permissionsOf } from './permissions.mjs';
 import { serveFile } from './static.mjs';
 import { createUsers, stampHistory, UserError } from './users.mjs';
 
@@ -27,6 +28,14 @@ const ADMIN_ROUTES = new Set([
   'PATCH /api/users',
   'POST /api/restore',
 ]);
+
+/** Routes that need a level of a section's permissions (see permissions.mjs). */
+const SECTION_ROUTES = {
+  'GET /api/backups': ['backups', 'view'],
+  'POST /api/backups': ['backups', 'edit'],
+  'POST /api/files': ['inventory', 'edit'],
+};
+const NOT_ALLOWED = { error: 'You are not allowed to do this.', code: 'not-allowed' };
 
 /**
  * Whether a request for that host can be served: this computer by its name, any address, or a
@@ -148,6 +157,8 @@ export function startServer({
     'POST /api/changes': async (request, response, _, session) => {
       requireType(request, ['application/json']);
       const body = parseBody(await readBody(request, 15 * MEGABYTE));
+      if (!canSave(permissionsOf(session.user), body.changes))
+        return send(response, 403, NOT_ALLOWED);
       const changes = stampHistory(
         body.changes,
         session.user,
@@ -285,12 +296,19 @@ export function startServer({
         });
         sendText(response, answer.status, answer.text);
       },
-      'POST /api/changes': async (request, response) => {
+      'POST /api/changes': async (request, response, _, session) => {
         requireType(request, ['application/json']);
+        const body = (await readBody(request, 15 * MEGABYTE)).toString();
+        // What is not JSON is left for the data API to refuse.
+        let changes;
+        try {
+          changes = JSON.parse(body)?.changes;
+        } catch {}
+        if (!canSave(permissionsOf(session.user), changes)) return send(response, 403, NOT_ALLOWED);
         const answer = await remoteData.forward({
           method: 'POST',
           path: '/api/changes',
-          body: (await readBody(request, 15 * MEGABYTE)).toString(),
+          body,
           cookie: request.headers.cookie,
         });
         sendText(response, answer.status, answer.text);
@@ -341,6 +359,8 @@ export function startServer({
         if (ADMIN_ROUTES.has(name) && user.role !== 'admin') {
           return send(response, 403, { error: 'Only an administrator can do this.' });
         }
+        const needed = SECTION_ROUTES[name];
+        if (needed && !can(permissionsOf(user), ...needed)) return send(response, 403, NOT_ALLOWED);
         session = { user, token };
       }
       await route(request, response, id, session);

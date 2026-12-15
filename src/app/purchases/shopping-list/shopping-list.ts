@@ -14,11 +14,13 @@ import { amount, sum } from '../../sales/sale';
 import { truncate } from '../../text';
 import { PurchaseDraft } from '../purchase-draft.service';
 import { ShoppingList } from '../shopping-list.service';
+import { Can } from '../../users/access';
 
 /** What is to be bought, to pass it to a purchase once it is bought. */
 @Component({
   selector: 'app-shopping-list',
   imports: [
+    Can,
     SummaryItem,
     EmptyState,
     IconButton,

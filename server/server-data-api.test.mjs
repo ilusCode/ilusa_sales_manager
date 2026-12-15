@@ -186,3 +186,44 @@ test('answers 503 to the live notices when the revision is not valid', async (co
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: 'The data API could not be used.' });
 });
+
+test('refuses what the permissions of the user do not allow, before passing it on', async () => {
+  const permissions = {
+    sales: 'view',
+    orders: 'none',
+    inventory: 'view',
+    customers: 'view',
+    discounts: 'none',
+    cash: 'none',
+    backups: 'none',
+  };
+  const cookie = await addSession(database, 'employee', 'id-seller', { permissions });
+  const send = (path, body) => fetch(`${base}${path}`, json(body, { Cookie: cookie }));
+  for (const changes of [{ sales: [] }, { products: [] }, { history: [] }]) {
+    const response = await send('/api/changes', { revision: 0, changes });
+    assert.equal(response.status, 403, JSON.stringify(changes));
+    assert.equal((await response.json()).code, 'not-allowed');
+  }
+  assert.equal((await fetch(`${base}/api/backups`, { headers: { Cookie: cookie } })).status, 403);
+  assert.equal((await send('/api/backups', {})).status, 403);
+  const photo = await fetch(`${base}/api/files`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'image/png', Cookie: cookie },
+    body: 'png',
+  });
+  assert.equal(photo.status, 403);
+  assert.equal(calls.length, 0);
+  // Reading the data is still allowed: the other screens need it.
+  assert.equal((await fetch(`${base}/api/data`, { headers: { Cookie: cookie } })).status, 200);
+});
+
+test('passes on the saves the permissions of the user allow', async () => {
+  const cookie = await addSession(database, 'employee', 'id-seller', {
+    permissions: { sales: 'edit', inventory: 'view' },
+  });
+  answer = () => ({ body: { revision: 1 } });
+  const body = { revision: 0, changes: { sales: [], products: [], history: [] } };
+  const response = await fetch(`${base}/api/changes`, json(body, { Cookie: cookie }));
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 1);
+});

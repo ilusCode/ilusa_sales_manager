@@ -14,8 +14,15 @@ export class Conflict extends Error {}
 /** The session ended, or there was none: the sign-in screen is shown. */
 export class SignedOut extends ConnectionError {}
 
-/** Only an administrator can do it. */
-export class NotAllowed extends Error {}
+/**
+ * Only an administrator can do it, or, when `byPermissions`, the permissions of the person do not
+ * allow it.
+ */
+export class NotAllowed extends Error {
+  constructor(readonly byPermissions = false) {
+    super();
+  }
+}
 
 /** The service refused what was asked; the message says why, in Spanish. */
 export class RequestError extends Error {
@@ -63,6 +70,12 @@ async function checkSession(): Promise<void> {
     notices?.close();
     currentUser.set(null);
   }
+}
+
+/** Reads again who is signed in, with what they may do; a connection problem changes nothing. */
+async function refreshUser(): Promise<void> {
+  const response = await fetch('/api/session').catch(() => undefined);
+  if (response?.ok) currentUser.set((await response.json()).user);
 }
 
 /** A copy of everything stored, made by the service. */
@@ -220,7 +233,13 @@ async function send(url: string, options?: RequestInit, timeout = TIMEOUT_MS): P
     notices?.close();
     throw new SignedOut();
   }
-  if (response.status === 403) throw new NotAllowed();
+  if (response.status === 403) {
+    const { code } = await response.json().catch(() => ({}));
+    if (code !== 'not-allowed') throw new NotAllowed();
+    // The permissions changed since they were read: the screens show what is allowed now.
+    void refreshUser();
+    throw new NotAllowed(true);
+  }
   if (response.status === 400) {
     const { code } = await response.json().catch(() => ({}));
     if (code) throw new RequestError(code, userError(code));

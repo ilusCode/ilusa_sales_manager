@@ -3,7 +3,7 @@
   <p class="date">{{ day() | date: "EEEE d 'de' MMMM" }}</p>
 </header>
 
-<section class="card sold">
+<section class="card sold" *appCan="'sales'; level: 'view'">
   <h3>
     <span class="tile" style="--tile: #0a6cf5"><app-icon name="cart" /></span>
     <a class="card-link" routerLink="/sales">Vendido hoy</a>
@@ -24,7 +24,7 @@
   </p>
 </section>
 
-<section class="card">
+<section class="card" *appCan="'orders'; level: 'view'">
   <h3>
     <span class="tile" style="--tile: #6f2fe8"><app-icon name="deliver" /></span>
     <a class="card-link" routerLink="/orders">Pedidos por entregar hoy</a>
@@ -50,7 +50,7 @@
   }
 </section>
 
-<section class="card">
+<section class="card" *appCan="'inventory'; level: 'view'">
   <h3>
     <span class="tile" style="--tile: #00a3ad"><app-icon name="inventory" /></span>
     <a class="card-link" routerLink="/inventory" [queryParams]="{ low: 1 }"

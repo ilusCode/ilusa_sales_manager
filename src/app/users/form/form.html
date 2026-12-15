@@ -70,10 +70,45 @@
         @if (isMe()) {
           No puedes cambiar tu propio rol.
         } @else {
-          El administrador puede además manejar los usuarios y restaurar respaldos.
+          El administrador puede hacer todo, además de manejar los usuarios y restaurar respaldos.
+          Al empleado le eliges qué puede hacer en cada sección.
         }
       </p>
     </fieldset>
+
+    @if (role() === 'employee') {
+      <fieldset class="full-width permissions">
+        <legend class="title">Qué puede hacer</legend>
+        <p class="note">
+          «Ver» muestra la sección sin dejar cambiar nada. «Sin acceso» la quita del menú. Los
+          cambios se aplican en cuanto guardas; en sus pantallas ya abiertas, al recargarlas.
+        </p>
+        <div class="all">
+          <span>Para todas las secciones:</span>
+          <button class="button secondary" type="button" (click)="setAll('edit')">Todo</button>
+          <button class="button secondary" type="button" (click)="setAll('view')">Solo ver</button>
+          <button class="button secondary" type="button" (click)="setAll('none')">Nada</button>
+        </div>
+        @for (s of sections; track s.section) {
+          <fieldset class="section">
+            <legend>{{ s.name }}</legend>
+            <div class="segments">
+              @for (l of s.levels; track l.level) {
+                <label>
+                  <input
+                    type="radio"
+                    [name]="'permission-' + s.section"
+                    [value]="l.level"
+                    [checked]="permissions()[s.section] === l.level"
+                    (change)="setLevel(s.section, l.level)"
+                  />{{ l.name }}
+                </label>
+              }
+            </div>
+          </fieldset>
+        }
+      </fieldset>
+    }
 
     <div>
       <label class="title" for="password">

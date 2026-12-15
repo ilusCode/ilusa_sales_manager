@@ -3,11 +3,20 @@ import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../data/api';
 import { Submission } from '../../data/submission';
 import { BackLink } from '../../ui/back-link';
+import {
+  allPermissions,
+  Level,
+  levelName,
+  Permissions,
+  permissionsOf,
+  Section,
+  SECTIONS,
+} from '../permissions';
 import { MIN_PASSWORD, Role, ROLES, User, USERNAME, UserChanges } from '../user';
 
 type Field = 'name' | 'username' | 'password' | 'repeat';
 
-/** Adds a user, or changes the name, role or password of one. */
+/** Adds a user, or changes the name, role, permissions or password of one. */
 @Component({
   selector: 'app-user-form',
   imports: [BackLink, RouterLink],
@@ -32,6 +41,16 @@ export class UserForm implements OnInit {
   protected readonly role = signal<Role>('employee');
   protected readonly password = signal('');
   protected readonly repeat = signal('');
+  /** What an employee may do in each section; an administrator may do everything. */
+  protected readonly permissions = signal<Permissions>(allPermissions());
+  protected readonly sections = (Object.keys(SECTIONS) as Section[]).map((section) => ({
+    section,
+    name: SECTIONS[section].name,
+    levels: SECTIONS[section].levels.map((level) => ({
+      level,
+      name: levelName(section, level),
+    })),
+  }));
 
   private readonly attempted = signal(false);
   /** Not shown until the first attempt to save. */
@@ -49,7 +68,24 @@ export class UserForm implements OnInit {
       this.name.set(found.name);
       this.username.set(found.username);
       this.role.set(found.role);
+      this.permissions.set(permissionsOf({ role: 'employee', permissions: found.permissions }));
     }, 'leer el usuario');
+  }
+
+  protected setLevel(section: Section, level: Level): void {
+    this.permissions.update((p) => ({ ...p, [section]: level }));
+  }
+
+  /** The same level in every section, or the highest each one has. */
+  protected setAll(level: 'none' | 'view' | 'edit'): void {
+    this.permissions.set(
+      Object.fromEntries(
+        this.sections.map(({ section, levels }) => [
+          section,
+          levels.some((l) => l.level === level) ? level : levels.at(-1)!.level,
+        ]),
+      ) as Permissions,
+    );
   }
 
   private check(): Partial<Record<Field, string>> {
@@ -87,11 +123,13 @@ export class UserForm implements OnInit {
           username: this.username().trim().toLowerCase(),
           role: this.role(),
           password: this.password(),
+          ...(this.role() === 'employee' && { permissions: this.permissions() }),
         });
         return;
       }
       const changes: UserChanges = { name: this.name().trim() };
       if (!this.isMe()) changes.role = this.role();
+      if (changes.role === 'employee') changes.permissions = this.permissions();
       if (this.password()) changes.password = this.password();
       await this.api.updateUser(id, changes);
     });

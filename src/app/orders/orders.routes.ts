@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { allowed } from '../users/access';
 import { OrderDraft } from './order-draft.service';
 
 export const ORDERS_ROUTES: Routes = [
@@ -9,6 +10,7 @@ export const ORDERS_ROUTES: Routes = [
   },
   {
     path: 'new',
+    canMatch: [allowed('orders', 'edit')],
     title: 'Nuevo pedido | Ilusia',
     loadComponent: () => import('./form/form').then((m) => m.OrderForm),
   },
@@ -19,6 +21,7 @@ export const ORDERS_ROUTES: Routes = [
   },
   {
     path: ':id/edit',
+    canMatch: [allowed('orders', 'edit')],
     title: 'Modificar pedido | Ilusia',
     // Its own draft, so the new order being put together is not lost.
     providers: [OrderDraft],

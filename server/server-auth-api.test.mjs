@@ -185,3 +185,15 @@ test('answers 503 when the sign-in API cannot be reached', async (context) => {
     /No se pudo usar la API de inicio de sesión/,
   );
 });
+
+test('refuses a save the permissions of the user do not allow, without the data API', async () => {
+  const cookie = await addSession(database, 'employee', 'id-cashier', {
+    permissions: { sales: 'none', orders: 'none', inventory: 'view' },
+  });
+  const response = await fetch(
+    `${base}/api/changes`,
+    json({ revision: 0, changes: { sales: [] } }, { Cookie: cookie }),
+  );
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).code, 'not-allowed');
+});

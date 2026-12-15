@@ -8,10 +8,11 @@ import { Submission } from '../data/submission';
 import { NotificationsService } from '../notifications/notifications.service';
 import { Pagination } from '../pagination/pagination';
 import { Paginator } from '../pagination/paginator';
+import { Can } from '../users/access';
 
 @Component({
   selector: 'app-backups',
-  imports: [EmptyState, Dialog, IconButton, DatePipe, Pagination],
+  imports: [Can, EmptyState, Dialog, IconButton, DatePipe, Pagination],
   templateUrl: './backups.html',
   styleUrl: './backups.scss',
 })

@@ -16,10 +16,12 @@ import { normalize, truncate } from '../../text';
 import { Today } from '../../today.service';
 import { Purchase } from '../purchase';
 import { PurchasesService } from '../purchases.service';
+import { Can } from '../../users/access';
 
 @Component({
   selector: 'app-purchase-list',
   imports: [
+    Can,
     SummaryItem,
     EmptyState,
     SearchInput,

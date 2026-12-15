@@ -6,6 +6,7 @@ import { HistoryService } from '../history/history.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { toCents } from '../sales/sale';
 import { Today } from '../today.service';
+import { Access } from '../users/access';
 import {
   activeDays,
   CashCut,
@@ -31,6 +32,7 @@ export class CashService {
   private readonly cuts = this.store.list('cashCuts');
   readonly expenses = this.store.list('expenses');
   private readonly clock = inject(Today);
+  private readonly access = inject(Access);
   readonly today = this.clock.day;
   private closing = false;
   private started = false;
@@ -56,7 +58,7 @@ export class CashService {
     return this.expenses().filter((e) => dayOf(e.date) === day);
   }
 
-  /** Closes the days that are over, now and as each one ends. */
+  /** Closes the days that are over, now and as each one ends, if the person may change the cash. */
   start(): void {
     if (this.started) return;
     this.started = true;
@@ -66,6 +68,8 @@ export class CashService {
 
   private async check(): Promise<void> {
     this.clock.refresh();
+    // Only who may change the cash closes the days; the cut waits for one of them.
+    if (!this.access.can('cash')) return;
     if (this.closing || !this.daysToClose().length) return;
     this.closing = true;
     try {

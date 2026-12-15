@@ -20,7 +20,9 @@
       }
     </ul>
     <div class="actions">
-      <a class="button" routerLink="/inventory/purchases/new">Registrar entrada</a>
+      <a *appCan="'inventory'" class="button" routerLink="/inventory/purchases/new"
+        >Registrar entrada</a
+      >
       <a class="button secondary" [routerLink]="['/orders', order()?.id, 'edit']"
         >Modificar pedido</a
       >

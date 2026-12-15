@@ -20,6 +20,7 @@ import { IconButton } from '../../ui/icon-button';
 import { isOpen, Order, pendingLines } from '../order';
 import { DeliveryQuote, OrdersService } from '../orders.service';
 import { ReservationsService } from '../reservations.service';
+import { Can } from '../../users/access';
 
 /**
  * Dialog to hand over what is left of an order, or part of it; what is handed over becomes a sale.
@@ -27,7 +28,16 @@ import { ReservationsService } from '../reservations.service';
  */
 @Component({
   selector: 'app-deliver-order',
-  imports: [Dialog, IconButton, CurrencyPipe, DecimalPipe, ProductName, RouterLink, SplitPayment],
+  imports: [
+    Can,
+    Dialog,
+    IconButton,
+    CurrencyPipe,
+    DecimalPipe,
+    ProductName,
+    RouterLink,
+    SplitPayment,
+  ],
   templateUrl: './deliver-order.html',
   styleUrls: ['../../sales/return-products/return-products.scss', './deliver-order.scss'],
 })
