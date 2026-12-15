@@ -43,8 +43,8 @@ active, with «(tú)» (you) next to oneself.
 - **Modify** changes the name, the role, what they may do or, if written, the password.
 - **«Qué puede hacer»** (what they may do), only for employees: for each section, «Sin acceso»
   (it leaves the menu and cannot be opened), «Ver» (shown, without the buttons that change
-  anything) or «Ver y modificar». «Reportes» and «Historial» only have «Ver»; «Respaldos» has «Ver
-  y crear» (making backups; restoring stays for administrators). «Todo», «Solo ver» and «Nada» set
+  anything) or «Modificar» (everything in it). «Reportes» and «Historial» only have «Ver»; «Respaldos» has
+  «Crear» (making backups; restoring stays for administrators). «Todo», «Solo ver» and «Nada» set
   every section at once. A new employee starts with everything. Selling takes the products out of
   the stock, and delivering an order makes its sale, without needing «Inventario» or «Ventas».
   The change applies at once on the service; the screens the employee already has open follow it

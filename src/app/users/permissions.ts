@@ -28,7 +28,7 @@ interface SectionInfo {
   path: string;
   /** From least to most. */
   levels: readonly Level[];
-  /** How the highest level is called in this section, if not «Ver y modificar». */
+  /** How the highest level is called in this section, if not «Modificar». */
   editName?: string;
 }
 
@@ -46,14 +46,14 @@ export const SECTIONS: Record<Section, SectionInfo> = {
     name: 'Respaldos',
     path: '/backups',
     levels: ['none', 'view', 'edit'],
-    editName: 'Ver y crear',
+    editName: 'Crear',
   },
 };
 
 export const LEVELS: Record<Level, string> = {
   none: 'Sin acceso',
   view: 'Ver',
-  edit: 'Ver y modificar',
+  edit: 'Modificar',
 };
 
 /** How a level is called in a section. */

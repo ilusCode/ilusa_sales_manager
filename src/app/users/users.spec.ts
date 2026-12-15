@@ -214,7 +214,7 @@ describe('What each employee may do', () => {
       );
     expect(level('inventory', 'view')?.checked).toBe(true);
     expect(level('reports', 'edit')).toBeNull();
-    expect(element.querySelector('.permissions')?.textContent).toContain('Ver y crear');
+    expect(element.querySelector('.permissions')?.textContent).toContain('Crear');
     level('cash', 'view')!.click();
     element.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();

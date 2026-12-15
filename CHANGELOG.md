@@ -17,9 +17,9 @@ follow [Semantic Versioning](https://semver.org/).
   request's session and sends the live notices. Without it, nothing changes.
 - **What each employee may do, section by section.** In «Modificar usuario» (and when adding one),
   an administrator chooses for each employee, in each section, «Sin acceso» (no access: the section
-  leaves the menu), «Ver» (view: it is shown, but nothing in it can be changed) or «Ver y
-  modificar» (view and change); reports and the history can only be seen, and for the backups the
-  highest level is «Ver y crear» (view and make them). Buttons for all, «Todo», «Solo ver» and
+  leaves the menu), «Ver» (view: it is shown, but nothing in it can be changed) or
+  «Modificar» (change: view and do everything in it), side by side in one bar; reports and the
+  history can only be seen, and for the backups the highest level is «Crear» (view and make them). Buttons for all, «Todo», «Solo ver» and
   «Nada», set every section at once. The app hides the sections, pages and buttons that are not
   allowed, and the service refuses them too: a save that changes what the user may not change,
   listing or making backups and uploading photos answer `403` with the code `not-allowed`, and the

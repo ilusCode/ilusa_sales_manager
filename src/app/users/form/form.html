@@ -80,8 +80,9 @@
       <fieldset class="full-width permissions">
         <legend class="title">Qué puede hacer</legend>
         <p class="note">
-          «Ver» muestra la sección sin dejar cambiar nada. «Sin acceso» la quita del menú. Los
-          cambios se aplican en cuanto guardas; en sus pantallas ya abiertas, al recargarlas.
+          «Sin acceso» quita la sección del menú. «Ver» la muestra sin dejar cambiar nada.
+          «Modificar» deja hacer todo en ella. Los cambios se aplican en cuanto guardas; en sus
+          pantallas ya abiertas, al recargarlas.
         </p>
         <div class="all">
           <span>Para todas las secciones:</span>
@@ -89,24 +90,26 @@
           <button class="button secondary" type="button" (click)="setAll('view')">Solo ver</button>
           <button class="button secondary" type="button" (click)="setAll('none')">Nada</button>
         </div>
-        @for (s of sections; track s.section) {
-          <fieldset class="section">
-            <legend>{{ s.name }}</legend>
-            <div class="segments">
-              @for (l of s.levels; track l.level) {
-                <label>
-                  <input
-                    type="radio"
-                    [name]="'permission-' + s.section"
-                    [value]="l.level"
-                    [checked]="permissions()[s.section] === l.level"
-                    (change)="setLevel(s.section, l.level)"
-                  />{{ l.name }}
-                </label>
-              }
+        <div class="sections">
+          @for (s of sections; track s.section) {
+            <div class="section" role="radiogroup" [attr.aria-labelledby]="'section-' + s.section">
+              <span class="name" [id]="'section-' + s.section">{{ s.name }}</span>
+              <div class="levels" [style.--levels]="s.levels.length">
+                @for (l of s.levels; track l.level) {
+                  <label>
+                    <input
+                      type="radio"
+                      [name]="'permission-' + s.section"
+                      [value]="l.level"
+                      [checked]="permissions()[s.section] === l.level"
+                      (change)="setLevel(s.section, l.level)"
+                    />{{ l.name }}
+                  </label>
+                }
+              </div>
             </div>
-          </fieldset>
-        }
+          }
+        </div>
       </fieldset>
     }
 
