@@ -7,6 +7,21 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **A check that the four copies of the permission rules agree.** `npm run test:server` now
+  compares the screens' sections, levels and `can` with the service's
+  (`server/permissions-copies.test.mjs`). `npm run check:permissions`
+  (`scripts/check-permissions.mjs`) runs the rules of ilusia-auth-api and ilusia-data-api with
+  Python on the same cases as the service and lists every answer that differs. A new `Permissions`
+  workflow runs it on every push and pull request, every Monday and by hand. Nothing in the app
+  changes.
+
+### Changed
+
+- **The files API deletes the unused photos.** With `FILES_API_URL` set, the service no longer
+  deletes, when it starts, the photos no product has used for more than a day: ilusia-files-api
+  1.1.0 does it, when it starts and every day after. Install that version of the files API with
+  this one; with an earlier one, nobody deletes them, which only takes space. Without
+  `FILES_API_URL`, nothing changes.
 - **Notes and repeated reminders for the customers to contact.** In «Clientes por contactar», and on
   the order page, a dialog writes down whether the customer was contacted («Ya lo contacté») or does
   not answer («No contesta»), with an optional note. Who does not answer leaves the bell and comes

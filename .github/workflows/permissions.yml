@@ -1,0 +1,53 @@
+# Checks that the permission rules of the sign-in API and the data API say the same as the
+# service's (server/permissions.mjs). They live in other repositories, so this also runs every
+# Monday and can be run by hand, to catch a change made there.
+name: Permissions
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: permissions-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Same permissions in the APIs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Both APIs are public; their default branch is the one installed on the server.
+      - uses: actions/checkout@v7
+        with:
+          repository: ilusCode/ilusia-auth-api
+          path: apis/auth
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ilusCode/ilusia-data-api
+          path: apis/data
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # The same version as the APIs' containers.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - run: node scripts/check-permissions.mjs apis/auth apis/data
