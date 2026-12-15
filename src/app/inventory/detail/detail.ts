@@ -48,6 +48,6 @@ export class ProductDetail {
   protected onDeleted(): void {
     // Avoids showing "not found" while the list opens.
     this.removed.set(true);
-    this.router.navigate(['/inventory'], { replaceUrl: true });
+    void this.router.navigate(['/inventory'], { replaceUrl: true });
   }
 }

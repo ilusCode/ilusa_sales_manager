@@ -163,7 +163,7 @@ export class App {
   );
 
   constructor() {
-    this.open();
+    void this.open();
     // On the phone, each value of a table shows the name of its column (see table-labels.ts).
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
@@ -181,7 +181,7 @@ export class App {
         this.discounts.missingCodes()
       ) {
         // If it fails, it will be done the next time.
-        untracked(() => this.discounts.assignCodes().catch(() => {}));
+        untracked(() => void this.discounts.assignCodes().catch(() => {}));
       }
     });
     // Every minute, since the orders may have a delivery time.

@@ -249,7 +249,7 @@ export class ProductForm implements OnInit {
     this.busy.set(false);
     if (!saved) return;
     await this.saveImages(id);
-    this.router.navigate(['/inventory', id]);
+    void this.router.navigate(['/inventory', id]);
   }
 
   /** If the stock was not touched, whatever was sold in the meantime is not put back. */

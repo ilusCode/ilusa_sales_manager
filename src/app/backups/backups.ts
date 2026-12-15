@@ -35,7 +35,7 @@ export class BackupsPage {
   protected readonly isAdmin = computed(() => this.api.user()?.role === 'admin');
 
   constructor() {
-    this.read();
+    void this.read();
   }
 
   protected read(): Promise<boolean> {

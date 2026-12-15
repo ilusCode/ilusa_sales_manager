@@ -205,7 +205,7 @@ export class OrderForm implements OnInit {
         id = (await this.service.record(input, deposit)).id;
         draft.clear();
       }
-      this.router.navigate(['/orders', id], { replaceUrl: true });
+      void this.router.navigate(['/orders', id], { replaceUrl: true });
     };
     await this.submission.run(action, this.id() ? 'guardar' : 'registrar el pedido');
   }
