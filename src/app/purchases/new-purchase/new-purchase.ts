@@ -124,7 +124,7 @@ export class NewPurchase {
         })),
       });
       this.draft.clear();
-      this.router.navigate(['/inventory/purchases', id], { replaceUrl: true });
+      void this.router.navigate(['/inventory/purchases', id], { replaceUrl: true });
     };
     await this.submission.run(action, 'registrar la entrada');
   }

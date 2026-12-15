@@ -64,7 +64,7 @@ export function activeDays(sales: Sale[], expenses: Expense[], orders: Order[] =
     ...allMovements(sales, orders).map((m) => m.date),
     ...expenses.map((e) => e.date),
   ];
-  return [...new Set(dates.map(dayOf))].sort();
+  return [...new Set(dates.map(dayOf))].sort((a, b) => a.localeCompare(b));
 }
 
 export function dayTotals(

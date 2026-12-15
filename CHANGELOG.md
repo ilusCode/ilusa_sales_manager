@@ -5,6 +5,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Clearer code where the analysis pointed it out.** The lists of days and of backups say how they
+  are sorted, and what is started without waiting for it is marked so. The app works as before.
+
 ## [1.7.1] - 2026-12-15
 
 ### Changed

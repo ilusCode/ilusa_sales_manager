@@ -98,7 +98,7 @@ export class CustomerForm implements OnInit {
       if (this.from() === 'order') this.orderDraft.customerId.set(created.id);
     });
     if (!saved) return;
-    this.router.navigateByUrl(this.backLink(), { replaceUrl: !!this.origin() });
+    void this.router.navigateByUrl(this.backLink(), { replaceUrl: !!this.origin() });
   }
 
   private data(): CustomerData {

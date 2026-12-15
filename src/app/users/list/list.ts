@@ -31,7 +31,7 @@ export class UserList {
   protected readonly toggling = new Submission();
 
   constructor() {
-    this.read();
+    void this.read();
   }
 
   protected read(): Promise<boolean> {
@@ -42,7 +42,7 @@ export class UserList {
   }
 
   protected setActive(user: User): void {
-    this.toggling.run(async () => {
+    void this.toggling.run(async () => {
       const changed = await this.api.updateUser(user.id, { active: !user.active });
       this.users.update((list) => list?.map((u) => (u.id === changed.id ? changed : u)));
     });

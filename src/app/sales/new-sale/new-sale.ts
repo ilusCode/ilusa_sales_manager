@@ -288,7 +288,7 @@ export class NewSale {
         ? (await this.sellInPart(saleInput)).sale
         : await this.sales.record(saleInput);
       this.cart.clear();
-      this.router.navigate(['/sales', id], { replaceUrl: true });
+      void this.router.navigate(['/sales', id], { replaceUrl: true });
     };
     await this.submission.run(action, 'registrar la venta');
   }

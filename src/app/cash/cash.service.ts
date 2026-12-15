@@ -45,10 +45,7 @@ export class CashService {
       ...activeDays(this.sales(), this.expenses(), this.orders()),
       ...this.cuts().map((c) => c.id),
     ];
-    return [...new Set(days)]
-      .sort()
-      .reverse()
-      .map((day) => this.cutOf(day));
+    return [...new Set(days)].sort((a, b) => b.localeCompare(a)).map((day) => this.cutOf(day));
   });
 
   get(day: string): DayCut | undefined {
@@ -63,8 +60,8 @@ export class CashService {
   start(): void {
     if (this.started) return;
     this.started = true;
-    this.check();
-    setInterval(() => this.check(), ONE_MINUTE);
+    void this.check();
+    setInterval(() => void this.check(), ONE_MINUTE);
   }
 
   private async check(): Promise<void> {
@@ -183,7 +180,9 @@ export class CashService {
       ...activeDays(this.sales(), this.expenses(), this.orders()),
       ...this.cuts().map((c) => c.id),
     ];
-    return [...new Set(days)].filter((day) => day < today && !this.isClosed(day)).sort();
+    return [...new Set(days)]
+      .filter((day) => day < today && !this.isClosed(day))
+      .sort((a, b) => a.localeCompare(b));
   }
 
   private isClosed(day: string): boolean {

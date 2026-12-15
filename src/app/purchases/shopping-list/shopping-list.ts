@@ -100,7 +100,7 @@ export class ShoppingListPage {
         ? 'Se pasó 1 producto a la entrada. Revisa los costos y guárdala.'
         : `Se pasaron ${chosen.length} productos a la entrada. Revisa los costos y guárdala.`,
     );
-    this.router.navigate(['/inventory/purchases/new']);
+    void this.router.navigate(['/inventory/purchases/new']);
   }
 
   protected download(): void {
