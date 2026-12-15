@@ -14,6 +14,12 @@ follow [Semantic Versioning](https://semver.org/).
 - **Tests of the forms and of an order's page.** Adding and changing products, customers and
   discounts, recording a purchase, and marking an order as ready, canceling it or removing its
   deposits are tested the same way.
+- **Tests of the rest of the app and of the service.** Every other screen is now tested too: the
+  lists with their searches and filters, the details, the cash, the reports, the history, the
+  backups, the labels and the receipts, signing in, and that each address opens its screen only to
+  who may see it. So are the communication with the service, saving to MongoDB (with a stand-in for
+  its driver, in memory) and the whole service without the other APIs. At least 90 % of the code
+  must be covered by tests.
 
 ### Changed
 

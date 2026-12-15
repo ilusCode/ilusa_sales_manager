@@ -23,10 +23,13 @@ export class InvalidData extends Error {}
 
 /**
  * MongoDB access. The connection opens on first use and recovers on its own. `prefix` is prepended
- * to the collection names; useful for testing.
+ * to the collection names; useful for testing. `client` replaces the MongoDB driver, for the tests.
  */
-export function createDatabase(uri, prefix = '') {
-  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000 });
+export function createDatabase(
+  uri,
+  prefix = '',
+  client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000 }),
+) {
   const db = client.db();
   const collection = (name) => db.collection(prefix + name);
 
