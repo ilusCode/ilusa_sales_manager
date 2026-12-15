@@ -10,6 +10,7 @@ import { Api } from './api';
 import type { AppData } from './data';
 import { fromLegacy } from './legacy-data';
 import { readLocalImages } from './local-images';
+import { newId } from '../new-id';
 
 /** Where the app stored each list before it had a database. */
 const KEYS = {
@@ -111,7 +112,7 @@ function readList<T>(key: string): T[] {
 
 function initialDiscount(): Discount {
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     code: '', // Given on opening the app.
     name: 'Precio de compra',
     type: 'cost',

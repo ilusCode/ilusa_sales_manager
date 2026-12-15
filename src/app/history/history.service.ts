@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Api } from '../data/api';
 import { Store } from '../data/store.service';
 import { HistoryEntry } from './history-entry';
+import { newId } from '../new-id';
 
 /** All the changes, from oldest to newest. */
 @Injectable({ providedIn: 'root' })
@@ -20,7 +21,7 @@ export class HistoryService {
       ...this.entries(),
       {
         ...entry,
-        id: crypto.randomUUID(),
+        id: newId(),
         date: new Date().toISOString(),
         ...(user && { user: user.name, username: user.username }),
       },

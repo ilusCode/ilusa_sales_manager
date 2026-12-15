@@ -4,6 +4,7 @@ import { HistoryService } from '../history/history.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { normalize } from '../text';
 import { CUSTOMER_FIELDS, Customer, CustomerData } from './customer';
+import { newId } from '../new-id';
 
 /** The history only records the customers' names. */
 @Injectable({ providedIn: 'root' })
@@ -27,7 +28,7 @@ export class CustomersService {
 
   async add(data: CustomerData): Promise<Customer> {
     const now = new Date().toISOString();
-    const customer = { ...data, id: crypto.randomUUID(), createdAt: now, updatedAt: now };
+    const customer = { ...data, id: newId(), createdAt: now, updatedAt: now };
     await this.store.save(() => {
       this.store.put('customers', [...this.customers(), customer]);
       this.history.record({ type: 'customerAdded', name: data.name, changes: [] });

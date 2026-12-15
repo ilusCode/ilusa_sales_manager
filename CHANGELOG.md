@@ -5,7 +5,23 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-15
+
+### Changed
+
+- The top bar with the menu now always stays at the top of the screen while the page scrolls, on
+  a computer too (before, only on the phone). The cart of a sale, order or purchase stays just
+  below it, and the alerts of the bell open next to it however far down the page is.
+
+### Fixed
+
+- **Saving when the app is opened by address over plain HTTP.** From another device, such as
+  `http://192.168.1.20:4200`, nothing could be saved and the app said that the data had changed:
+  there browsers do not offer the function that makes the ids. Now the app makes them itself.
+
 ## [1.7.0] - 2026-12-15
+
+Not published on its own: its changes come with 1.7.1.
 
 - **Update the files API to 1.1.0 with this version.** On the server, with `FILES_API_URL` set,
   ilusia-files-api 1.1.0 now deletes the unused photos; update it first
@@ -21,14 +37,6 @@ follow [Semantic Versioning](https://semver.org/).
   Python on the same cases as the service and lists every answer that differs. A new `Permissions`
   workflow runs it on every push and pull request, every Monday and by hand. Nothing in the app
   changes.
-
-### Changed
-
-- **The files API deletes the unused photos.** With `FILES_API_URL` set, the service no longer
-  deletes, when it starts, the photos no product has used for more than a day: ilusia-files-api
-  1.1.0 does it, when it starts and every day after. Install that version of the files API with
-  this one; with an earlier one, nobody deletes them, which only takes space. Without
-  `FILES_API_URL`, nothing changes.
 - **Notes and repeated reminders for the customers to contact.** In «Clientes por contactar», and on
   the order page, a dialog writes down whether the customer was contacted («Ya lo contacté») or does
   not answer («No contesta»), with an optional note. Who does not answer leaves the bell and comes
@@ -40,6 +48,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **The files API deletes the unused photos.** With `FILES_API_URL` set, the service no longer
+  deletes, when it starts, the photos no product has used for more than a day: ilusia-files-api
+  1.1.0 does it, when it starts and every day after. Install that version of the files API with
+  this one; with an earlier one, nobody deletes them, which only takes space. Without
+  `FILES_API_URL`, nothing changes.
 - **The check mark of «Clientes por contactar» opens that dialog** instead of marking the customer
   as contacted right away, so a note can be added.
 
@@ -316,7 +329,8 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
-[1.7.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.0
+[1.7.1]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.1
+[1.7.0]: https://github.com/ilusCode/ilusia_sales_manager/commit/0a3fde1
 [1.6.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.6.0
 [1.5.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.5.0
 [1.4.2]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.4.2

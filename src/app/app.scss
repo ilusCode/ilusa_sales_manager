@@ -1,4 +1,8 @@
+// The menu bar always stays at the top of the screen; the page scrolls under it.
 header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
   display: flex;
   align-items: center;
   gap: 2rem;
@@ -154,9 +158,6 @@ footer {
 // the bottom, within reach of the thumb. The notch and the home indicator are left free.
 @media (max-width: 48rem) {
   header {
-    position: sticky;
-    z-index: 20;
-    top: 0;
     flex-wrap: nowrap;
     justify-content: space-between;
     padding: calc(env(safe-area-inset-top) + 0.5rem) 1rem 0.5rem;

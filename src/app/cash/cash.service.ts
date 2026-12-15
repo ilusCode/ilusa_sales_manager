@@ -17,6 +17,7 @@ import {
   netOf,
   netTotal,
 } from './cash-cut';
+import { newId } from '../new-id';
 
 const ONE_MINUTE = 60_000;
 
@@ -121,7 +122,7 @@ export class CashService {
   /** Used inside `Store.save`. */
   recordExpense(input: ExpenseData): Expense {
     const data = validExpense(input);
-    const expense = { ...data, id: crypto.randomUUID(), date: new Date().toISOString() };
+    const expense = { ...data, id: newId(), date: new Date().toISOString() };
     this.store.put('expenses', [...this.expenses(), expense]);
     this.logExpense('expenseAdded', data.description, this.money(data.amount));
     return expense;

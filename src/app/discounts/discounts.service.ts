@@ -14,6 +14,7 @@ import {
   status,
   DiscountableLine,
 } from './discount';
+import { newId } from '../new-id';
 
 @Injectable({ providedIn: 'root' })
 export class DiscountsService {
@@ -89,7 +90,7 @@ export class DiscountsService {
 
   async add(data: DiscountData): Promise<Discount> {
     const discount = await this.store.save(() => {
-      const added = { ...data, id: crypto.randomUUID(), code: this.nextCode() };
+      const added = { ...data, id: newId(), code: this.nextCode() };
       this.store.put('discounts', [...this.discounts(), added]);
       this.record('discountAdded', added);
       return added;
