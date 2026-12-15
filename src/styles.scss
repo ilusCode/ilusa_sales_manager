@@ -24,6 +24,13 @@
   box-sizing: border-box;
 }
 
+// What the page scrolls to, such as a field reached with the keyboard, is not left under the menu
+// bar, which stays at the top (see app.ts). Only in the page: a scroll padding on the whole page
+// would also move it when the menu itself gets the focus, and dialogs scroll on their own.
+app-root main :where(:not(dialog *)) {
+  scroll-margin-top: calc(var(--header-height, 0px) + 0.5rem);
+}
+
 body {
   margin: 0;
   background: var(--background);
@@ -759,7 +766,7 @@ app-root:has(main > .home) {
   }
 
   app-root .cart {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: calc(var(--header-height, 4rem) + 1rem);
   }
 }
 
