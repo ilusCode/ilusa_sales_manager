@@ -11,6 +11,9 @@ follow [Semantic Versioning](https://semver.org/).
   payment are now tested as a person uses them, by writing in their fields and pressing their
   buttons: the totals, the change, the discounts, the deposits, what is left owed, and that nothing
   is recorded if an amount is not valid or the connection is lost.
+- **Tests of the forms and of an order's page.** Adding and changing products, customers and
+  discounts, recording a purchase, and marking an order as ready, canceling it or removing its
+  deposits are tested the same way.
 
 ### Changed
 

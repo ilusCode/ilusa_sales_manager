@@ -34,9 +34,12 @@ export class TestScreen<T> {
     this.fixture.detectChanges();
   }
 
-  /** The button that says that, or is labelled so; with several, the first. */
+  /**
+   * The button that says that, or is labelled so; with several, the first. If a dialog is open,
+   * only its buttons can be used.
+   */
   button(name: string): HTMLButtonElement {
-    const buttons = [...this.element.querySelectorAll('button')];
+    const buttons = [...(this.openDialog() ?? this.element).querySelectorAll('button')];
     const found =
       buttons.find((b) => (b.getAttribute('aria-label') ?? textOf(b)) === name) ??
       buttons.find((b) => textOf(b).startsWith(name));
@@ -85,7 +88,11 @@ export class TestScreen<T> {
   }
 
   isOpen(): boolean {
-    return !!this.element.querySelector('dialog')?.open;
+    return !!this.openDialog();
+  }
+
+  private openDialog(): HTMLDialogElement | undefined {
+    return [...this.element.querySelectorAll('dialog')].find((d) => d.open);
   }
 }
 
