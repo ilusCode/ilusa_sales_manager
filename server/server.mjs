@@ -54,7 +54,8 @@ export function allowedHost(hostname) {
 /**
  * Service that connects the app to MongoDB. It listens on `host`, this computer by default; with
  * `staticFolder`, it also serves the built app, as on the server. With `filesApi`, the address of
- * the files API, the photos go to it instead of straight to MongoDB; with `backupsApi`, the backups
+ * the files API, the photos go to it instead of straight to MongoDB, and it deletes the unused
+ * ones; with `backupsApi`, the backups
  * API makes the backups; with `authApi`, the sign-in API signs people in and manages the users;
  * with `dataApi`, the data API reads and saves the store's data.
  * `database` replaces the MongoDB one, for the tests.
@@ -400,8 +401,8 @@ export function startServer({
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, () => {
-      database
-        .cleanUpFiles()
+      // With the files API, that API deletes the unused photos, every day; here only without it.
+      (files ? Promise.resolve() : database.cleanUpFiles())
         .then(() => users.prepare())
         .then(() => console.log('Conectado a MongoDB.'))
         .catch((e) => console.error('No se pudo conectar a MongoDB:', e.message));

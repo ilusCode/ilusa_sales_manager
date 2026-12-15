@@ -27,6 +27,7 @@ import { Tooltip } from './tooltip';
 import { IconButton } from './ui/icon-button';
 import { Notifications } from './notifications/notifications';
 import { watchTables } from './table-labels';
+import { watchHeaderHeight } from './header-height';
 import { VERSION } from './version';
 import { Api, NotAllowed } from './data/api';
 import { Login } from './login/login';
@@ -75,6 +76,8 @@ export class App {
   private readonly api = inject(Api);
   private readonly access = inject(Access);
   private readonly passwordDialog = viewChild.required(PasswordDialog);
+  /** The menu bar, only there once someone is signed in. */
+  private readonly header = viewChild<ElementRef<HTMLElement>>('header');
 
   /** Who is signed in: `undefined` while it is checked, `null` when no one is. */
   protected readonly user = this.api.user;
@@ -165,6 +168,11 @@ export class App {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => destroyRef.onDestroy(watchTables(host)));
+    // The menu bar stays on top; what also sticks to the top goes below it.
+    effect((onCleanup) => {
+      const header = this.header()?.nativeElement;
+      if (header) onCleanup(watchHeaderHeight(header));
+    });
     effect(() => {
       // Only who may change the discounts gives them their codes.
       if (

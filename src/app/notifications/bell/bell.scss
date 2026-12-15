@@ -45,8 +45,9 @@
   }
 }
 
+// Fixed, like the menu bar, so that it opens next to the bell however far down the page is.
 section {
-  position: absolute;
+  position: fixed;
   inset: 4rem 1rem auto auto;
   width: min(22rem, calc(100% - 2rem));
   max-height: calc(100dvh - 5rem);

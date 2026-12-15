@@ -3,7 +3,7 @@
     <app-login (signedIn)="open()" />
   </main>
 } @else {
-  <header>
+  <header #header>
     <a class="brand" routerLink="/" (click)="moreOpen.set(false)">Ilusia</a>
     <nav class="sections" aria-label="Principal">
       @for (s of sections(); track s.path) {

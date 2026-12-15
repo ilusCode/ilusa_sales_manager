@@ -3,12 +3,12 @@
 ## Supported versions
 
 Only the latest version, the one on `main` and in the
-[latest release](https://github.com/ilusCode/ilusa_sales_manager/releases/latest), gets fixes.
+[latest release](https://github.com/ilusCode/ilusia_sales_manager/releases/latest), gets fixes.
 
 ## Reporting a problem
 
 Do not open a public issue. Report it privately with
-[Report a vulnerability](https://github.com/ilusCode/ilusa_sales_manager/security/advisories/new),
+[Report a vulnerability](https://github.com/ilusCode/ilusia_sales_manager/security/advisories/new),
 with the steps to reproduce it and the version shown at the bottom of the screens.
 
 You will get an answer within 7 days. Once it is fixed, it is published in the CHANGELOG and,

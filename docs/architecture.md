@@ -115,7 +115,8 @@ What this guarantees:
 
 Product photos are not part of the data: they are uploaded separately with `POST /api/files` and
 stored in MongoDB's `files` collection. Products only keep their ids, in the `images` collection.
-On start, the service deletes images no product has used for more than a day.
+On start, the service deletes images no product has used for more than a day; with
+`FILES_API_URL`, the files API does it instead, on start and every day after.
 
 ## Service API
 
@@ -149,7 +150,9 @@ forwarded to that address, the files API (ilusia-files-api, in Python), by
 [files-api.mjs](../server/files-api.mjs). The host check and the size limit still happen here
 first. That API keeps the photos in the same `files` collection and with the same shape, so backups
 and the cleanup of unused photos read them as before. If it cannot be reached, the routes answer
-`503`. Without `FILES_API_URL`, this service keeps them itself.
+`503`. That API also deletes the photos no product has used for more than a day (from its version
+1.1.0), so with `FILES_API_URL` this service no longer does it when it starts. Without
+`FILES_API_URL`, this service keeps them itself.
 
 **Backups:** with `BACKUPS_API_URL`, `GET /api/backups`, `POST /api/backups` and `POST /api/restore`
 are forwarded to the backups API (ilusia-backups-api, in Python) by
@@ -274,6 +277,20 @@ sequenceDiagram
   route guard (each section needs `view`, its new and edit pages `edit`; anyone else goes to the
   home page) and the `*appCan` directive that shows a button only with `edit`. A `403` with
   `not-allowed` reads the session again, so the screens follow a change made meanwhile.
+
+  **The same rules in four places.** The service ([permissions.mjs](../server/permissions.mjs)),
+  the screens ([permissions.ts](../src/app/users/permissions.ts)) and both Python APIs
+  (`app/services/permissions.py` in ilusia-auth-api and ilusia-data-api) each keep a copy, and a
+  change goes to all four together. Two checks catch a copy left behind:
+  - [permissions-copies.test.mjs](../server/permissions-copies.test.mjs), in
+    `npm run test:server`, compares the screens' sections, levels and `can` with the service's.
+  - [check-permissions.mjs](../scripts/check-permissions.mjs) (`npm run check:permissions`) runs
+    each API's rules with Python on about 1,900 cases (every section and level, every collection a
+    save may touch, and odd values) and lists every answer that differs from the service's. It
+    only reads `permissions.py`, without the rest of the API. The `Permissions` workflow
+    ([permissions.yml](../.github/workflows/permissions.yml)) runs it with the APIs' default
+    branches on every push and pull request, every Monday and by hand, since a change in an API
+    does not run this repository's CI.
 
 - In the app, [api.ts](../src/app/data/api.ts) keeps who is signed in; a `401` at any time shows
   the sign-in screen again. The `/users` route is guarded for administrators
