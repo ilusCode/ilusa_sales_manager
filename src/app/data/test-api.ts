@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Store } from './store.service';
 import { Api, Conflict, ConnectionError } from './api';
 import { User } from '../users/user';
@@ -65,7 +66,9 @@ export class TestApi {
 /** Opens the app, as when reloading the page. */
 export async function open(api: TestApi): Promise<void> {
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
+  TestBed.configureTestingModule({
+    providers: [provideRouter([]), { provide: Api, useValue: api }],
+  });
   await TestBed.inject(Store).load();
 }
 

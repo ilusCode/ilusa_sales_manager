@@ -5,6 +5,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Tests of the screens that handle money.** A new sale, an order, its delivery, a return and a
+  payment are now tested as a person uses them, by writing in their fields and pressing their
+  buttons: the totals, the change, the discounts, the deposits, what is left owed, and that nothing
+  is recorded if an amount is not valid or the connection is lost.
+
 ### Changed
 
 - **Clearer code where the analysis pointed it out.** The lists of days and of backups say how they
