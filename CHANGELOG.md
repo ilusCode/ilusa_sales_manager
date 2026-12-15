@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-15
+
 ### Added
 
 - **Tests of the screens that handle money.** A new sale, an order, its delivery, a return and a
@@ -352,6 +354,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.7.2]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.2
 [1.7.1]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.1
 [1.7.0]: https://github.com/ilusCode/ilusia_sales_manager/commit/0a3fde1
 [1.6.0]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.6.0
