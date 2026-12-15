@@ -112,14 +112,26 @@
         <div>
           <dt>Recordatorio de entrega</dt>
           <dd class="due contact">
-            Falta contactar al cliente
+            {{
+              nextReminder()
+                ? 'No contestó. Próximo aviso: ' + nextReminder()
+                : 'Falta contactar al cliente'
+            }}
+            <button
+              *appCan="'orders'"
+              appIconButton
+              icon="noAnswer"
+              tooltip="No contesta"
+              label="El cliente no contesta"
+              (click)="recordContact.open(o, 'noAnswer')"
+            ></button>
             <button
               *appCan="'orders'"
               appIconButton
               icon="check"
               tooltip="Ya lo contacté"
               label="Ya contacté al cliente"
-              (click)="setContacted(o, true)"
+              (click)="recordContact.open(o, 'contacted')"
             ></button>
           </dd>
         </div>
@@ -134,7 +146,7 @@
               icon="restore"
               tooltip="Todavía no lo contacto"
               label="Todavía no contacto al cliente"
-              (click)="setContacted(o, false)"
+              (click)="undoContact(o)"
             ></button>
           </dd>
         </div>
@@ -281,6 +293,30 @@
     </table>
   </div>
 
+  @if (o.contactAttempts?.length) {
+    <h2 class="subtitle">Contacto con el cliente</h2>
+    <div class="panel table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Resultado</th>
+            <th scope="col">Nota</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of o.contactAttempts; track a.date) {
+            <tr>
+              <td class="nowrap">{{ a.date | date: 'd MMM y, h:mm a' }}</td>
+              <td>{{ a.result === 'contacted' ? 'Contactado' : 'No contestó' }}</td>
+              <td class="contact-note">{{ a.note || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
   @if (o.deliveries?.length) {
     <h2 class="subtitle">Entregas</h2>
     <div class="panel table">
@@ -359,6 +395,7 @@
 
 <app-receipt #receipt />
 <app-record-payment #recordPayment />
+<app-record-contact #recordContact />
 <app-deliver-order #deliverOrder />
 
 <app-dialog #depositDialog heading="¿Quitar este anticipo?" describedBy="remove-deposit-text">

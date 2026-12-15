@@ -2,9 +2,9 @@
   <section class="panel" aria-labelledby="contact-title">
     <h2 id="contact-title"><app-icon name="reminder" />Clientes por contactar</h2>
     <p>
-      Su pedido se entrega en las próximas 24 horas. Cuando hables con ellos, pulsa la palomita.
+      Su pedido se entrega en las próximas 24 horas. Pulsa la palomita cuando hables con ellos, o el
+      teléfono si no contestan para que te avisemos de nuevo.
     </p>
-    <p class="error" role="alert">{{ submission.error() }}</p>
     <ul>
       @for (o of orders(); track o.id) {
         <li>
@@ -19,17 +19,30 @@
                 Sin teléfono
               }
             </span>
+            @if (attempt(o); as a) {
+              <span class="attempt">No contestó: {{ a.date }} · Próximo aviso: {{ a.next }}</span>
+              @if (a.note) {
+                <span class="attempt-note">{{ a.note }}</span>
+              }
+            }
           </div>
           <div class="buttons">
             <app-order-message-link [order]="o" />
             <button
               *appCan="'orders'"
               appIconButton
+              icon="noAnswer"
+              tooltip="No contesta"
+              [label]="o.customer.name + ' no contesta'"
+              (click)="recordContact.open(o, 'noAnswer')"
+            ></button>
+            <button
+              *appCan="'orders'"
+              appIconButton
               icon="check"
               tooltip="Ya lo contacté"
               [label]="'Ya contacté a ' + o.customer.name"
-              [disabled]="submission.inProgress()"
-              (click)="setContacted(o)"
+              (click)="recordContact.open(o, 'contacted')"
             ></button>
           </div>
         </li>
@@ -37,3 +50,5 @@
     </ul>
   </section>
 }
+
+<app-record-contact #recordContact />

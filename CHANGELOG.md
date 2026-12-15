@@ -22,6 +22,19 @@ follow [Semantic Versioning](https://semver.org/).
   1.1.0 does it, when it starts and every day after. Install that version of the files API with
   this one; with an earlier one, nobody deletes them, which only takes space. Without
   `FILES_API_URL`, nothing changes.
+- **Notes and repeated reminders for the customers to contact.** In «Clientes por contactar», and on
+  the order page, a dialog writes down whether the customer was contacted («Ya lo contacté») or does
+  not answer («No contesta»), with an optional note. Who does not answer leaves the bell and comes
+  back after the time chosen, from 15 minutes to 4 hours (1 hour by default), and the app announces
+  it again each time that long passes, until they are contacted or the delivery time comes.
+  Meanwhile they stay in the list, with the last attempt, its note and the time of the next
+  reminder. The order page shows every attempt under «Contacto con el cliente», and the history
+  records them too. The reminders are shown while the app is open.
+
+### Changed
+
+- **The check mark of «Clientes por contactar» opens that dialog** instead of marking the customer
+  as contacted right away, so a note can be added.
 
 ## [1.6.0] - 2026-12-14
 
