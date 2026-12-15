@@ -164,11 +164,11 @@ export class OrderDetail {
   }
 
   protected setReady(order: Order): void {
-    this.readySubmission.run(() => this.service.setReady(order.id, !order.readyAt));
+    void this.readySubmission.run(() => this.service.setReady(order.id, !order.readyAt));
   }
 
   protected undoContact(order: Order): void {
-    this.readySubmission.run(() => this.service.undoContact(order.id));
+    void this.readySubmission.run(() => this.service.undoContact(order.id));
   }
 
   protected confirm(): void {

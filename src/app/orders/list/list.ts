@@ -104,7 +104,7 @@ export class OrderList {
   }
 
   protected setReady(order: Order): void {
-    this.submission.run(() => this.service.setReady(order.id, !order.readyAt));
+    void this.submission.run(() => this.service.setReady(order.id, !order.readyAt));
   }
 
   protected clearFilters(): void {

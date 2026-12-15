@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../data/api';
 import { Submission } from '../../data/submission';
@@ -15,7 +15,7 @@ import { ROLES, User } from '../user';
   templateUrl: './list.html',
   styleUrl: './list.scss',
 })
-export class UserList {
+export class UserList implements OnInit {
   private readonly api = inject(Api);
 
   /** `undefined` until they are read. */
@@ -30,8 +30,8 @@ export class UserList {
   protected readonly reading = new Submission();
   protected readonly toggling = new Submission();
 
-  constructor() {
-    this.read();
+  ngOnInit(): void {
+    void this.read();
   }
 
   protected read(): Promise<boolean> {
@@ -42,7 +42,7 @@ export class UserList {
   }
 
   protected setActive(user: User): void {
-    this.toggling.run(async () => {
+    void this.toggling.run(async () => {
       const changed = await this.api.updateUser(user.id, { active: !user.active });
       this.users.update((list) => list?.map((u) => (u.id === changed.id ? changed : u)));
     });

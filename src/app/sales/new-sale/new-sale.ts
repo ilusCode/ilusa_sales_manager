@@ -135,7 +135,7 @@ export class NewSale {
     const day = this.cart.deliveryDate();
     return this.cart.later() && day && day < this.today() ? 'Elige hoy o un día posterior.' : '';
   });
-  protected readonly received = signal(NaN);
+  protected readonly received = signal(Number.NaN);
   /** Negative if the payment falls short; `null` if it was not entered. */
   protected readonly changeDue = computed(() =>
     this.paymentMethod() === 'cash' && this.isNumber(this.received())
@@ -240,7 +240,7 @@ export class NewSale {
   /** Shows the field for the discount of that product, or removes it. */
   protected toggleDiscount(productId: string): void {
     const shown = this.cart.hasDiscount(productId);
-    this.cart.setDiscount(productId, shown ? undefined : NaN);
+    this.cart.setDiscount(productId, shown ? undefined : Number.NaN);
     if (!shown) {
       // Once it is drawn.
       setTimeout(() => document.getElementById(`discount-${productId}`)?.focus());
@@ -260,7 +260,7 @@ export class NewSale {
 
   protected clear(): void {
     this.cart.clear();
-    this.received.set(NaN);
+    this.received.set(Number.NaN);
     this.error.set('');
   }
 
@@ -288,7 +288,7 @@ export class NewSale {
         ? (await this.sellInPart(saleInput)).sale
         : await this.sales.record(saleInput);
       this.cart.clear();
-      this.router.navigate(['/sales', id], { replaceUrl: true });
+      void this.router.navigate(['/sales', id], { replaceUrl: true });
     };
     await this.submission.run(action, 'registrar la venta');
   }

@@ -132,7 +132,7 @@ export class DiscountForm implements OnInit {
       else await this.discounts.add(this.data());
     });
     if (!saved) return;
-    this.router.navigate(['/discounts']);
+    void this.router.navigate(['/discounts']);
   }
 
   private data(): DiscountData {

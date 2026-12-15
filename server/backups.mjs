@@ -185,7 +185,7 @@ export function createBackups(database, folder) {
  * 12 most recent months. Counts only the days that have backups, so time alone deletes none.
  */
 export function idsToKeep(ids) {
-  const newest = [...ids].sort().reverse();
+  const newest = [...ids].sort((a, b) => b.localeCompare(a));
   const lastOfEach = (period, max) => {
     const last = new Map();
     for (const id of newest) if (!last.has(period(id))) last.set(period(id), id);

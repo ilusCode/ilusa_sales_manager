@@ -41,6 +41,144 @@ export function memoryDatabase() {
   };
 }
 
+const isOperator = (value) =>
+  typeof value === 'object' && value !== null && Object.keys(value).some((k) => k.startsWith('$'));
+
+const OPERATORS = {
+  $ne: (value, other) => value !== other,
+  $in: (value, list) => list.includes(value),
+  $nin: (value, list) => !list.includes(value),
+  $lt: (value, other) => value < other,
+};
+
+function matchesFilter(doc, filter) {
+  return Object.entries(filter).every(([key, wanted]) =>
+    isOperator(wanted)
+      ? Object.entries(wanted).every(([name, value]) => OPERATORS[name](doc[key], value))
+      : doc[key] === wanted,
+  );
+}
+
+/** The value of an expression of an update's steps: only those `database.mjs` uses. */
+function evaluate(expression, doc) {
+  if (typeof expression === 'string' && expression.startsWith('$')) return doc[expression.slice(1)];
+  if (typeof expression !== 'object' || expression === null) return expression;
+  if ('$literal' in expression) return expression.$literal;
+  if ('$ifNull' in expression) {
+    const [first, second] = expression.$ifNull;
+    return evaluate(first, doc) ?? evaluate(second, doc);
+  }
+  if ('$mergeObjects' in expression) {
+    return Object.assign({}, ...expression.$mergeObjects.map((part) => evaluate(part, doc)));
+  }
+  return Object.fromEntries(
+    Object.entries(expression).map(([key, value]) => [key, evaluate(value, doc)]),
+  );
+}
+
+/**
+ * Stands in for the MongoDB driver's client, with the data in memory: the operations this service
+ * uses, and no others.
+ */
+export function memoryClient() {
+  const collections = new Map();
+  const copy = (doc) => structuredClone(doc);
+
+  function collection(name) {
+    if (!collections.has(name)) collections.set(name, { docs: [], unique: [] });
+    const { docs, unique } = collections.get(name);
+
+    function insert(doc) {
+      const repeated = ['_id', ...unique].some((key) => docs.some((d) => d[key] === doc[key]));
+      if (repeated) throw Object.assign(new Error('E11000 duplicate key'), { code: 11000 });
+      docs.push(doc);
+    }
+    function update(filter, changes, { upsert = false } = {}) {
+      let doc = docs.find((d) => matchesFilter(d, filter));
+      const isNew = !doc;
+      if (isNew && !upsert) return { matchedCount: 0, doc: null };
+      if (isNew) {
+        doc = { ...filter };
+        insert(doc);
+      }
+      if (Array.isArray(changes)) {
+        for (const { $replaceWith } of changes) {
+          const next = copy(evaluate($replaceWith, doc));
+          for (const key of Object.keys(doc)) delete doc[key];
+          Object.assign(doc, next);
+        }
+      } else {
+        Object.assign(doc, isNew && copy(changes.$setOnInsert ?? {}), copy(changes.$set ?? {}));
+        for (const key of Object.keys(changes.$unset ?? {})) delete doc[key];
+      }
+      return { matchedCount: isNew ? 0 : 1, doc };
+    }
+    function remove(filter, many) {
+      for (let i = 0; i < docs.length; i++) {
+        if (!matchesFilter(docs[i], filter)) continue;
+        docs.splice(i--, 1);
+        if (!many) return;
+      }
+    }
+    function cursor(found, projection) {
+      return {
+        sort: (order) => {
+          const [[key, direction]] = Object.entries(order);
+          return cursor(
+            [...found].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0) * direction),
+            projection,
+          );
+        },
+        // What is left out can still be used to sort.
+        toArray: async () => found.map((doc) => copy(project(doc, projection))),
+      };
+    }
+    const project = (doc, projection = {}) => {
+      const kept = Object.entries(projection).filter(([, shown]) => shown);
+      const isKept = (key) =>
+        kept.length ? key === '_id' || projection[key] : projection[key] !== 0;
+      return Object.fromEntries(Object.entries(doc).filter(([key]) => isKept(key)));
+    };
+
+    const operations = {
+      createIndex: (keys, options = {}) => {
+        if (options.unique) unique.push(...Object.keys(keys));
+      },
+      countDocuments: (filter = {}) => docs.filter((d) => matchesFilter(d, filter)).length,
+      distinct: (field) => [...new Set(docs.flatMap((d) => d[field] ?? []))],
+      findOne: (filter) => copy(docs.find((d) => matchesFilter(d, filter)) ?? null),
+      findOneAndUpdate: (filter, changes, options) => copy(update(filter, changes, options).doc),
+      insertOne: (doc) => insert(copy(doc)),
+      updateOne: (filter, changes, options) => {
+        const { matchedCount } = update(filter, changes, options);
+        return { matchedCount };
+      },
+      deleteOne: (filter) => remove(filter, false),
+      deleteMany: (filter) => remove(filter, true),
+      bulkWrite: (steps) => {
+        for (const { deleteOne, updateOne } of steps) {
+          if (deleteOne) remove(deleteOne.filter, false);
+          else update(updateOne.filter, updateOne.update, updateOne);
+        }
+      },
+    };
+    return {
+      find: (filter = {}, { projection } = {}) =>
+        cursor(
+          docs.filter((d) => matchesFilter(d, filter)),
+          projection,
+        ),
+      ...Object.fromEntries(
+        Object.entries(operations).map(([operation, run]) => [
+          operation,
+          async (...args) => run(...args),
+        ]),
+      ),
+    };
+  }
+  return { db: () => ({ collection }), close: async () => {} };
+}
+
 /** A free port on this computer. */
 export function freePort() {
   return new Promise((resolve) => {

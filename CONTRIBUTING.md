@@ -25,6 +25,11 @@ npx prettier --check src    # format
 
 The CI workflow runs the same commands on every push and pull request.
 
+At least 90 % of the code, and of what each change adds, must be covered by tests; the code analysis
+checks it after each merge. The app's tests use the helpers in `src/app/data/test-*.ts`: a service
+in memory, sample data, the files downloaded, and `TestScreen`, which uses a screen by what its
+buttons and fields say. The service's tests use the ones in `server/testing.mjs`.
+
 ## Conventions
 
 - Code, comments, docs and the CHANGELOG are in English. The screens are in Spanish.

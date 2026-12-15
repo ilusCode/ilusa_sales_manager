@@ -6,8 +6,9 @@ import {
   effect,
   ElementRef,
   inject,
-  Signal,
+  OnInit,
   signal,
+  Signal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -64,7 +65,7 @@ interface Section {
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
-export class App {
+export class App implements OnInit {
   private readonly router = inject(Router);
   private readonly store = inject(Store);
   private readonly migration = inject(Migration);
@@ -163,7 +164,6 @@ export class App {
   );
 
   constructor() {
-    this.open();
     // On the phone, each value of a table shows the name of its column (see table-labels.ts).
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
@@ -181,7 +181,7 @@ export class App {
         this.discounts.missingCodes()
       ) {
         // If it fails, it will be done the next time.
-        untracked(() => this.discounts.assignCodes().catch(() => {}));
+        untracked(() => void this.discounts.assignCodes().catch(() => {}));
       }
     });
     // Every minute, since the orders may have a delivery time.
@@ -190,6 +190,10 @@ export class App {
         untracked(() => this.orderAlerts.announce());
       }
     });
+  }
+
+  ngOnInit(): void {
+    void this.open();
   }
 
   protected async open(): Promise<void> {

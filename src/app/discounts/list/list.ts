@@ -65,7 +65,7 @@ export class DiscountList {
   protected readonly toggleError = this.toggling.error;
 
   protected setActive(d: Discount): void {
-    this.toggling.run(() => this.service.setActive(d.id, !d.active));
+    void this.toggling.run(() => this.service.setActive(d.id, !d.active));
   }
 
   protected confirm(d: Discount): void {

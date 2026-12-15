@@ -58,10 +58,10 @@ export class UserForm implements OnInit {
   protected readonly reading = new Submission();
   protected readonly submission = new Submission();
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
     const id = this.id();
     if (!id) return;
-    await this.reading.run(async () => {
+    void this.reading.run(async () => {
       const found = (await this.api.users()).find((u) => u.id === id);
       if (!found) return this.notFound.set(true);
       this.user.set(found);

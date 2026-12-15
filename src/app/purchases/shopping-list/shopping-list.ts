@@ -92,7 +92,7 @@ export class ShoppingListPage {
     for (const { product, quantity } of chosen) {
       this.draft.update(product.id, {
         quantity,
-        cost: product.cost > 0 ? product.cost : NaN,
+        cost: product.cost > 0 ? product.cost : Number.NaN,
       });
     }
     this.notifications.show(
@@ -100,7 +100,7 @@ export class ShoppingListPage {
         ? 'Se pasó 1 producto a la entrada. Revisa los costos y guárdala.'
         : `Se pasaron ${chosen.length} productos a la entrada. Revisa los costos y guárdala.`,
     );
-    this.router.navigate(['/inventory/purchases/new']);
+    void this.router.navigate(['/inventory/purchases/new']);
   }
 
   protected download(): void {
