@@ -143,6 +143,11 @@ never removed.
   once before this existed only have `delivery`, and count as one delivery of everything. A sale
   with a part handed over later is stored the same way: an order with all of it, already with one
   delivery and its sale, and what was paid beyond that sale as a deposit.
+- **Contact attempts** live in the order's `contactAttempts`, from oldest to newest: `date`, `result`
+  (`contacted` or `noAnswer`), the `deliveryDate` it was about, an optional `note` and, without an
+  answer, `remindEvery` (minutes). The reminders are worked out from the last one, never stored, and
+  only count for the order's current delivery date. `contactedFor` still says which delivery date the
+  customer was already told about. Orders from before have no attempts.
 - **Paid in parts.** A sale paid with several methods, or partly paid when sold, is stored with
   `paymentMethod: "pending"` and its `payments`; what it owes is the total minus those payments, so
   a combined sale owes nothing. Payments charged together with the sale carry `onSale: true`, and

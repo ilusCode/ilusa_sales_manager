@@ -100,7 +100,9 @@ photos saved before, the backups and restoring them work the same either way.
    ```
 
 3. `npm start` reads it and says «Las fotos se guardan con la API de fotos en …». The service then
-   forwards `/api/files` to that API; the screens do not change.
+   forwards `/api/files` to that API; the screens do not change. That API also deletes the photos
+   no product has used for more than a day, when it starts and every day after (from its version
+   1.1.0), so the service no longer does it when it starts.
 
 Without `local.env`, or without that line, the service keeps the photos itself, as before.
 
@@ -183,7 +185,7 @@ flowchart TD
   L --> B
   B -- No --> X(["Stops:<br/>«Falta MONGODB_URI…»"])
   B -- Yes --> C["Service on 127.0.0.1:4300"]
-  C --> D["Connects to MongoDB<br/>and cleans up unused images"]
+  C --> D["Connects to MongoDB<br/>and cleans up unused images<br/>(the files API does it, if used)"]
   C --> E["Backups every 10 minutes"]
   C --> F["ng serve on localhost:4200"]
   F --> G(["Open the browser"])

@@ -3,7 +3,7 @@
 Sales, orders, inventory and cash system for the store. It runs in the browser, on the computer or the phone, and
 stores everything in MongoDB. The screens are in Spanish.
 
-**Version 1.6.0**: see [CHANGELOG.md](CHANGELOG.md).
+**Version 1.7.0**: see [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
 
@@ -57,9 +57,14 @@ such as iCloud or an external drive, set `BACKUP_FOLDER` in Infisical (or in
 | `npm start`                 | Service, backups and screens.            |
 | `npm test -- --watch=false` | App tests (Vitest).                      |
 | `npm run test:server`       | Service tests.                           |
+| `npm run check:permissions` | Compares the APIs' permission rules.     |
 | `npm run build`             | Builds into `dist/`.                     |
 | `npm run serve`             | Serves what was built, as on the server. |
 | `npx prettier --write src`  | Formats the code.                        |
+
+`npm run check:permissions` expects ilusia-auth-api and ilusia-data-api checked out next to this
+folder, or their folders as arguments (`npm run check:permissions -- ../auth ../data`), and
+Python 3 (`PYTHON` to choose one). CI runs it too.
 
 Code, comments, tests and docs are in English; on-screen text is in Spanish.
 

@@ -10,6 +10,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { balance } from '../sales/sale';
 import { SalesService } from '../sales/sales.service';
 import { Today } from '../today.service';
+import { momentText, nextReminder, remindersSince, unanswered } from './contact';
 import { byDeliveryDate, deliveryStatus, deliveryText, needsReminder } from './delivery';
 import {
   amountLeftDeposited,
@@ -686,12 +687,103 @@ describe('OrdersService', () => {
     expect(notifications.current()).toBe('Tienes pedidos por entregar. Revisa la campana.');
     vi.setSystemTime(new Date(`${today}T09:00`));
     TestBed.inject(Today).refresh();
-    await orders.setContacted('2', true);
-    await orders.setContacted('2', true);
+    await orders.recordContact('2', { result: 'contacted' });
+    await expect(orders.recordContact('2', { result: 'contacted' })).rejects.toThrow();
     expect([alerts.count(), alerts.toContact().length]).toEqual([2, 1]);
     expect(types().filter((t) => t === 'orderContacted').length).toBe(1);
-    await orders.setContacted('2', false);
+    await orders.undoContact('2');
+    expect(orders.get('2')).not.toHaveProperty('contactAttempts');
     expect(alerts.toContact().length).toBe(2);
     vi.useRealTimers();
+  });
+
+  it('reminds again and again about who did not answer, until they are contacted', async () => {
+    const at = (time: string) => {
+      vi.setSystemTime(new Date(`${today}T${time}`));
+      TestBed.inject(Today).refresh();
+      alerts.announce();
+    };
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${today}T09:00:40`) });
+    api.data.orders = [order({ deliveryDate: today, deliveryTime: '18:00' })];
+    await open(api);
+    const alerts = TestBed.inject(OrderAlerts);
+    const orders = TestBed.inject(OrdersService);
+    const notifications = TestBed.inject(NotificationsService);
+    const reminders = () =>
+      notifications.recent().filter((n) => n.message === 'Vuelve a contactar a Ana (P-0001).');
+    alerts.announce();
+    for (const remindEvery of [undefined, 0, 7]) {
+      await expect(
+        orders.recordContact('a', { result: 'noAnswer', remindEvery }),
+      ).rejects.toThrow();
+    }
+    await orders.recordContact('a', { result: 'noAnswer', note: ' Buzón ', remindEvery: 60 });
+    expect(orders.get('a')?.contactAttempts).toEqual([
+      {
+        date: new Date(`${today}T09:00:40`).toISOString(),
+        result: 'noAnswer',
+        deliveryDate: today,
+        note: 'Buzón',
+        remindEvery: 60,
+      },
+    ]);
+    expect(types().at(-1)).toBe('orderNoAnswer');
+    expect(TestBed.inject(HistoryService).entries().at(-1)?.detail).toContain('Nota: Buzón');
+
+    // Until then it is only in the list.
+    at('09:59');
+    expect([alerts.toContact().length, alerts.notContacted().length]).toEqual([0, 1]);
+    expect(reminders().length).toBe(0);
+    at('10:00');
+    expect(alerts.toContact().length).toBe(1);
+    expect(alerts.alerts().at(-1)?.text).toBe('Ana (hoy a las 6:00 PM, no contestó)');
+    expect(reminders().length).toBe(1);
+    at('10:30');
+    expect(reminders().length).toBe(1);
+    at('11:00');
+    expect(reminders().length).toBe(2);
+
+    // Changing something else keeps the attempts; another attempt starts over.
+    await orders.update('a', {
+      customerId: 'c',
+      lines: [{ productId: 'p', quantity: 3 }],
+      total: 60,
+      deliveryDate: today,
+      deliveryTime: '18:00',
+      notes: 'Azul',
+    });
+    expect(orders.get('a')?.contactAttempts?.length).toBe(1);
+    await orders.recordContact('a', { result: 'noAnswer', remindEvery: 15 });
+    expect(alerts.toContact().length).toBe(0);
+    at('11:15');
+    expect(reminders().length).toBe(3);
+
+    await orders.recordContact('a', { result: 'contacted', note: 'Pasa a las 5' });
+    at('12:00');
+    expect([alerts.notContacted().length, reminders().length]).toEqual([0, 3]);
+    expect(orders.get('a')?.contactAttempts?.length).toBe(3);
+    await orders.undoContact('a');
+    expect(orders.get('a')?.contactAttempts?.length).toBe(2);
+    at('18:01');
+    expect(alerts.toContact().length).toBe(0);
+    vi.useRealTimers();
+  });
+
+  it('what did not work for a delivery date does not count for another', () => {
+    const attempt = {
+      date: new Date(`${today}T08:00`).toISOString(),
+      result: 'noAnswer',
+      deliveryDate: today,
+      remindEvery: 60,
+    } as const;
+    const data = { deliveryDate: today, contactAttempts: [attempt] };
+    expect(unanswered(order(data))).toEqual(attempt);
+    expect(unanswered(order({ ...data, deliveryDate: '2026-12-11' }))).toBeUndefined();
+    expect([remindersSince(attempt, `${today}T08:59`), remindersSince(attempt, now)]).toEqual([
+      0, 1,
+    ]);
+    expect(nextReminder(attempt, now)).toBe(`${today}T10:00`);
+    expect(momentText(nextReminder(attempt, now), now, 'en-US')).toBe('10:00 AM');
+    expect(momentText('2026-12-11T10:00', now, 'en-US')).toBe('11 Dec, 10:00 AM');
   });
 });

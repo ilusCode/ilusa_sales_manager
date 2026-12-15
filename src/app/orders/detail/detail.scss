@@ -35,3 +35,8 @@
 .contact {
   color: var(--warning);
 }
+
+.contact-note {
+  white-space: pre-line; // It may span several lines.
+  overflow-wrap: anywhere;
+}

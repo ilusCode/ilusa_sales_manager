@@ -1,0 +1,61 @@
+<app-dialog #dialog heading="Contactar al cliente">
+  <p>
+    Pedido {{ order()?.folio }} de <strong>{{ order()?.customer?.name }}</strong>
+  </p>
+  <form (submit)="$event.preventDefault(); save()" novalidate>
+    <fieldset>
+      <legend class="title">¿Qué pasó?</legend>
+      <div class="segments">
+        @for (r of results; track r[0]) {
+          <label>
+            <input
+              type="radio"
+              name="contact-result"
+              [checked]="r[0] === result()"
+              (change)="result.set(r[0])"
+            />
+            {{ r[1] }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <label class="title" for="contact-note">Nota (opcional)</label>
+    <textarea
+      #field
+      id="contact-note"
+      rows="3"
+      maxlength="300"
+      [value]="note()"
+      (input)="note.set(field.value)"
+    ></textarea>
+
+    @if (result() === 'noAnswer') {
+      <label class="title" for="contact-remind">Volver a avisarme cada</label>
+      <select
+        #every
+        id="contact-remind"
+        aria-describedby="contact-remind-text"
+        (change)="remindEvery.set(+every.value)"
+      >
+        @for (i of intervals; track i[0]) {
+          <option [value]="i[0]" [selected]="i[0] === remindEvery()">{{ i[1] }}</option>
+        }
+      </select>
+      <p class="note" [class.warning]="tooLate()" id="contact-remind-text" aria-live="polite">
+        @if (tooLate()) {
+          El pedido se entrega antes de ese aviso. Elige menos tiempo.
+        } @else {
+          Primer aviso: <strong>{{ reminderText() }}</strong> · se repite hasta que lo contactes o
+          llegue la entrega.
+        }
+      </p>
+    }
+
+    <p class="error" role="alert">{{ submission.error() }}</p>
+    <div class="actions">
+      <button class="button" type="submit" [disabled]="submission.inProgress()">Guardar</button>
+      <button class="button secondary" type="button" (click)="close()">Cancelar</button>
+    </div>
+  </form>
+</app-dialog>

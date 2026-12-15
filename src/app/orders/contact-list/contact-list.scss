@@ -52,6 +52,14 @@ li {
     color: var(--text-muted);
     font-size: 0.875rem;
   }
+
+  .attempt {
+    color: var(--warning);
+  }
+
+  .attempt-note {
+    white-space: pre-line; // It may span several lines.
+  }
 }
 
 .buttons {
@@ -61,6 +69,17 @@ li {
 
 @media (max-width: 36rem) {
   li {
-    gap: 0.6rem;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.6rem;
+  }
+
+  .who {
+    flex-basis: 0;
+  }
+
+  // Below, so the text has the whole width.
+  .buttons {
+    flex: 1 0 100%;
+    justify-content: flex-end;
   }
 }
