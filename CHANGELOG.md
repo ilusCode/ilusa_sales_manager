@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-14
+
 ### Added
 
 - **Saving the data through the data API.** With `DATA_API_URL` set, the service forwards reading
@@ -36,6 +38,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **The server saves the data through the data API, and keeps the users with sign-in API 1.1.0.**
+  `compose.yaml` sets `DATA_API_URL=http://127.0.0.1:4340`, so ilusia-data-api 1.0.0 must be
+  running next to the app before updating (see [deployment](docs/deployment.md), step 8), and
+  ilusia-auth-api must be updated to 1.1.0 for the permissions (step 7). The first administrator
+  is now step 9.
 - **The cash cut and the discount codes are only made by who may change them.** The days that end
   are closed, and the discounts without a code get one, from the app of a user with «Ver y
   modificar» in «Caja» or «Descuentos»; moving what an old browser had stored waits for a user who
@@ -271,6 +278,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.6.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.6.0
 [1.5.0]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.5.0
 [1.4.2]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.2
 [1.4.1]: https://github.com/ilusCode/ilusa_sales_manager/releases/tag/v1.4.1

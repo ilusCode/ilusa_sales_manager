@@ -31,4 +31,4 @@ flowchart LR
   K["Customers"] --> V & P
 ```
 
-Current version: **1.5.0**.
+Current version: **1.6.0**.
