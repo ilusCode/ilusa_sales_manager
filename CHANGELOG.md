@@ -15,6 +15,14 @@ follow [Semantic Versioning](https://semver.org/).
   workflow runs it on every push and pull request, every Monday and by hand. Nothing in the app
   changes.
 
+### Changed
+
+- **The files API deletes the unused photos.** With `FILES_API_URL` set, the service no longer
+  deletes, when it starts, the photos no product has used for more than a day: ilusia-files-api
+  1.1.0 does it, when it starts and every day after. Install that version of the files API with
+  this one; with an earlier one, nobody deletes them, which only takes space. Without
+  `FILES_API_URL`, nothing changes.
+
 ## [1.6.0] - 2026-12-14
 
 ### Added
