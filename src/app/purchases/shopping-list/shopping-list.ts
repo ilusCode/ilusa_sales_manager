@@ -92,7 +92,7 @@ export class ShoppingListPage {
     for (const { product, quantity } of chosen) {
       this.draft.update(product.id, {
         quantity,
-        cost: product.cost > 0 ? product.cost : NaN,
+        cost: product.cost > 0 ? product.cost : Number.NaN,
       });
     }
     this.notifications.show(

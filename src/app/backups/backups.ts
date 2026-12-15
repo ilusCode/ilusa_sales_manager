@@ -1,5 +1,5 @@
 import { DatePipe, formatNumber } from '@angular/common';
-import { Component, computed, inject, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, LOCALE_ID, OnInit, signal, viewChild } from '@angular/core';
 import { EmptyState } from '../ui/empty-state';
 import { Dialog } from '../ui/dialog';
 import { IconButton } from '../ui/icon-button';
@@ -16,7 +16,7 @@ import { Can } from '../users/access';
   templateUrl: './backups.html',
   styleUrl: './backups.scss',
 })
-export class BackupsPage {
+export class BackupsPage implements OnInit {
   private readonly api = inject(Api);
   private readonly notifications = inject(NotificationsService);
   private readonly locale = inject(LOCALE_ID);
@@ -34,7 +34,7 @@ export class BackupsPage {
   protected readonly toRestore = signal<Backup | undefined>(undefined);
   protected readonly isAdmin = computed(() => this.api.user()?.role === 'admin');
 
-  constructor() {
+  ngOnInit(): void {
     void this.read();
   }
 

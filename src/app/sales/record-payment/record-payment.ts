@@ -36,7 +36,7 @@ export class RecordPayment {
 
   protected readonly paymentMethods = Object.entries(PAYMENT_METHODS) as [PaymentMethod, string][];
   protected readonly paymentMethod = signal<PaymentMethod>('cash');
-  protected readonly amount = signal(NaN);
+  protected readonly amount = signal(Number.NaN);
   protected readonly submission = new Submission();
   protected readonly error = this.submission.error;
 
@@ -57,7 +57,7 @@ export class RecordPayment {
   /** Suggests no amount for the first deposit, since it is seldom the whole order. */
   openOrder(order: Order): void {
     this.isOrder.set(true);
-    this.show(order.id, amountDeposited(order) ? orderBalance(order) : NaN);
+    this.show(order.id, amountDeposited(order) ? orderBalance(order) : Number.NaN);
   }
 
   private show(id: string, amount: number): void {

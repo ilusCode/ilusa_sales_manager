@@ -68,7 +68,7 @@ async function keychain(account, exec) {
 /** The project ID in `.infisical.yaml`, which a machine identity must be given. */
 export async function projectId(file = '.infisical.yaml') {
   try {
-    return (await readFile(file, 'utf8')).match(/^\s*project-id:\s*(\S+)/m)?.[1] ?? null;
+    return (await readFile(file, 'utf8')).match(/^[ \t]*project-id:[ \t]*(\S+)/m)?.[1] ?? null;
   } catch {
     return null;
   }
@@ -137,7 +137,8 @@ export async function readInfisicalApi(env, project, keys = process.env, request
   // Without its own server, the keys would go to Infisical's cloud.
   if (!keys.INFISICAL_DOMAIN) return { error: 'falta INFISICAL_DOMAIN' };
   if (!project) return { error: 'falta project-id en .infisical.yaml' };
-  const base = keys.INFISICAL_DOMAIN.replace(/\/+$/, '');
+  let base = keys.INFISICAL_DOMAIN;
+  while (base.endsWith('/')) base = base.slice(0, -1);
   try {
     const login = await request(`${base}/api/v1/auth/universal-auth/login`, {
       method: 'POST',

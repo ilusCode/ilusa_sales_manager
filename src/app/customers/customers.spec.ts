@@ -23,13 +23,10 @@ it('parses phones written in different ways', async () => {
 });
 
 it('recognizes emails', async () => {
-  expect(['a@b.mx', 'a@b', 'a b@c.mx', '@c.mx', 'a@@b.mx'].map(isEmail)).toEqual([
-    true,
-    false,
-    false,
-    false,
-    false,
-  ]);
+  for (const email of ['a@b.mx', 'a.b@c.com.mx', 'a@b.c']) expect(isEmail(email)).toBe(true);
+  for (const text of ['', 'a@b', 'a b@c.mx', '@c.mx', 'a@@b.mx', 'a@.mx', 'a@b.', 'a@b.m x']) {
+    expect(isEmail(text)).toBe(false);
+  }
 });
 
 describe('CustomersService', () => {

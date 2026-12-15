@@ -53,13 +53,13 @@ export class PurchaseDraft {
     const entry = this.entries().get(id);
     this.update(id, {
       quantity: (entry?.quantity || 0) + 1,
-      cost: entry?.cost ?? (cost > 0 ? cost : NaN),
+      cost: entry?.cost ?? (cost > 0 ? cost : Number.NaN),
     });
   }
 
   update(productId: string, changes: Partial<Entry>): void {
     this.entries.update((e) => {
-      const previous = e.get(productId) ?? { quantity: 1, cost: NaN };
+      const previous = e.get(productId) ?? { quantity: 1, cost: Number.NaN };
       return new Map(e).set(productId, { ...previous, ...changes });
     });
   }

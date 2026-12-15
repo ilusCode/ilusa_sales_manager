@@ -26,7 +26,7 @@ export class OrderDraft {
   readonly deliveryTime = signal('');
   readonly notes = signal('');
   /** What is paid in advance; `NaN` if it was not entered. Only for new orders. */
-  readonly deposit = signal(NaN);
+  readonly deposit = signal(Number.NaN);
   readonly depositMethod = signal<PaymentMethod>('cash');
 
   /** `undefined` if none was selected or it has been removed. */
@@ -127,7 +127,7 @@ export class OrderDraft {
     this.deliveryDate.set('');
     this.deliveryTime.set('');
     this.notes.set('');
-    this.deposit.set(NaN);
+    this.deposit.set(Number.NaN);
     this.depositMethod.set('cash');
   }
 }

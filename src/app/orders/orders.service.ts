@@ -323,9 +323,10 @@ export class OrdersService {
     const order = await this.store.save(() => {
       const order = this.open(id);
       const { contactedFor, contactAttempts: attempts = [], ...data } = order;
-      if (!contactedFor) return order;
-      const left = attempts.at(-1)?.result === 'contacted' ? attempts.slice(0, -1) : attempts;
-      this.put({ ...data, ...(left.length > 0 && { contactAttempts: left }) });
+      if (contactedFor) {
+        const left = attempts.at(-1)?.result === 'contacted' ? attempts.slice(0, -1) : attempts;
+        this.put({ ...data, ...(left.length > 0 && { contactAttempts: left }) });
+      }
       return order;
     });
     this.notifications.show(
