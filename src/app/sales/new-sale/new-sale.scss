@@ -65,10 +65,11 @@ ul {
 
 .cart {
   position: sticky;
-  top: 1rem;
+  // Just below the menu bar, which also stays on top.
+  top: calc(var(--header-height, 0px) + 1rem);
   display: grid;
   gap: 1rem;
-  max-height: calc(100vh - 2rem);
+  max-height: calc(100vh - var(--header-height, 0px) - 2rem);
   padding: 1.25rem;
   overflow-y: auto;
 
