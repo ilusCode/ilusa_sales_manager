@@ -35,5 +35,7 @@ export function phoneText(phone: string): string {
 }
 
 export function isEmail(text: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+  const domain = /^[^\s@]+@([^\s@]+)$/.exec(text)?.[1];
+  // With a dot that is neither the first nor the last character.
+  return !!domain?.slice(1, -1).includes('.');
 }

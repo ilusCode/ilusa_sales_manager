@@ -18,7 +18,9 @@ follow [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - **Clearer code where the analysis pointed it out.** The lists of days and of backups say how they
-  are sorted, and what is started without waiting for it is marked so. The app works as before.
+  are sorted, and what is started without waiting for it is marked so. The screens start reading
+  their data when they are shown, not while they are being created, and checking an email or the
+  Infisical settings takes the same time however long the text is. The app works as before.
 
 ## [1.7.1] - 2026-12-15
 

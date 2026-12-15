@@ -153,10 +153,12 @@ test('closes the live notices of a user an administrator turns off', async () =>
     await database.collection('sessions').deleteMany({ userId: 'id-employee' });
     return { body: { user: { id: 'id-employee', active: false } } };
   };
-  await fetch(`${base}/api/users/id-employee`, {
+  const response = await fetch(`${base}/api/users/id-employee`, {
     ...json({ active: false }, { Cookie: admin }),
     method: 'PATCH',
   });
+  assert.equal(response.status, 200);
+  assert.equal(calls[0].url, '/api/users/id-employee');
   await notices.ended;
 });
 

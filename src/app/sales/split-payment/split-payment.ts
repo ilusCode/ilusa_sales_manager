@@ -35,10 +35,10 @@ export type SplitMode = 'combined' | 'partial';
 export function newRows(mode: SplitMode): PaymentRow[] {
   return mode === 'combined'
     ? [
-        { paymentMethod: 'cash', amount: NaN },
-        { paymentMethod: 'card', amount: NaN },
+        { paymentMethod: 'cash', amount: Number.NaN },
+        { paymentMethod: 'card', amount: Number.NaN },
       ]
-    : [{ paymentMethod: 'cash', amount: NaN }];
+    : [{ paymentMethod: 'cash', amount: Number.NaN }];
 }
 
 /** The amounts that were typed in. */
@@ -105,7 +105,7 @@ export class SplitPayment {
   protected add(): void {
     const used = new Set(this.rows().map((r) => r.paymentMethod));
     const paymentMethod = this.methods.find(([m]) => !used.has(m))?.[0] ?? 'cash';
-    this.rows.update((rows) => [...rows, { paymentMethod, amount: NaN }]);
+    this.rows.update((rows) => [...rows, { paymentMethod, amount: Number.NaN }]);
   }
 
   protected remove(index: number): void {
