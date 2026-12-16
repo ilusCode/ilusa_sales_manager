@@ -59,7 +59,7 @@
           icon="cancel"
           tooltip="Cancelar pedido"
           class="bordered danger"
-          (click)="confirm()"
+          (click)="cancelOrder.open(o)"
         ></button>
       }
       <button
@@ -397,6 +397,7 @@
 <app-record-payment #recordPayment />
 <app-record-contact #recordContact />
 <app-deliver-order #deliverOrder />
+<app-cancel-order #cancelOrder />
 
 <app-dialog #depositDialog heading="¿Quitar este anticipo?" describedBy="remove-deposit-text">
   <p id="remove-deposit-text">
@@ -414,44 +415,5 @@
       Quitar
     </button>
     <button class="button secondary" type="button" (click)="closeDepositDialog()">Cancelar</button>
-  </div>
-</app-dialog>
-
-<app-dialog #dialog heading="¿Cancelar este pedido?" describedBy="cancel-text">
-  <p id="cancel-text">
-    @if (order()?.deliveries?.length) {
-      Lo que falta del pedido <strong>{{ order()?.folio }}</strong> ya no se entregará; lo entregado
-      queda vendido. Esta acción no se puede deshacer.
-    } @else {
-      El pedido <strong>{{ order()?.folio }}</strong> ya no se entregará. Esta acción no se puede
-      deshacer.
-    }
-  </p>
-  @if (order(); as o) {
-    @if (amountLeftDeposited(o) > 0) {
-      <label class="check">
-        <input
-          #refundField
-          type="checkbox"
-          [checked]="refund()"
-          (change)="refund.set(refundField.checked)"
-        />
-        Se le devuelve su anticipo de {{ amountLeftDeposited(o) | currency }}
-      </label>
-    }
-  }
-  <p class="error" role="alert">{{ error() }}</p>
-  <div class="actions">
-    <button
-      class="button danger"
-      type="button"
-      [disabled]="submission.inProgress()"
-      (click)="cancel()"
-    >
-      Cancelar pedido
-    </button>
-    <button class="button secondary" type="button" (click)="close()">
-      <app-icon name="back" />Volver
-    </button>
   </div>
 </app-dialog>

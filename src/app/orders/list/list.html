@@ -11,6 +11,7 @@
 </div>
 
 <app-deliver-order #deliverOrder />
+<app-cancel-order #cancelOrder />
 <p class="error" role="alert">{{ submission.error() }}</p>
 <app-contact-list />
 
@@ -126,6 +127,15 @@
                       [label]="'Entregar el pedido ' + o.folio"
                       class="success"
                       (click)="deliverOrder.open(o)"
+                    ></button>
+                    <button
+                      *appCan="'orders'"
+                      appIconButton
+                      icon="cancel"
+                      tooltip="Cancelar pedido"
+                      [label]="'Cancelar el pedido ' + o.folio"
+                      class="danger"
+                      (click)="cancelOrder.open(o)"
                     ></button>
                   </div>
                 }

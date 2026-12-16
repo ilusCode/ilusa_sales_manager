@@ -5,6 +5,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Canceling an order from the list.** «Funciones» has a «Cancelar pedido» button for each order
+  still to be delivered, next to «Entregar». It opens the same confirmation as the order page, which
+  now also says whose order it is and, if there is an unused deposit, asks whether it is given back.
+  Only who may change the orders sees it.
+
 ## [1.7.2] - 2026-12-15
 
 ### Added
