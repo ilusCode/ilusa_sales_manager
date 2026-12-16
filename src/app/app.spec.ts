@@ -3,7 +3,7 @@ import { Router, TitleStrategy } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { routes } from './app.routes';
-import { ConnectionError, WrongPassword } from './data/api';
+import { ConnectionError, SignedOut, WrongPassword } from './data/api';
 import { open, TestApi } from './data/test-api';
 import { addCustomer, addProduct } from './data/test-data';
 import { TestScreen } from './data/test-screen';
@@ -89,6 +89,51 @@ describe('App', () => {
     api.offline = false;
     await screen.press('Reintentar');
     expect(screen.text()).not.toContain('Sin conexión con la base de datos');
+  });
+
+  it('refreshes the page with its button, only with a connection', async () => {
+    const screen = await TestScreen.open(App);
+    api.offline = true;
+    await screen.press('Actualizar');
+    expect(api.reloads).toBe(0);
+    expect(screen.text('app-notifications')).toContain('No se pudo actualizar');
+    expect(screen.button('Actualizar').disabled).toBe(false);
+    api.offline = false;
+    await screen.press('Actualizar');
+    expect(api.reloads).toBe(1);
+  });
+
+  it('says nothing about the connection if what ended is the session', async () => {
+    const screen = await TestScreen.open(App);
+    vi.spyOn(api, 'version').mockRejectedValueOnce(new SignedOut());
+    await screen.press('Actualizar');
+    expect(screen.text('app-notifications')).toBe('');
+  });
+
+  describe('on coming back to it', () => {
+    const comeBack = async (screen: TestScreen<App>, state: DocumentVisibilityState) => {
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
+      document.dispatchEvent(new Event('visibilitychange'));
+      await screen.settle();
+    };
+    afterEach(() => vi.restoreAllMocks());
+
+    it('looks for changes, and not when leaving it', async () => {
+      const screen = await TestScreen.open(App);
+      const reconnect = vi.spyOn(api, 'reconnect');
+      await comeBack(screen, 'hidden');
+      expect(reconnect).not.toHaveBeenCalled();
+      await comeBack(screen, 'visible');
+      expect(reconnect).toHaveBeenCalledOnce();
+    });
+
+    it('tries again if there was no connection', async () => {
+      api.offline = true;
+      const screen = await TestScreen.open(App);
+      api.offline = false;
+      await comeBack(screen, 'visible');
+      expect(screen.text()).not.toContain('Sin conexión con la base de datos');
+    });
   });
 
   it('keeps the session if signing out fails', async () => {

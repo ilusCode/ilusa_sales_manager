@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
 import { createSignInLimits, deviceOf, readCookie, sessionCookie } from './auth.mjs';
@@ -11,6 +12,10 @@ import { can, canSave, permissionsOf } from './permissions.mjs';
 import { serveFile } from './static.mjs';
 import { createUsers, stampHistory, UserError } from './users.mjs';
 
+/** The version of the app this service came with. */
+const { version: VERSION } = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+);
 const MEGABYTE = 1024 * 1024;
 /** The app's pages are not shown inside other pages, nor say where the person came from. */
 const PAGE_HEADERS = {
@@ -152,6 +157,8 @@ export function startServer({
       send(response, 200, { user: await users.update(id, changes, session.user) });
       await closeEndedTabs(id);
     },
+
+    'GET /api/version': async (_, response) => send(response, 200, { version: VERSION }),
 
     'GET /api/data': async (_, response) => send(response, 200, await database.read()),
 

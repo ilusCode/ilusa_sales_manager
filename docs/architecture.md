@@ -111,6 +111,16 @@ What this guarantees:
 - **Several tabs at once.** The revision number keeps one tab from overwriting what another saved.
 - **One step at a time.** Both the app and the service run their operations in a queue.
 
+### When the app is left open
+
+A phone cuts the connection of an app in the background, sometimes without the app noticing. When it
+is shown again, or the network comes back, `App` opens `/api/events` anew (`Api.reconnect`). The
+service answers with the current revision, and the data is read only if it is another one.
+
+Each time that connection opens, `UpdateNotice` asks `GET /api/version` and compares it with the
+version the app was built with. A new release restarts the service, so the open apps connect again
+and find out. They never reload on their own: the person confirms it.
+
 ### Images
 
 Product photos are not part of the data: they are uploaded separately with `POST /api/files` and
@@ -127,6 +137,7 @@ All routes are in [server.mjs](../server/server.mjs).
 | `GET /api/data`        | All the data and the current revision.                                                          |
 | `POST /api/changes`    | Saves changes: `{ revision, changes }`. Returns the new revision, or `409` if the data changed. |
 | `GET /api/events`      | Live notices (Server-Sent Events) with the revision every time something changes.               |
+| `GET /api/version`     | The version of the app the service came with.                                                   |
 | `POST /api/files`      | Uploads an image (JPEG, PNG, WebP, GIF or AVIF; 10 MB at most).                                 |
 | `GET /api/files/:id`   | Returns an image.                                                                               |
 | `GET /api/backups`     | Lists the backups.                                                                              |
