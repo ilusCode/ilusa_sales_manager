@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.4] - 2026-12-16
+
 ### Added
 
 - **Refreshing the app on the phone.** Opened from its icon on the home screen, the app had no way
@@ -372,6 +374,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.7.4]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.4
 [1.7.3]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.3
 [1.7.2]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.2
 [1.7.1]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.1
