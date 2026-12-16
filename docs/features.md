@@ -16,6 +16,14 @@ Pedidos, Inventario and «Más» (more), which opens a sheet with the other sect
 who is signed in with «Contraseña» (password) and «Salir» (sign out). Tables become
 cards, with each value under its column name, and dialogs open from the bottom of the screen.
 
+### Keeping the app up to date
+
+- **«Actualizar»** (refresh), next to the bell on phones and tablets, and wherever the app is opened
+  from its icon on the home screen: opens the app again, with the latest data and version. What was
+  not saved is lost. Without a connection it says so and changes nothing.
+- **On coming back** to the app, or when the connection does, it reads by itself what changed
+  meanwhile. What is being written stays.
+
 ## Signing in
 
 The sign-in screen shows the store's logo in the middle, above the user and password fields. The

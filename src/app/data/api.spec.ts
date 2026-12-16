@@ -243,6 +243,21 @@ describe('Api', () => {
       expect(before.readyState).toBe(Notices.CLOSED);
     });
 
+    it('listens again when asked, only with someone signed in', async () => {
+      await signIn();
+      api.listen(() => {});
+      const before = Notices.last;
+      api.reconnect();
+      expect(Notices.last).not.toBe(before);
+      expect(before.readyState).toBe(Notices.CLOSED);
+
+      answer(200);
+      await api.logout();
+      const last = Notices.last;
+      api.reconnect();
+      expect(Notices.last).toBe(last);
+    });
+
     it('asks whether the session ended when the service closes it', async () => {
       await signIn();
       api.listen(() => {});

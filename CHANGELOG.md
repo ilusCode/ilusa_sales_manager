@@ -5,6 +5,17 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.4] - 2026-12-16
+
+### Added
+
+- **Refreshing the app on the phone.** Opened from its icon on the home screen, the app had no way
+  to be refreshed. The top bar has an «Actualizar» button next to the bell on phones and tablets,
+  and wherever the app is opened from its icon. It opens the app again only if the service answers,
+  so that the page is never left blank.
+- **Up to date on coming back.** On going back to the app, or when the connection does, it reads what
+  changed meanwhile, without losing what is being written.
+
 ## [1.7.3] - 2026-12-16
 
 ### Added
@@ -363,6 +374,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.7.4]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.4
 [1.7.3]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.3
 [1.7.2]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.2
 [1.7.1]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.1
