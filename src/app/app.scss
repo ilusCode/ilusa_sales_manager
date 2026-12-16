@@ -61,6 +61,28 @@ app-bell {
   margin-left: auto;
 }
 
+// Only where the browser may not have its own button: on phones and tablets, and when the app is
+// opened from its icon on the home screen.
+.refresh {
+  display: none;
+  color: #fff;
+
+  &:hover {
+    background: rgb(255 255 255 / 12%);
+  }
+}
+
+@media (max-width: 58rem), (display-mode: standalone) {
+  .refresh {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .refresh + app-bell {
+    margin-left: 0.5rem;
+  }
+}
+
 // Who is signed in, with their password and the way out.
 .account {
   display: flex;

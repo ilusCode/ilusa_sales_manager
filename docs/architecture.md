@@ -111,6 +111,12 @@ What this guarantees:
 - **Several tabs at once.** The revision number keeps one tab from overwriting what another saved.
 - **One step at a time.** Both the app and the service run their operations in a queue.
 
+### When the app is left open
+
+A phone cuts the connection of an app in the background, sometimes without the app noticing. When it
+is shown again, or the network comes back, `App` opens `/api/events` anew (`Api.reconnect`). The
+service answers with the current revision, and the data is read only if it is another one.
+
 ### Images
 
 Product photos are not part of the data: they are uploaded separately with `POST /api/files` and

@@ -27,6 +27,8 @@ import { Bell } from './notifications/bell/bell';
 import { Tooltip } from './tooltip';
 import { IconButton } from './ui/icon-button';
 import { Notifications } from './notifications/notifications';
+import { NotificationsService } from './notifications/notifications.service';
+import { RELOAD } from './reload';
 import { watchTables } from './table-labels';
 import { watchHeaderHeight } from './header-height';
 import { VERSION } from './version';
@@ -76,6 +78,8 @@ export class App implements OnInit {
   private readonly orderAlerts = inject(OrderAlerts);
   private readonly api = inject(Api);
   private readonly access = inject(Access);
+  private readonly notifications = inject(NotificationsService);
+  private readonly reload = inject(RELOAD);
   private readonly passwordDialog = viewChild.required(PasswordDialog);
   /** The menu bar, only there once someone is signed in. */
   private readonly header = viewChild<ElementRef<HTMLElement>>('header');
@@ -151,6 +155,7 @@ export class App implements OnInit {
   protected readonly version = VERSION;
   protected readonly status = signal<'loading' | 'ready' | 'offline'>('loading');
   protected readonly moreOpen = signal(false);
+  protected readonly refreshing = signal(false);
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
@@ -168,6 +173,14 @@ export class App implements OnInit {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => destroyRef.onDestroy(watchTables(host)));
+    // On coming back to the app, or when the connection does, the data may have changed.
+    const resume = () => this.resume();
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('online', resume);
+    destroyRef.onDestroy(() => {
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('online', resume);
+    });
     // The menu bar stays on top; what also sticks to the top goes below it.
     effect((onCleanup) => {
       const header = this.header()?.nativeElement;
@@ -210,6 +223,27 @@ export class App implements OnInit {
       this.status.set('ready');
     } catch {
       if (this.user() !== null) this.status.set('offline');
+    }
+  }
+
+  /** Brings what is shown up to date, without losing what is being written. */
+  private resume(): void {
+    if (document.visibilityState !== 'visible') return;
+    this.clock.refresh();
+    if (this.status() === 'offline') void this.open();
+    else if (this.status() === 'ready') this.api.reconnect();
+  }
+
+  /** Opens the app again, only if the service answers: without it, the page would be left blank. */
+  protected async refresh(): Promise<void> {
+    this.refreshing.set(true);
+    try {
+      // If the session ended, the sign-in screen is shown instead.
+      if (await this.api.session()) this.reload();
+      else this.refreshing.set(false);
+    } catch {
+      this.refreshing.set(false);
+      this.notifications.flash('No se pudo actualizar: no hay conexión con el servicio.');
     }
   }
 

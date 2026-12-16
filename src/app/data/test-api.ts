@@ -4,6 +4,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { Store } from './store.service';
 import { Api, Conflict, ConnectionError } from './api';
 import { User } from '../users/user';
+import { RELOAD } from '../reload';
 import { Changes, keyOf, COLLECTIONS, AppData, emptyData } from './data';
 
 type Doc = AppData[keyof AppData][number];
@@ -61,13 +62,24 @@ export class TestApi {
   listen(onChange: (revision: number) => void): void {
     this.onChange = onChange;
   }
+
+  reconnect(): void {
+    this.onChange(this.revision);
+  }
+
+  /** How many times the page was opened again. */
+  reloads = 0;
 }
 
 /** Opens the app, as when reloading the page. */
 export async function open(api: TestApi): Promise<void> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
-    providers: [provideRouter([], withComponentInputBinding()), { provide: Api, useValue: api }],
+    providers: [
+      provideRouter([], withComponentInputBinding()),
+      { provide: Api, useValue: api },
+      { provide: RELOAD, useValue: () => api.reloads++ },
+    ],
   });
   await TestBed.inject(Store).load();
 }

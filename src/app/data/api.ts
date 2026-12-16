@@ -205,6 +205,14 @@ export class Api {
     onNotice = onChange;
     connect();
   }
+
+  /**
+   * Listens again, if someone is signed in, which also reports the current revision. A phone cuts
+   * the connection of an app left in the background, sometimes without it noticing.
+   */
+  reconnect(): void {
+    if (currentUser()) connect();
+  }
 }
 
 export function fileUrl(id: string): string {
