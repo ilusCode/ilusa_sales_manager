@@ -45,8 +45,6 @@ export class WrongPassword extends Error {
 const currentUser = signal<User | null | undefined>(undefined);
 /** No one can sign in yet: the first administrator must be created. */
 const needsSetup = signal(false);
-/** How many times the live notices have connected. */
-const connections = signal(0);
 let notices: EventSource | undefined;
 let onNotice: ((revision: number) => void) | undefined;
 
@@ -57,7 +55,6 @@ function connect(): void {
   const notify = onNotice;
   const source = new EventSource('/api/events');
   notices = source;
-  source.onopen = () => connections.update((n) => n + 1);
   source.onmessage = (event) => notify(Number(event.data));
   // The service closes it when the session ends, such as when the user is turned off, and the
   // browser cannot open it again: then it asks whether someone is still signed in.
@@ -103,8 +100,6 @@ export interface BackupList {
 export class Api {
   readonly user = currentUser.asReadonly();
   readonly needsSetup = needsSetup.asReadonly();
-  /** Grows each time the live notices connect, also when the service starts again. */
-  readonly connections = connections.asReadonly();
 
   /** Who is signed in on this device, if anyone. */
   async session(): Promise<User | null> {
@@ -217,11 +212,6 @@ export class Api {
    */
   reconnect(): void {
     if (currentUser()) connect();
-  }
-
-  /** The version of the app the service has, which may be newer than the one that is open. */
-  async version(): Promise<string> {
-    return (await (await send('/api/version')).json()).version;
   }
 }
 

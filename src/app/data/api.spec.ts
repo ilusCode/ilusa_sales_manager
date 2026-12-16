@@ -14,7 +14,6 @@ class Notices {
   static readonly CLOSED = 2;
   static last: Notices;
   readyState = 1;
-  onopen?: () => void;
   onmessage?: (event: { data: string }) => void;
   onerror?: () => void;
   constructor(readonly url: string) {
@@ -143,10 +142,6 @@ describe('Api', () => {
     expect(await api.read()).toEqual({ revision: 3, data: {} });
     expect(sent().url).toBe('/api/data');
 
-    answer(200, { version: '1.0.0' });
-    expect(await api.version()).toBe('1.0.0');
-    expect(sent().url).toBe('/api/version');
-
     answer(200, { revision: 4 });
     expect(await api.save(3, {})).toBe(4);
     expect(sent()).toEqual({
@@ -246,13 +241,6 @@ describe('Api', () => {
       await signIn();
       expect(Notices.last).not.toBe(before);
       expect(before.readyState).toBe(Notices.CLOSED);
-    });
-
-    it('counts each time it connects', () => {
-      api.listen(() => {});
-      const before = api.connections();
-      Notices.last.onopen!();
-      expect(api.connections()).toBe(before + 1);
     });
 
     it('listens again when asked, only with someone signed in', async () => {

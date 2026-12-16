@@ -29,11 +29,10 @@ import { IconButton } from './ui/icon-button';
 import { Notifications } from './notifications/notifications';
 import { NotificationsService } from './notifications/notifications.service';
 import { RELOAD } from './reload';
-import { UpdateNotice } from './update-notice/update-notice';
 import { watchTables } from './table-labels';
 import { watchHeaderHeight } from './header-height';
 import { VERSION } from './version';
-import { Api, NotAllowed, SignedOut } from './data/api';
+import { Api, NotAllowed } from './data/api';
 import { Login } from './login/login';
 import { PasswordDialog } from './users/password-dialog';
 import { Access } from './users/access';
@@ -63,7 +62,6 @@ interface Section {
     RouterLinkActive,
     RouterOutlet,
     Tooltip,
-    UpdateNotice,
   ],
   selector: 'app-root',
   styleUrl: './app.scss',
@@ -240,12 +238,11 @@ export class App implements OnInit {
   protected async refresh(): Promise<void> {
     this.refreshing.set(true);
     try {
-      await this.api.version();
-      this.reload();
-    } catch (error) {
+      // If the session ended, the sign-in screen is shown instead.
+      if (await this.api.session()) this.reload();
+      else this.refreshing.set(false);
+    } catch {
       this.refreshing.set(false);
-      // If the session ended, the sign-in screen is already shown.
-      if (error instanceof SignedOut) return;
       this.notifications.flash('No se pudo actualizar: no hay conexión con el servicio.');
     }
   }

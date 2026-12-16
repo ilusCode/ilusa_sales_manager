@@ -23,9 +23,6 @@ cards, with each value under its column name, and dialogs open from the bottom o
   not saved is lost. Without a connection it says so and changes nothing.
 - **On coming back** to the app, or when the connection does, it reads by itself what changed
   meanwhile. What is being written stays.
-- **«¿Actualizar Ilusia?»** appears when the server has another version of the app, on any device.
-  «Actualizar» opens it; «Ahora no» (not now) leaves everything as it was, and it does not ask again
-  for that version until the app is opened anew.
 
 ## Signing in
 

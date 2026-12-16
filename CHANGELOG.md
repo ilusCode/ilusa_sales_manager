@@ -13,9 +13,6 @@ follow [Semantic Versioning](https://semver.org/).
   so that the page is never left blank.
 - **Up to date on coming back.** On going back to the app, or when the connection does, it reads what
   changed meanwhile, without losing what is being written.
-- **Notice of a new version.** When the server has another version of the app, «¿Actualizar Ilusia?»
-  asks before updating, and warns that what was not saved is lost. It asks once for each version.
-  The new route `GET /api/version` says which one the server has.
 
 ## [1.7.3] - 2026-12-16
 

@@ -3,7 +3,7 @@ import { Router, TitleStrategy } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { routes } from './app.routes';
-import { ConnectionError, SignedOut, WrongPassword } from './data/api';
+import { ConnectionError, WrongPassword } from './data/api';
 import { open, TestApi } from './data/test-api';
 import { addCustomer, addProduct } from './data/test-data';
 import { TestScreen } from './data/test-screen';
@@ -105,9 +105,13 @@ describe('App', () => {
 
   it('says nothing about the connection if what ended is the session', async () => {
     const screen = await TestScreen.open(App);
-    vi.spyOn(api, 'version').mockRejectedValueOnce(new SignedOut());
-    await screen.press('Actualizar');
+    api.user.set(null);
+    const button = screen.button('Actualizar');
+    button.click();
+    await screen.settle();
     expect(screen.text('app-notifications')).toBe('');
+    expect(api.reloads).toBe(0);
+    expect(screen.element.querySelector('#username')).not.toBeNull();
   });
 
   describe('on coming back to it', () => {

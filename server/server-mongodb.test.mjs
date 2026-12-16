@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -114,22 +114,10 @@ test('makes whoever tries many passwords wait', async () => {
 });
 
 test('needs a session for everything else', async () => {
-  for (const path of [
-    '/api/data',
-    '/api/version',
-    '/api/backups',
-    '/api/files/x',
-    '/api/events',
-    '/api/users',
-  ]) {
+  for (const path of ['/api/data', '/api/backups', '/api/files/x', '/api/events', '/api/users']) {
     assert.equal((await call('', path)).status, 401, path);
   }
   assert.equal((await call('', '/api/nothing')).status, 404);
-});
-
-test('says which version of the app it has', async () => {
-  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
-  assert.deepEqual(await call(await signIn(), '/api/version'), { status: 200, body: { version } });
 });
 
 test('changes one’s own password, and signs out the other devices', async () => {

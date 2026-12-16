@@ -5,7 +5,6 @@ import { Store } from './store.service';
 import { Api, Conflict, ConnectionError } from './api';
 import { User } from '../users/user';
 import { RELOAD } from '../reload';
-import { VERSION } from '../version';
 import { Changes, keyOf, COLLECTIONS, AppData, emptyData } from './data';
 
 type Doc = AppData[keyof AppData][number];
@@ -64,19 +63,12 @@ export class TestApi {
     this.onChange = onChange;
   }
 
-  readonly connections = signal(0);
   reconnect(): void {
-    this.connections.update((n) => n + 1);
     this.onChange(this.revision);
   }
 
   /** How many times the page was opened again. */
   reloads = 0;
-  latestVersion = VERSION;
-  async version(): Promise<string> {
-    if (this.offline) throw new ConnectionError();
-    return this.latestVersion;
-  }
 }
 
 /** Opens the app, as when reloading the page. */
