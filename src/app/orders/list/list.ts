@@ -15,6 +15,7 @@ import { RowLink } from '../../row-link';
 import { sum } from '../../sales/sale';
 import { normalize, truncate } from '../../text';
 import { Today } from '../../today.service';
+import { CancelOrder } from '../cancel-order/cancel-order';
 import { ContactList } from '../contact-list/contact-list';
 import { DeliverOrder } from '../deliver-order/deliver-order';
 import { byDeliveryDate, deliveryStatus } from '../delivery';
@@ -33,6 +34,7 @@ type Filter = keyof typeof FILTERS;
   selector: 'app-order-list',
   imports: [
     Can,
+    CancelOrder,
     SummaryItem,
     EmptyState,
     SearchInput,

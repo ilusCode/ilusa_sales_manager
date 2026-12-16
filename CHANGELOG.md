@@ -5,6 +5,15 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-16
+
+### Added
+
+- **Canceling an order from the list.** «Funciones» has a «Cancelar pedido» button for each order
+  still to be delivered, next to «Entregar». It opens the same confirmation as the order page, which
+  now also says whose order it is and, if there is an unused deposit, asks whether it is given back.
+  Only who may change the orders sees it.
+
 ## [1.7.2] - 2026-12-15
 
 ### Added
@@ -354,6 +363,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.7.3]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.3
 [1.7.2]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.2
 [1.7.1]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.1
 [1.7.0]: https://github.com/ilusCode/ilusia_sales_manager/commit/0a3fde1
