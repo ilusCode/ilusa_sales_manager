@@ -186,6 +186,9 @@ stateDiagram-v2
     delivery time comes. Reminders need the app open.
   - The order page lists every attempt under «Contacto con el cliente» (contact with the customer),
     and the history keeps them too.
+- **Cancel:** «Cancelar pedido» (cancel the order), in the list and on the order page, asks to
+  confirm it and, if there is an unused deposit, whether it is given back. It cannot be undone; the
+  order is kept as canceled.
 - **Deliver** creates the sale at the agreed prices, lowers the stock and links the order to that
   sale. It can hand over everything that is left or only part of it (see below).
 

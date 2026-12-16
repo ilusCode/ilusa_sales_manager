@@ -10,7 +10,7 @@ import { CustomersService } from '../../customers/customers.service';
 import { Submission } from '../../data/submission';
 import { Receipt } from '../../downloads/receipt/receipt';
 import { Ticket } from '../../downloads/ticket';
-import { Icon, IconName } from '../../icon';
+import { IconName } from '../../icon';
 import { ImagesService } from '../../images/images.service';
 import { ProductImage } from '../../images/product-image/product-image';
 import { InventoryService } from '../../inventory/inventory.service';
@@ -27,6 +27,7 @@ import {
   unitPrice,
 } from '../../sales/sale';
 import { Today } from '../../today.service';
+import { CancelOrder } from '../cancel-order/cancel-order';
 import { DeliverOrder } from '../deliver-order/deliver-order';
 import { momentText, nextReminder, unanswered } from '../contact';
 import { needsReminder } from '../delivery';
@@ -54,13 +55,13 @@ import { Can } from '../../users/access';
     Can,
     Dialog,
     BackLink,
+    CancelOrder,
     IconButton,
     CurrencyPipe,
     DatePipe,
     DecimalPipe,
     DeliverOrder,
     DeliveryBadge,
-    Icon,
     OrderMessageLink,
     ProductImage,
     ProductName,
@@ -83,7 +84,6 @@ export class OrderDetail {
   private readonly categories = inject(CategoriesService);
   private readonly customers = inject(CustomersService);
   private readonly inventory = inject(InventoryService);
-  private readonly dialog = viewChild.required<Dialog>('dialog');
   private readonly depositDialog = viewChild.required<Dialog>('depositDialog');
   protected readonly images = inject(ImagesService);
 
@@ -123,8 +123,6 @@ export class OrderDetail {
   protected readonly submission = new Submission();
   protected readonly error = this.submission.error;
   protected readonly depositToRemove = signal<Payment | undefined>(undefined);
-  /** Whether the deposits are given back when it is canceled. */
-  protected readonly refund = signal(true);
 
   /** Its category's icon, in case it has no image. */
   protected icon(productId: string): IconName {
@@ -169,21 +167,6 @@ export class OrderDetail {
 
   protected undoContact(order: Order): void {
     void this.readySubmission.run(() => this.service.undoContact(order.id));
-  }
-
-  protected confirm(): void {
-    this.refund.set(true);
-    this.error.set('');
-    this.dialog().open();
-  }
-
-  protected close(): void {
-    this.dialog().close();
-  }
-
-  protected async cancel(): Promise<void> {
-    const action = () => this.service.cancel(this.id(), this.refund());
-    if (await this.submission.run(action, 'cancelar')) this.close();
   }
 
   protected confirmRemove(deposit: Payment): void {

@@ -3,6 +3,7 @@ import { open, setStock, TestApi } from '../../data/test-api';
 import { addCustomer, addProduct } from '../../data/test-data';
 import { TestScreen } from '../../data/test-screen';
 import { Today } from '../../today.service';
+import { Permissions, permissionsOf } from '../../users/permissions';
 import { orderStatus } from '../order';
 import { OrdersService } from '../orders.service';
 import { OrderList } from './list';
@@ -112,6 +113,30 @@ describe('OrderList', () => {
     await setStock(mug.id, 0);
     await screen.settle();
     expect(screen.element.querySelector('[aria-label="Falta mercancía: Taza (1)"]')).not.toBeNull();
+  });
+
+  it('cancels one only after confirming, and gives back its deposit', async () => {
+    const { screen, orders, undated, late, listed } = await prepare();
+    await screen.press(`Cancelar el pedido ${undated.folio}`);
+    const dialog = screen.text('app-cancel-order');
+    expect(dialog).toContain(undated.folio);
+    expect(dialog).toContain('Se le devuelve su anticipo de $5.00');
+    expect(orderStatus(orders.get(undated.id)!)).toBe('pending');
+    await screen.press('Cancelar pedido');
+    expect(orders.get(undated.id)?.cancellation).toMatchObject({ refunded: true });
+    expect(listed()).toEqual([late.folio]);
+  });
+
+  it('does not offer it for the ones that are over, nor to who may only see the orders', async () => {
+    const { screen, undated, canceled } = await prepare();
+    const offered = (folio: string) =>
+      !!screen.element.querySelector(`[aria-label="Cancelar el pedido ${folio}"]`);
+    await screen.write('select', 'all');
+    expect([offered(undated.folio), offered(canceled.folio)]).toEqual([true, false]);
+    const permissions: Permissions = { ...permissionsOf(api.user()), orders: 'view' };
+    api.user.set({ ...api.user()!, role: 'employee', permissions });
+    await screen.settle();
+    expect(offered(undated.folio)).toBe(false);
   });
 
   it('opens the delivery of one', async () => {
