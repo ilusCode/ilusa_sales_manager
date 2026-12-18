@@ -59,7 +59,11 @@ describe('CustomersService', () => {
       ['customerUpdated', 'Cambió: Teléfono, Dirección'],
       ['customerRemoved', undefined],
     ]);
-    expect(JSON.stringify(api.data.history)).not.toMatch(/ana@|55\d{8}|Calle/);
+    // The exact values: a pattern of digits could also turn up in a random id.
+    const saved = JSON.stringify(api.data.history);
+    for (const personal of [data.email, data.phone, '5587654321', data.address]) {
+      expect(saved).not.toContain(personal);
+    }
   });
 
   it('detects duplicate customers by name and phone', async () => {
