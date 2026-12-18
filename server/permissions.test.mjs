@@ -5,6 +5,7 @@ import {
   can,
   canSave,
   checkedPermissions,
+  noPermissions,
   permissionsOf,
   SECTIONS,
 } from './permissions.mjs';
@@ -19,7 +20,16 @@ test('administrators and users from before may do everything', () => {
   assert.equal(all.backups, 'edit');
   assert.deepEqual(permissionsOf({ role: 'admin', permissions: noneAtAll() }), all);
   assert.deepEqual(permissionsOf({ role: 'employee' }), all);
-  assert.deepEqual(permissionsOf({ role: 'employee', permissions: 'nada' }), all);
+  assert.deepEqual(permissionsOf({ role: 'employee', permissions: null }), all);
+});
+
+test('permissions that are not valid give nothing', () => {
+  assert.deepEqual(noPermissions(), noneAtAll());
+  for (const saved of ['nada', [], { sales: 'banana' }, { sales: null }, { users: 'edit' }]) {
+    const permissions = permissionsOf({ role: 'employee', permissions: saved });
+    assert.deepEqual(permissions, noneAtAll(), JSON.stringify(saved));
+    assert.equal(canSave(permissions, { sales: { save: [], remove: [] } }), false);
+  }
 });
 
 test('employees may do what was saved for them', () => {

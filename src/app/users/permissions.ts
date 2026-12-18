@@ -4,7 +4,8 @@
  *
  * Each section has levels, from least to most: `none` (the section is not shown), `view` (it is
  * shown, but nothing in it can be changed) and `edit` (everything in it can be done). An
- * administrator may do everything, and so may a user without permissions saved.
+ * administrator may do everything, and so may a user without permissions saved. Saved permissions
+ * that are not valid give nothing at all, as on the service.
  */
 export type Level = 'none' | 'view' | 'edit';
 
@@ -68,18 +69,31 @@ export function allPermissions(): Permissions {
   ) as Permissions;
 }
 
+/** Every section at its lowest level, `none`. */
+export function noPermissions(): Permissions {
+  return Object.fromEntries(
+    Object.entries(SECTIONS).map(([section, { levels }]) => [section, levels[0]]),
+  ) as Permissions;
+}
+
 /**
  * What a user may do: everything for an administrator; for an employee, what the service sent,
  * and the highest level of the sections it did not send, as before the permissions existed.
+ * Anything not valid, such as an unknown section or level, gives nothing.
  */
 export function permissionsOf(
   user: { role: string; permissions?: Partial<Permissions> } | null | undefined,
 ): Permissions {
   const all = allPermissions();
-  if (!user || user.role === 'admin' || !user.permissions) return all;
-  for (const section of Object.keys(all) as Section[]) {
-    const level = user.permissions[section];
-    if (level && SECTIONS[section].levels.includes(level)) all[section] = level;
+  if (!user || user.role === 'admin' || user.permissions == null) return all;
+  const saved: unknown = user.permissions;
+  if (typeof saved !== 'object' || Array.isArray(saved)) return noPermissions();
+  for (const [section, level] of Object.entries(saved as Record<string, unknown>)) {
+    const levels: readonly Level[] | undefined = SECTIONS[section as Section]?.levels;
+    if (!Object.hasOwn(SECTIONS, section) || !levels?.includes(level as Level)) {
+      return noPermissions();
+    }
+    all[section as Section] = level as Level;
   }
   return all;
 }

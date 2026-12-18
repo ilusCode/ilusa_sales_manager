@@ -268,7 +268,8 @@ sequenceDiagram
   [permissions.ts](../src/app/users/permissions.ts)). Reports and the history only have `none`
   and `view`; for the backups `edit` is making them. They are saved in the user's document as
   `permissions` and sent with the user, always complete: an administrator, or a user without them
-  saved, gets every section at its highest level. The service reads them from the user at every
+  saved, gets every section at its highest level, and a user whose saved ones are not valid, such
+  as an unknown section or level, gets every section at `none`. The service reads them from the user at every
   request, so a change applies at once:
   - `POST /api/changes` needs `edit` in a section that changes each collection the save touches.
     `WRITERS` lists them: `products` for `inventory`, `sales` and `orders` (a sale takes the stock,
