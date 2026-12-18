@@ -5,6 +5,12 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A test that failed now and then.** The test that the history keeps no personal data of a customer
+  looked for a pattern of digits, which a random id could also contain. It now looks for the exact
+  values.
+
 ## [1.7.4] - 2026-12-16
 
 ### Added
