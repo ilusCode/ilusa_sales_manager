@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.5] - 2026-12-18
+
 ### Added
 
 - **A fade between screens.** Going to another screen, the page fades from one to the other in
@@ -387,6 +389,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.7.5]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.5
 [1.7.4]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.4
 [1.7.3]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.3
 [1.7.2]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.2
