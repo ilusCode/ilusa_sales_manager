@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.6] - 2026-12-18
+
 ### Added
 
 - **Sliding into an item and back.** Within a section, going from a list to one of its items or to
@@ -404,6 +406,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.7.6]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.6
 [1.7.5]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.5
 [1.7.4]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.4
 [1.7.3]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.3
