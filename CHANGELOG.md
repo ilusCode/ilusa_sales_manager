@@ -5,6 +5,23 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.6] - 2026-12-18
+
+### Added
+
+- **Sliding into an item and back.** Within a section, going from a list to one of its items or to
+  «Nuevo», the new screen slides in from the right in 0.2 seconds while the old one fades out;
+  coming back, it slides in from the left. Between sections the page only fades, as before.
+- **Dialogs that appear smoothly.** A dialog, such as the one to cancel an order, appears with a
+  fade, growing a little, while the page behind darkens; on the phone it comes up from the bottom.
+  Neither moves on devices set to reduce motion.
+
+### Removed
+
+- **A tool's log from the repository.** The log of a local code index, `.kiri/index.duckdb.daemon.log`,
+  had been in the repository since the first commit, although `.gitignore` already leaves `.kiri`
+  out. It is no longer tracked; each computer keeps its own copy.
+
 ## [1.7.5] - 2026-12-18
 
 ### Added
@@ -389,6 +406,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.7.6]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.6
 [1.7.5]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.5
 [1.7.4]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.4
 [1.7.3]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.3
