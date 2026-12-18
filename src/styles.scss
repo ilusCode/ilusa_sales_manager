@@ -167,12 +167,46 @@ textarea {
   }
 }
 
-// Changing screen, the page fades from one to the other (see screen-fade.ts), quickly so that it never
-// makes anyone wait. The bar on top and, on the phone, the one at the bottom stay still: they are
-// shown at once as they are on the new screen.
+// Changing screen, the page fades from one to the other (see screen-transition.ts), quickly so that
+// it never makes anyone wait. The bar on top and, on the phone, the one at the bottom stay still:
+// they are shown at once as they are on the new screen.
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 150ms;
+}
+
+// Within a section the new screen also slides in: from the right going into an item or to «Nuevo»,
+// from the left coming back, while the old one fades out.
+:root[data-screen-move]::view-transition-old(root) {
+  animation: screen-out 150ms ease-out both;
+}
+
+:root[data-screen-move='forward']::view-transition-new(root) {
+  animation: screen-in-forward 200ms ease-out both;
+}
+
+:root[data-screen-move='back']::view-transition-new(root) {
+  animation: screen-in-back 200ms ease-out both;
+}
+
+@keyframes screen-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes screen-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}
+
+@keyframes screen-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-2rem);
+  }
 }
 
 app-root > header {
@@ -301,6 +335,35 @@ dialog {
   &::backdrop {
     background: rgb(0 0 0 / 45%);
   }
+
+  // It appears with a fade, growing a little, while the page behind darkens.
+  &[open] {
+    animation: dialog-in 150ms ease-out;
+  }
+
+  &[open]::backdrop {
+    animation: backdrop-in 150ms ease-out;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-up {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
 }
 
 // On the phone a dialog comes up from the bottom, across the whole screen.
@@ -315,6 +378,19 @@ dialog {
     border-radius: 16px 16px 0 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    // Coming up from the bottom.
+    &[open] {
+      animation-name: dialog-up;
+    }
+  }
+}
+
+// Without motion for whoever asked their device for less, on any screen.
+@media (prefers-reduced-motion: reduce) {
+  dialog[open],
+  dialog[open]::backdrop {
+    animation: none;
   }
 }
 

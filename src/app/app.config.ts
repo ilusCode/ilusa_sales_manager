@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
 import { routes } from './app.routes';
-import { fadeBetweenScreens } from './screen-fade';
+import { screenTransition } from './screen-transition';
 
 registerLocaleData(localeEsMx);
 
@@ -20,7 +20,7 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withViewTransitions({
         skipInitialTransition: true,
-        onViewTransitionCreated: fadeBetweenScreens,
+        onViewTransitionCreated: screenTransition,
       }),
     ),
     { provide: LOCALE_ID, useValue: 'es-MX' },

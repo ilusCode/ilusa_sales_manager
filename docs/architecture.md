@@ -407,8 +407,12 @@ sheets of the Excel workbook.
 - **Changing screen:** the router starts a view transition (`withViewTransitions` in
   `src/app/app.config.ts`): the page fades in 150 ms, and the top bar and the tabs, with their own
   `view-transition-name`, are shown at once as they are on the new screen (`src/styles.scss`).
-  `src/app/screen-fade.ts` skips it when only the query changes, and when the device asks for
-  reduced motion.
+  `src/app/screen-transition.ts` skips it when only the query changes, and when the device asks
+  for reduced motion. Within a section it sets `data-screen-move` (`forward` into an item or to
+  «Nuevo», `back` out of it) on the page while the transition runs, and the new screen slides in
+  that way in 200 ms while the old one fades out.
+- **Dialogs:** `dialog[open]` and its `::backdrop` fade in in 150 ms, the dialog growing a little,
+  or, as a bottom sheet on the phone, coming up; not with reduced motion.
 - **Print:** the rules under `@media print` hide the menu, the tabs and the notices, so a page such
   as the reports prints on its own.
 
