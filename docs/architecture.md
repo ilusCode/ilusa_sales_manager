@@ -404,6 +404,11 @@ sheets of the Excel workbook.
   bottom tabs. `src/app/table-labels.ts` (`watchTables`) copies each column name into a
   `data-label` on its cells, so each card shows what each value is. A table with the `own-layout`
   class keeps its own phone layout. On paper the tables stay tables.
+- **Changing screen:** the router starts a view transition (`withViewTransitions` in
+  `src/app/app.config.ts`): the page fades in 150 ms, and the top bar and the tabs, with their own
+  `view-transition-name`, are shown at once as they are on the new screen (`src/styles.scss`).
+  `src/app/screen-fade.ts` skips it when only the query changes, and when the device asks for
+  reduced motion.
 - **Print:** the rules under `@media print` hide the menu, the tabs and the notices, so a page such
   as the reports prints on its own.
 

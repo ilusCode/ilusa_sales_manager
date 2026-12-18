@@ -9,7 +9,8 @@ for administrators Usuarios (users). The bell on the right gathers the alerts. N
 name and role of who is signed in, a key to change one's own password and a button to sign out. A
 small line at the bottom of every screen shows the version of the app, once signed in. The top bar
 with the menu always stays at the top of the screen while the page scrolls, on a computer and on a
-phone.
+phone. Going to another screen, the page fades quickly from one to the other while the bars stay
+still; not on devices set to reduce motion.
 
 On a phone (screens up to 48rem wide) the menu moves to tabs at the bottom: Inicio (home), Ventas,
 Pedidos, Inventario and «Más» (more), which opens a sheet with the other sections and, under them,
