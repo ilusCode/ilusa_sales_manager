@@ -12,6 +12,12 @@ follow [Semantic Versioning](https://semver.org/).
   no fade when the screen stays the same, nor on devices set to reduce motion. Browsers without
   view transitions change screen as before.
 
+### Fixed
+
+- **A test that failed now and then.** The test that the history keeps no personal data of a customer
+  looked for a pattern of digits, which a random id could also contain. It now looks for the exact
+  values.
+
 ## [1.7.4] - 2026-12-16
 
 ### Added
