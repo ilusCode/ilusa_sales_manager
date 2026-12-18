@@ -5,6 +5,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **A fade between screens.** Going to another screen, the page fades from one to the other in
+  0.15 seconds, while the bar on top and, on the phone, the tabs at the bottom stay still. There is
+  no fade when the screen stays the same, nor on devices set to reduce motion. Browsers without
+  view transitions change screen as before.
+
 ### Fixed
 
 - **A test that failed now and then.** The test that the history keeps no personal data of a customer
