@@ -5,6 +5,15 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Sliding into an item and back.** Within a section, going from a list to one of its items or to
+  «Nuevo», the new screen slides in from the right in 0.2 seconds while the old one fades out;
+  coming back, it slides in from the left. Between sections the page only fades, as before.
+- **Dialogs that appear smoothly.** A dialog, such as the one to cancel an order, appears with a
+  fade, growing a little, while the page behind darkens; on the phone it comes up from the bottom.
+  Neither moves on devices set to reduce motion.
+
 ### Removed
 
 - **A tool's log from the repository.** The log of a local code index, `.kiri/index.duckdb.daemon.log`,

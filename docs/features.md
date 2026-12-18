@@ -10,7 +10,9 @@ name and role of who is signed in, a key to change one's own password and a butt
 small line at the bottom of every screen shows the version of the app, once signed in. The top bar
 with the menu always stays at the top of the screen while the page scrolls, on a computer and on a
 phone. Going to another screen, the page fades quickly from one to the other while the bars stay
-still; not on devices set to reduce motion.
+still. Within a section it also slides: from the right going into an item or to «Nuevo», from the
+left coming back. Dialogs appear with a quick fade, and on the phone come up from the bottom. None
+of this moves on devices set to reduce motion.
 
 On a phone (screens up to 48rem wide) the menu moves to tabs at the bottom: Inicio (home), Ventas,
 Pedidos, Inventario and «Más» (more), which opens a sheet with the other sections and, under them,
