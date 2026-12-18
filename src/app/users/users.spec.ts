@@ -11,7 +11,7 @@ import { Login } from '../login/login';
 import { UserForm } from './form/form';
 import { UserList } from './list/list';
 import { allowed, Access, Can } from './access';
-import { allPermissions, can, permissionsOf, Permissions } from './permissions';
+import { allPermissions, can, noPermissions, permissionsOf, Permissions } from './permissions';
 import { userError, User } from './user';
 import { onlyAdmins } from './users.routes';
 
@@ -174,6 +174,25 @@ describe('What each employee may do', () => {
     expect(can(SELLER, 'inventory', 'view')).toBe(true);
     expect(can(SELLER, 'inventory', 'edit')).toBe(false);
     expect(can(SELLER, 'cash', 'view')).toBe(false);
+  });
+
+  it('gives nothing when the permissions sent are not valid', () => {
+    const nothing = Object.fromEntries(Object.keys(allPermissions()).map((s) => [s, 'none']));
+    expect(noPermissions()).toEqual(nothing);
+    for (const permissions of [
+      'nada',
+      [],
+      { sales: 'banana' },
+      { sales: null },
+      { users: 'edit' },
+    ]) {
+      const user = { ...LUIS, permissions } as unknown as User;
+      expect(permissionsOf(user)).toEqual(nothing);
+    }
+    expect(permissionsOf({ ...LUIS, permissions: { sales: 'view' } })).toEqual({
+      ...allPermissions(),
+      sales: 'view',
+    });
   });
 
   it('shows in the menu only the sections they may see', async () => {

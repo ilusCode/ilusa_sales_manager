@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- **Permissions that are not valid allow nothing.** An employee whose saved permissions could not
+  be read, such as an unknown section or level, was given every section, as an administrator. Now
+  they are given none, on the service and on the screens. Users without permissions saved, from
+  before they existed, still have every section, as before. The sign-in and data APIs change the
+  same way.
+
 ## [1.7.6] - 2026-12-18
 
 ### Added
