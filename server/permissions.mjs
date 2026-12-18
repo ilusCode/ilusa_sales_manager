@@ -5,7 +5,8 @@
  * shown, but nothing in it can be changed) and `edit` (everything in it can be done). Reports and
  * the history can only be seen; for the backups, `edit` means making them, while restoring stays
  * for administrators. A user without permissions saved, as every one before they existed, may do
- * everything in every section, as employees could.
+ * everything in every section, as employees could. Saved permissions that are not valid give
+ * nothing at all: a mistake never opens every section.
  *
  * The same lists are in src/app/users/permissions.ts, for the screens, and in the sign-in API.
  */
@@ -51,6 +52,11 @@ export function allPermissions() {
   return Object.fromEntries(Object.entries(SECTIONS).map(([s, levels]) => [s, highest(levels)]));
 }
 
+/** Every section at its lowest level, `none`. */
+export function noPermissions() {
+  return Object.fromEntries(Object.entries(SECTIONS).map(([s, levels]) => [s, levels[0]]));
+}
+
 /**
  * The permissions to save, from what the screen sent: only known sections and levels. Sections
  * left out keep their level in `current`, or the highest one. `undefined` if not valid.
@@ -65,10 +71,13 @@ export function checkedPermissions(value, current = allPermissions()) {
   return result;
 }
 
-/** What a user may do: everything for an administrator; for an employee, what was saved. */
+/**
+ * What a user may do: everything for an administrator, or for an employee without permissions
+ * saved; for any other employee, what was saved, or nothing if it is not valid.
+ */
 export function permissionsOf(user) {
-  if (user.role === 'admin') return allPermissions();
-  return checkedPermissions(user.permissions ?? {}) ?? allPermissions();
+  if (user.role === 'admin' || user.permissions == null) return allPermissions();
+  return checkedPermissions(user.permissions) ?? noPermissions();
 }
 
 /** Whether a user's permissions reach `level` in `section`. */

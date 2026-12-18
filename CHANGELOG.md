@@ -5,6 +5,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.7] - 2026-12-18
+
+### Security
+
+- **Permissions that are not valid allow nothing.** An employee whose saved permissions could not
+  be read, such as an unknown section or level, was given every section, as an administrator. Now
+  they are given none, on the service and on the screens. Users without permissions saved, from
+  before they existed, still have every section, as before. The sign-in and data APIs change the
+  same way.
+
 ## [1.7.6] - 2026-12-18
 
 ### Added
@@ -406,6 +416,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.7.7]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.7
 [1.7.6]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.6
 [1.7.5]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.5
 [1.7.4]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.4
