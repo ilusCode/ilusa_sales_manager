@@ -167,6 +167,34 @@ textarea {
   }
 }
 
+// Changing screen, the page fades from one to the other (see screen-fade.ts), quickly so that it never
+// makes anyone wait. The bar on top and, on the phone, the one at the bottom stay still: they are
+// shown at once as they are on the new screen.
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 150ms;
+}
+
+app-root > header {
+  view-transition-name: top-bar;
+}
+
+app-root > .tabs {
+  view-transition-name: tab-bar;
+}
+
+::view-transition-group(top-bar),
+::view-transition-group(tab-bar),
+::view-transition-new(top-bar),
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+
+::view-transition-old(top-bar),
+::view-transition-old(tab-bar) {
+  display: none;
+}
+
 // The product that was just added by its code.
 .just-added {
   animation: just-added 1.5s ease-out;

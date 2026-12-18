@@ -5,6 +5,21 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.5] - 2026-12-18
+
+### Added
+
+- **A fade between screens.** Going to another screen, the page fades from one to the other in
+  0.15 seconds, while the bar on top and, on the phone, the tabs at the bottom stay still. There is
+  no fade when the screen stays the same, nor on devices set to reduce motion. Browsers without
+  view transitions change screen as before.
+
+### Fixed
+
+- **A test that failed now and then.** The test that the history keeps no personal data of a customer
+  looked for a pattern of digits, which a random id could also contain. It now looks for the exact
+  values.
+
 ## [1.7.4] - 2026-12-16
 
 ### Added
@@ -374,6 +389,7 @@ First complete version of Ilusia for the computer.
   search field, empty state, back link and summary figures.
 - Documentation of the architecture, features, data model and operation, with diagrams.
 
+[1.7.5]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.5
 [1.7.4]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.4
 [1.7.3]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.3
 [1.7.2]: https://github.com/ilusCode/ilusia_sales_manager/releases/tag/v1.7.2
