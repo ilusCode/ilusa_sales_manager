@@ -5,6 +5,12 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+
+- **A tool's log from the repository.** The log of a local code index, `.kiri/index.duckdb.daemon.log`,
+  had been in the repository since the first commit, although `.gitignore` already leaves `.kiri`
+  out. It is no longer tracked; each computer keeps its own copy.
+
 ## [1.7.5] - 2026-12-18
 
 ### Added
